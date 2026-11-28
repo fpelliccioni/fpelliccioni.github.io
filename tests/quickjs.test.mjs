@@ -127,7 +127,7 @@ test('the visualizer can evaluate a guest predicate without counting a user oper
   );
   try {
     while (!(await session.next()).done) {}
-    assert.deepEqual(colors, [true]);
+    assert.deepEqual(colors, [true, true]);
   } finally {
     await session.close();
   }

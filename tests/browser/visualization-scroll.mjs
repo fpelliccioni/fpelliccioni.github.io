@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
+
 import test from 'node:test';
 import { chromium } from 'playwright-core';
 
@@ -64,6 +66,82 @@ test('the visualization scrolls horizontally only when the drawing needs it', { 
         }
       }
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('drawn values can be copied by clicking a cell or using the keyboard', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    const url = new URL('/algoritmos/', base);
+    url.searchParams.set('code', [
+      'const d = seq([3, "x,y", "a\\\"b"]);',
+      'const linked = seq([9, 8], undefined, undefined, "sll");',
+      'let n = 42;',
+      'n += 1;',
+      'sink(begin(d), 7);',
+    ].join('\n'));
+    await page.goto(url.href);
+    await page.locator('#startButton:enabled').click();
+    const step = page.locator('#stepButton');
+    await step.waitFor();
+    for (let i = 0; i < 40 && await step.isEnabled(); ++i) await step.click();
+    assert.equal(await page.locator('#loadError').isVisible(), false);
+
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+    const sequence = page.getByRole('button', { name: 'Copiar d', exact: true });
+    assert.equal(await sequence.getByText('7', { exact: true }).count(), 1);
+    await sequence.getByText('x,y', { exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'd copiado al portapapeles' }).waitFor();
+    assert.equal(await clipboard(), '[7, "x,y", "a\\\"b"]');
+
+    await page.getByRole('button', { name: 'Copiar linked', exact: true }).getByText('9', { exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'linked copiado al portapapeles' }).waitFor();
+    assert.equal(await clipboard(), '[9, 8]');
+
+    const scalar = page.getByRole('button', { name: 'Copiar n', exact: true });
+    await scalar.press('Enter');
+    await page.getByRole('status').filter({ hasText: 'n copiado al portapapeles' }).waitFor();
+    assert.equal(await clipboard(), '43');
+    assert.equal(await page.locator('#hg-right-y').innerText(), '');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('insertion sort leaves the sorted sequence available to copy without printing it', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
+    const fixtures = process.env.TAO_LOCAL_BUILD;
+    if (fixtures) {
+      await page.route('https://raw.githubusercontent.com/fpelliccioni/tao-js/master/build/*', route => route.fulfill({
+        contentType: 'application/javascript',
+        headers: { 'access-control-allow-origin': '*' },
+        path: join(fixtures, new URL(route.request().url()).pathname.split('/').at(-1)),
+      }));
+    }
+    await page.goto(new URL('/algorithms/?snippet=insertion_sort_classic_0', base).href);
+    const start = page.locator('#startButton:enabled');
+    await start.waitFor();
+    assert.doesNotMatch(await page.locator('#codeArea').inputValue(), /print\(s\)/);
+    await start.click();
+    const step = page.locator('#stepButton');
+    await step.waitFor();
+    for (let i = 0; i < 100 && await step.isEnabled(); ++i) await step.click();
+    assert.equal(await step.isEnabled(), false);
+    assert.equal(await page.locator('#loadError').isVisible(), false);
+    const drawing = page.getByRole('button', { name: 'Copy s', exact: true });
+    assert.deepEqual(await drawing.getByText(/^(5|34)$/).allTextContents(), ['5', '34']);
+    await drawing.getByText('5', { exact: true }).click();
+    await page.getByRole('status').filter({ hasText: 'Copied s to the clipboard' }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '[5, 34]');
+    assert.equal(await page.locator('#hg-right-y').innerText(), '');
   } finally {
     await browser.close();
   }

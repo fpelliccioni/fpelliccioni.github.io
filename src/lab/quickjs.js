@@ -35,6 +35,13 @@ function instrument(source, offset, language) {
     plugins: [
       ({ types: t }) => ({
         visitor: {
+          Program: {
+            exit(path) {
+              // Capture the editor's final state without adding a stepping stop.
+              const editor = offset ? path.get('body').at(-1) : path;
+              editor.pushContainer('body', t.expressionStatement(checkpoint(t, editor, null)));
+            },
+          },
           VariableDeclarator(path) {
             const { id, init, start } = path.node;
             if (
@@ -294,18 +301,19 @@ export async function createSession(source, offset, initialize, draw, language) 
       });
       scope = { properties };
       const checkpoint = points[vm.getNumber(id)];
-      if (!checkpoint) return vm.undefined;
-      const point = {
-        ...checkpoint,
-        start: checkpoint.start - boundary.length,
-        end: checkpoint.end - boundary.length,
-      };
+      if (checkpoint === undefined) return vm.undefined;
       rendering = true;
       try {
         draw?.(scope);
       } finally {
         rendering = false;
       }
+      if (checkpoint === null) return vm.undefined;
+      const point = {
+        ...checkpoint,
+        start: checkpoint.start - boundary.length,
+        end: checkpoint.end - boundary.length,
+      };
       return new Promise((resolve) => {
         resume = () => resolve(vm.undefined);
         signal({ point, scope });
