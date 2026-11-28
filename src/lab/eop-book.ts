@@ -26,9 +26,19 @@ export const sections = [
   [247, "Index", "Índice"],
 ] as const;
 
+const frontMatterLabels = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv"];
+
 export const pageLabel = (page: number) => page > 0
   ? String(page)
-  : ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv"][page - firstPage];
+  : frontMatterLabels[page - firstPage];
+
+export function pageFromLabel(value: string): number | undefined {
+  const label = value.trim().toLowerCase();
+  const romanIndex = frontMatterLabels.indexOf(label);
+  if (romanIndex >= 0) return firstPage + romanIndex;
+  const number = Number(label);
+  if (/^\d+$/.test(label) && number >= 1 && number <= lastPage) return number;
+}
 
 export interface BookExample {
   label: string;

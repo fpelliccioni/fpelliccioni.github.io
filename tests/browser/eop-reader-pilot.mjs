@@ -7,6 +7,11 @@ import { chromium } from 'playwright-core';
 const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 const officialPdf = 'https://elementsofprogramming.com/eop.pdf';
 
+async function enterPage(input, value) {
+  await input.fill(value);
+  await input.press('Enter');
+}
+
 async function jumpToChapter(page, start) {
   await page.locator('#book-open-chapters').click();
   await page.locator(`[data-chapter-page="${start}"]`).click();
@@ -78,12 +83,12 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     assert.ok((await toolbar.boundingBox()).height <= 45, 'the toolbar stays compact while stepping');
 
     await splitView.click();
-    await picker.selectOption('15');
+    await enterPage(picker, '15');
     assert.equal(await examples.innerText(), 'Sin algoritmos asociados a esta página.');
     assert.equal(await page.locator('#book-lab').isVisible(), true);
     assert.equal(await lab.locator('#stepButton:enabled').isVisible(), true);
     assert.equal(await lab.locator('#currentAlgorithm').innerText(), 'terminating');
-    await picker.selectOption('22');
+    await enterPage(picker, '22');
 
     const stage = page.locator('#book-pdf-stage');
     const layout = page.locator('.reader-layout');
@@ -126,13 +131,13 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     assert.equal(await lab.locator('#stepButton').isVisible(), true);
 
     await splitView.click();
-    await picker.selectOption('15');
+    await enterPage(picker, '15');
     await lab.locator('#editButton:enabled').click();
     await page.locator('#book-lab').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#book-lab').getAttribute('src'), null);
 
     await splitView.click();
-    await picker.selectOption('17');
+    await enterPage(picker, '17');
     await page.getByRole('button', { name: 'Página anterior' }).click();
     assert.equal(await picker.inputValue(), '16');
     assert.match(await pdf.getAttribute('src'), /#page=30&/);
@@ -167,24 +172,24 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     assert.ok(additionOutput.includes('2147483648 + (-1): false'), additionOutput);
 
     await splitView.click();
-    await picker.selectOption('15');
+    await enterPage(picker, '15');
     assert.equal(await examples.innerText(), 'Sin algoritmos asociados a esta página.');
     assert.equal(await page.locator('#book-lab').isVisible(), false);
     assert.equal(await page.locator('#book-lab').getAttribute('src'), null);
     assert.equal(await page.locator('#book-notice').isVisible(), false);
 
-    await picker.selectOption('17');
+    await enterPage(picker, '17');
     await lab.locator('#currentAlgorithm').filter({ hasText: /^addition_defined_int32$/ }).waitFor({ state: 'attached' });
     await lab.locator('#startButton:enabled').waitFor();
     assert.doesNotMatch(await lab.locator('#hg-right-y').innerText(), /2147483646/);
 
-    await picker.selectOption('19');
+    await enterPage(picker, '19');
     await page.getByRole('button', { name: /distance \(transformación\)/ }).click();
     assert.match(await page.locator('#book-notice').innerText(), /todavía no está disponible/);
     assert.equal(await page.locator('#book-lab').isVisible(), false);
 
     await splitView.click();
-    await picker.selectOption('24');
+    await enterPage(picker, '24');
     assert.equal(await page.locator('input[type=file]').count(), 0);
     assert.equal(await pdf.isVisible(), true);
     await page.getByRole('button', { name: 'circular', exact: true }).click();
@@ -246,7 +251,12 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
     assert.equal(await chapters.locator('#book-page').count(), 0);
     await chapters.getByRole('button', { name: 'Close chapters' }).click();
     assert.equal(await picker.inputValue(), '95');
-    assert.equal(await picker.locator('option').count(), 279);
+    await enterPage(picker, '266');
+    assert.equal(await picker.evaluate(input => input.validity.customError), true);
+    assert.equal(new URL(page.url()).searchParams.get('page'), '95');
+    await enterPage(picker, 'XIV');
+    assert.equal(await picker.inputValue(), 'xiv');
+    assert.match(await pdf.getAttribute('src'), /#page=14&/);
 
     for (const start of [1, 15, 29, 47, 63, 87, 113, 131, 147, 167, 189, 207]) {
       await jumpToChapter(page, String(start));
@@ -254,7 +264,7 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
       assert.match(await pdf.getAttribute('src'), new RegExp(`#page=${start + 14}&`));
     }
     assert.equal(await page.locator('#book-lab').isVisible(), false);
-    await picker.selectOption('208');
+    await enterPage(picker, '208');
     await page.getByRole('button', { name: /12\.1.*Pending/ }).waitFor();
     assert.equal(await page.locator('#book-notice').innerText(), 'This algorithm is not available in the lab yet.');
 
@@ -263,10 +273,10 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
     await lab.locator('#startButton:enabled').waitFor();
 
     await jumpToChapter(page, '-13');
-    assert.equal(await picker.locator('option:checked').textContent(), 'i');
+    assert.equal(await picker.inputValue(), 'i');
     assert.match(await pdf.getAttribute('src'), /#page=1&/);
     assert.equal(await page.getByRole('button', { name: 'Previous page' }).isDisabled(), true);
-    await picker.selectOption('265');
+    await enterPage(picker, '265');
     await page.getByRole('button', { name: 'Chapters', exact: true }).click();
     assert.equal(await chapters.locator('button[aria-current]').getAttribute('data-chapter-page'), '247');
     await chapters.getByRole('button', { name: 'Close chapters' }).click();

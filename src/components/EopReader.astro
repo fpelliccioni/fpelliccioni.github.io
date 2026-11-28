@@ -42,10 +42,12 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
         <section class="reader-panel book" aria-label={es ? 'Libro' : 'Book'}>
           <div class="book-toolbar">
             <button type="button" id="book-previous" aria-label={es ? 'Página anterior' : 'Previous page'}>←</button>
-            <label for="book-page">{es ? 'Página' : 'Page'}</label>
-            <select id="book-page">
-              {pages.map(page => <option value={page} selected={page === firstExamplePage}>{pageLabel(page)}</option>)}
-            </select>
+            <form class="book-page-form">
+              <label for="book-page">{es ? 'Página' : 'Page'}</label>
+              <input id="book-page" name="page" type="text" value={pageLabel(firstExamplePage)}
+                autocomplete="off" spellcheck="false" required
+                title={es ? 'Escribí una página y presioná Enter' : 'Type a page and press Enter'} />
+            </form>
             <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}>→</button>
             <button type="button" id="book-open-chapters" aria-haspopup="dialog" aria-controls="book-chapters">{es ? 'Capítulos' : 'Chapters'}</button>
             <a id="book-official" href={officialPdf} target="_blank" rel="noopener">{es ? 'Abrir PDF oficial ↗' : 'Open official PDF ↗'}</a>
@@ -139,8 +141,9 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   .reader-panel { display: flex; min-width: 0; flex-direction: column; height: max(580px, calc(100dvh - 118px)); border: 1px solid #2a3c4b; border-radius: 8px; overflow: hidden; background: #111b26; }
   .book-toolbar { padding: 10px 12px; border-bottom: 1px solid #2a3c4b; }
   .book-toolbar a { margin-inline-start: auto; }
-  #eop-reader button, #eop-reader select { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
-  #eop-reader select { width: auto; min-width: 60px; }
+  #eop-reader button, #book-page { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
+  .book-page-form { display: flex; align-items: center; gap: 6px; }
+  #book-page { width: 7ch; text-align: center; }
   #eop-reader dialog { box-sizing: border-box; }
   #eop-reader .catalog-heading { align-items: center; margin-bottom: 12px; }
   #eop-reader .catalog-close { font-size: 22px; line-height: 1; }
