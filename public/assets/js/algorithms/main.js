@@ -2810,7 +2810,7 @@ function getReserved() {
     return reserved;
 }
 
-function drawScope(scope) {
+function drawScope(scope, onValueDrawn) {
     // console.log(scope.properties);
     prevScopeOrder = scopeOrder(scope);
     // console.log(prevScopeOrder);
@@ -2922,6 +2922,7 @@ function drawScope(scope) {
         // console.log("seq_internal[i].key: ", key);
         // console.log("seq_internal[i].value: ", value);
 
+        var firstShape = two.scene.children.length;
         if (value.type === "array") {
             var elems = drawArray(two, myChart, key, seqn, value.data, value.capacity, value.preds, value.drawChart, value.drawTree);
         } else if (value.type === "sll") {
@@ -2936,6 +2937,10 @@ function drawScope(scope) {
             return;
         }
 
+        if (onValueDrawn) {
+            var group = two.makeGroup(...two.scene.children.slice(firstShape));
+            onValueDrawn(group, key, value.data);
+        }
         sequences[value.name].elements = elems;
         ++seqn;
     }
@@ -3071,6 +3076,7 @@ function drawScope(scope) {
         // console.log(key)
         // console.log(value)
         addVariable(key, value, seqn);
+        if (onValueDrawn) onValueDrawn(variables[key].elements[0].group, key, value);
     }
 
     // console.log(ranges);

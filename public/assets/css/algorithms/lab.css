@@ -462,6 +462,8 @@ button.primary {
   background-image: radial-gradient(#273745 1px, transparent 1px);
   background-size: 18px 18px;
 }
+#sequence [data-copy-value] { cursor: pointer; }
+#sequence [data-copy-value]:focus-visible { outline: 2px solid var(--accent); }
 .visual-empty {
   position: absolute;
   inset: 0;

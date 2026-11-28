@@ -242,9 +242,49 @@ var repo = LabLibrary.repo;
     }
     fitCanvas();
   }
+  function javascriptValue(value) {
+    if (Array.isArray(value)) return '[' + Array.from(value, javascriptValue).join(', ') + ']';
+    if (typeof value === 'bigint') return String(value) + 'n';
+    if (Object.is(value, -0)) return '-0';
+    if (value === null || typeof value === 'object' || typeof value === 'string') return JSON.stringify(value);
+    return String(value);
+  }
+
   function drawLabScope(scope) {
-    drawScope(scope);
+    var copyTargets = [];
+    drawScope(scope, (group, name, value) => copyTargets.push({ group, name, value }));
     two.update();
+    var svg = two.renderer.domElement;
+    for (const { group, name, value } of copyTargets) {
+      const target = svg.getElementById(group.id);
+      if (!target) continue;
+      const label = es ? 'Copiar ' + name : 'Copy ' + name;
+      target.setAttribute('data-copy-value', name);
+      target.setAttribute('role', 'button');
+      target.setAttribute('aria-label', label);
+      target.setAttribute('tabindex', '0');
+      var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = label;
+      target.prepend(title);
+      const copy = async () => {
+        try {
+          await navigator.clipboard.writeText(typeof value === 'string' ? value : javascriptValue(value));
+          status.textContent = es ? name + ' copiado al portapapeles' : 'Copied ' + name + ' to the clipboard';
+        } catch {
+          status.textContent = es ? 'No se pudo copiar ' + name : 'Could not copy ' + name;
+        }
+      };
+      target.addEventListener('click', event => {
+        event.stopPropagation();
+        copy();
+      });
+      target.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        copy();
+      });
+    }
     fitCanvas();
   }
 
