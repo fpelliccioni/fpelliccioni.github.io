@@ -8,7 +8,10 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
   )();
   assert.doesNotMatch(source, /lab::|checkpoint|visualizer/);
   assert.match(source, /while \(f != l && !p\(source\(f\)\)\)\s+f = successor\(f\);/);
+  assert.match(source, /^void run\(\) \{$/m);
+  assert.match(source, /auto const result = find_if\(f, l, even\);\n}\n$/);
   const trace = [];
+  let drawing;
   const operations = {
     sequence_internal(data) { return data.properties; },
     begin() { return 0; },
@@ -17,7 +20,6 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     source(index) { trace.push(['read', index]); },
     successor(index) { trace.push(['advance', index]); return index + 1; },
     log_predicate_call_internal(...args) { trace.push(args); },
-    print(value) { trace.push(['print', value]); },
   };
   const open = () => createSession(
     (adapter) => {
@@ -25,8 +27,7 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
         adapter.setProperty(null, name, operation);
       }
     },
-    () => {},
-    'Index: ',
+    scope => { drawing = { ...scope.properties }; },
   );
 
   const canceled = await open();
@@ -43,14 +44,14 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
       assert.equal(source.slice(event.point.start, event.point.end), expected);
       return event.scope.properties;
     }
-    await step('const int data[] = {1, 3, 8, 5, 6};');
-    const demo = await step('const auto even = [](int value) {\n        return value % 2 == 0;\n    };');
+    await step('int const data[] = {1, 3, 8, 5, 6};');
+    const demo = await step('auto const even = [](int value) {\n        return value % 2 == 0;\n    };');
     assert.equal(demo.data.length, 5);
     assert.equal(demo.f, undefined);
 
-    await step('const auto f = begin(data);');
-    await step('const auto l = end(data);');
-    await step('const auto result = find_if(f, l, even);');
+    await step('auto const f = begin(data);');
+    await step('auto const l = end(data);');
+    await step('auto const result = find_if(f, l, even);');
     const condition = 'while (f != l && !p(source(f)))';
     const predicate = 'return value % 2 == 0;';
     const advance = 'f = successor(f);';
@@ -72,15 +73,14 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     assert.equal((await step(predicate)).value, 8);
     assert.equal((await step('return f;')).f, 2);
 
-    const afterCall = await step('return distance(f, result);');
-    assert.equal(afterCall.f, 0);
-    assert.equal(afterCall.result, 2);
     const finished = await session.next();
     assert.ifError(finished.error);
     assert.equal(finished.done, true);
+    assert.equal(drawing.f, 0);
+    assert.equal(drawing.result, 2);
     assert.deepEqual(trace.slice(4), [
       ['compare', 1, 5], ['read', 1], ['even', 3, false], ['advance', 1],
-      ['compare', 2, 5], ['read', 2], ['even', 8, true], ['print', 'Index: 2'],
+      ['compare', 2, 5], ['read', 2], ['even', 8, true],
     ]);
   } finally {
     await session.close();

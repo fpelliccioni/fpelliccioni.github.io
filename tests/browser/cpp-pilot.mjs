@@ -13,6 +13,7 @@ test('C++ find_if steps through the example, algorithm and predicate', async () 
     await start.waitFor();
     const source = await page.locator('#codeArea').inputValue();
     assert.doesNotMatch(source, /lab::|checkpoint|visualizer/);
+    assert.match(source, /^void run\(\) \{$/m);
     await start.click();
     const step = page.locator('#stepButton');
     const highlighted = page.locator('#codeHighlight mark');
@@ -21,12 +22,12 @@ test('C++ find_if steps through the example, algorithm and predicate', async () 
       await step.click();
       assert.equal(await highlighted.innerText(), expected);
     };
-    await next('const int data[] = {1, 3, 8, 5, 6};');
-    await next('const auto even = [](int value) {\n        return value % 2 == 0;\n    };');
+    await next('int const data[] = {1, 3, 8, 5, 6};');
+    await next('auto const even = [](int value) {\n        return value % 2 == 0;\n    };');
     await page.locator('svg [data-copy-value="data"]').getByText('8', { exact: true }).waitFor();
-    await next('const auto f = begin(data);');
-    await next('const auto l = end(data);');
-    await next('const auto result = find_if(f, l, even);');
+    await next('auto const f = begin(data);');
+    await next('auto const l = end(data);');
+    await next('auto const result = find_if(f, l, even);');
     await next('while (f != l && !p(source(f)))');
     await next('return value % 2 == 0;');
     await page.getByRole('button', { name: 'Copiar value', exact: true }).waitFor();
@@ -34,7 +35,8 @@ test('C++ find_if steps through the example, algorithm and predicate', async () 
     for (let i = 0; i < 10 && await step.isEnabled(); ++i) await step.click();
     assert.equal(await step.isEnabled(), false);
     assert.equal(await page.locator('#loadError').isVisible(), false);
-    assert.match(await page.locator('#hg-right-y').innerText(), /Índice: 2/);
+    await page.locator('#sequence').getByText('result', { exact: true }).waitFor();
+    assert.equal(await page.locator('#hg-right-y').innerText(), '');
   } finally {
     await browser.close();
   }
