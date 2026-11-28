@@ -408,3 +408,29 @@ test('PDF text search finds phrases across the book and jumps to the printed pag
     await browser.close();
   }
 });
+
+test('the mobile reader displays the official book in an inline viewer', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    });
+    await page.goto(new URL('/eop-interactivo/?page=21', base).href, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('#book-pdf-stage iframe').count(), 0);
+    const frame = page.getByTitle('Visor móvil de Elements of Programming');
+    await frame.waitFor();
+    const source = new URL(await frame.getAttribute('src'));
+    assert.equal(source.searchParams.get('url'), officialPdf);
+    await frame.contentFrame().getByText('Elements of Programming', { exact: true }).first().waitFor();
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    assert.equal(await page.locator('#book-page').inputValue(), '22');
+    assert.equal(await page.locator('#book-official').getAttribute('href'), officialPdf + '#page=36');
+    await page.getByRole('button', { name: 'terminating', exact: true }).waitFor();
+    assert.equal(await frame.getAttribute('src'), source.href);
+  } finally {
+    await browser.close();
+  }
+});
