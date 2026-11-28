@@ -20,6 +20,19 @@ const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
 const next = byId<HTMLButtonElement>('book-next');
 const pdfStage = byId<HTMLDivElement>('book-pdf-stage');
+const mobilePdf = byId<HTMLDivElement>('book-mobile-pdf');
+// A browser can open PDFs in a tab while failing to display them in a mobile iframe.
+const mobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const useMobilePdf = mobileBrowser || navigator.pdfViewerEnabled === false;
+if (useMobilePdf) {
+  const viewer = new URL('https://docs.google.com/gview');
+  viewer.searchParams.set('embedded', 'true');
+  viewer.searchParams.set('url', officialPdf);
+  mobilePdf.querySelector('iframe')!.src = viewer.href;
+  mobilePdf.hidden = false;
+  pdfStage.hidden = true;
+}
 const pdfPages = Array.from(pdfStage.querySelectorAll<HTMLDivElement>('.book-pdf-page'));
 const pdfLink = byId<HTMLAnchorElement>('book-official');
 const exampleList = byId<HTMLDivElement>('book-examples');
@@ -38,7 +51,7 @@ function setView(view: ReaderView) {
   if (layout.dataset.view === view) return;
   const sheet = pdfPages[page - firstPage];
   const before = sheet.getBoundingClientRect();
-  const offset = (pdfStage.getBoundingClientRect().top - before.top) / before.height;
+  const offset = before.height ? (pdfStage.getBoundingClientRect().top - before.top) / before.height : 0;
   layout.dataset.view = view;
   bookPanel.inert = view === 'lab';
   labPanel.inert = view === 'pdf';
@@ -152,6 +165,7 @@ function renderExamples(selection?: BookExample) {
 
 function showPdf() {
   pdfLink.href = `${officialPdf}#page=${pdfPage(page)}`;
+  if (useMobilePdf) return;
   pdfPages[visiblePage - firstPage]?.removeAttribute('aria-current');
   pdfPages[page - firstPage].setAttribute('aria-current', 'page');
   visiblePage = page;
