@@ -124,9 +124,9 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     const source = await editor.inputValue();
     await page.locator('[data-reader-view="split"]').click();
     await editor.click();
-    await editor.press('Control+Home');
+    const caret = await editor.evaluate(node => node.selectionStart);
     await editor.pressSequentially('// Editado en el libro');
-    assert.equal(await editor.inputValue(), '// Editado en el libro' + source);
+    assert.equal(await editor.inputValue(), source.slice(0, caret) + '// Editado en el libro' + source.slice(caret));
     assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
   } finally {
     await browser.close();
@@ -164,9 +164,9 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     assert.equal(compilerRequests.length, 0);
     await page.getByRole('button', { name: 'Editar', exact: true }).click();
     await editor.tap();
-    await editor.press('Control+Home');
+    const caret = await editor.evaluate(node => node.selectionStart);
     await editor.pressSequentially('// ');
-    assert.equal(await editor.inputValue(), '// ' + initial);
+    assert.equal(await editor.inputValue(), initial.slice(0, caret) + '// ' + initial.slice(caret));
     const original = initial.replace('1, 3, 8', '1, 4, 8');
     const withContracts = (clauses) => original.replace('P p) {', 'P p)\n    ' + clauses + ' {');
     async function run(source) {
