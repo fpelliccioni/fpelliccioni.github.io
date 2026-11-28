@@ -80,8 +80,11 @@ test('the EoP example button returns from an example opened through a tooltip', 
     const current = lab.locator('#currentAlgorithm');
     const original = page.getByRole('button', { name: 'merge_n_with_buffer', exact: true });
     await current.filter({ hasText: /^merge_n_with_buffer$/ }).waitFor({ state: 'attached' });
+    const layout = page.locator('.reader-layout');
     await clickToken(editor, 'combine_copy_n');
+    assert.equal(await layout.getAttribute('data-view'), 'split');
     await lab.getByRole('link', { name: 'View example →' }).click();
+    assert.equal(await layout.getAttribute('data-view'), 'split');
     await current.filter({ hasText: /^combine_copy_n$/ }).waitFor({ state: 'attached' });
     assert.match(await editor.inputValue(), /^function combine_copy_n</);
     assert.equal(await original.getAttribute('aria-pressed'), 'false');
@@ -90,7 +93,7 @@ test('the EoP example button returns from an example opened through a tooltip', 
     assert.match(await editor.inputValue(), /^function merge_n_with_buffer</);
     assert.equal(await original.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#book-page').inputValue(), '200');
-    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'lab');
+    assert.equal(await layout.getAttribute('data-view'), 'split');
   } finally {
     await browser.close();
   }
