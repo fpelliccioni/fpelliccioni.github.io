@@ -22,7 +22,7 @@ source=src/lab/cpp/find_if.cpp
 node scripts/instrument-cpp-pilot.mjs "$source" "$scratch/ast.json" > "$scratch/find_if.generated.hpp"
 demo=src/lab/cpp/find_if_demo.cpp
 "$cxx" --target=wasm32 "-std=$standard" -fsyntax-only \
-  -include src/lab/cpp/visualizer.hpp -include "$source" \
+  -include src/lab/cpp/stdlib.hpp -include "$source" \
   -Xclang -ast-dump=json -Xclang -ast-dump-filter=run \
   "$demo" > "$scratch/demo-ast.json"
 node scripts/instrument-cpp-pilot.mjs "$demo" "$scratch/demo-ast.json" "$source" > "$scratch/find_if_demo.generated.hpp"

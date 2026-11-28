@@ -10,7 +10,6 @@ extern "C" {
 [[clang::import_name("compare")]] void compare();
 [[clang::import_name("read")]] void read();
 [[clang::import_name("advance")]] void advance();
-[[clang::import_name("predicate_argument")]] void predicate_argument(int value);
 [[clang::import_name("predicate")]] void predicate(int value, bool result);
 }
 
@@ -41,7 +40,6 @@ void register_sequence(int const (&data)[N]) {
 template<typename P>
 auto observe(P p) {
     return [p](int value) {
-        predicate_argument(value);
         bool const result = p(value);
         predicate(value, result);
         return result;
