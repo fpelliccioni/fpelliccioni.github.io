@@ -374,3 +374,34 @@ test('split view aligns the PDF and algorithm headers even when examples wrap', 
     await browser.close();
   }
 });
+
+test('PDF text search finds phrases across the book and jumps to the printed page', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/eop-interactivo/?page=21', base).href, { waitUntil: 'domcontentloaded' });
+    const open = page.getByRole('button', { name: 'Buscar en el PDF', exact: true });
+    await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Buscar en el PDF' });
+    const query = dialog.getByRole('searchbox', { name: 'Palabra o frase' });
+    await query.fill('xyznonexistenttext123');
+    await query.press('Enter');
+    await dialog.getByRole('status').filter({ hasText: 'No se encontraron coincidencias.' }).waitFor();
+    await query.fill('TRANSFORMATIONS AND THEIR ORBITS');
+    await query.press('Enter');
+    await dialog.getByRole('button', { name: /^Página 15 / }).waitFor();
+    await query.fill('merge_n_with_buffer');
+    await query.press('Enter');
+    await dialog.getByRole('button', { name: /^Página 200 / }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#book-page').inputValue(), '200');
+    assert.match(await page.locator('.book-pdf-page[aria-current=page] iframe').getAttribute('src'), /#page=214&/);
+    await page.getByRole('button', { name: 'merge_n_with_buffer', pressed: true }).waitFor();
+    await open.click();
+    assert.equal(await query.inputValue(), 'merge_n_with_buffer');
+    await query.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+  } finally {
+    await browser.close();
+  }
+});
