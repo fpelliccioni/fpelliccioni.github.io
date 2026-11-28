@@ -83,6 +83,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
 
     const examples = page.locator('#book-examples');
     await examples.getByRole('button', { name: 'find', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^find$/ }).waitFor({ state: 'attached' });
     const fallback = languages.getByRole('button', { name: 'C++', exact: true });
     await fallback.waitFor();
     assert.equal(await fallback.isDisabled(), true);
