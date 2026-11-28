@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 test('the C++ pilot suspends before reads and advances and cancels a paused run', async () => {
-  const { source, createSession } = Function(
+  const { sourceFor, createSession } = Function(
     fs.readFileSync('dist/assets/js/algorithms/cpp-pilot.js', 'utf8') + '\nreturn LabCppPilot;',
   )();
+  const source = sourceFor('find_if');
+  assert.equal(sourceFor('unknown'), undefined);
   assert.doesNotMatch(source, /lab::|checkpoint|visualizer/);
   assert.match(source, /while \(f != l && !p\(source\(f\)\)\)\s+f = successor\(f\);/);
   assert.match(source, /^void run\(\) \{$/m);
@@ -22,6 +24,7 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     log_predicate_call_internal(...args) { trace.push(args); },
   };
   const open = () => createSession(
+    'find_if',
     (adapter) => {
       for (const [name, operation] of Object.entries(operations)) {
         adapter.setProperty(null, name, operation);

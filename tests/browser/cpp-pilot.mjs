@@ -38,3 +38,75 @@ test('C++ find_if steps through the example and algorithm using standard lab hel
     await browser.close();
   }
 });
+
+test('the standalone lab switches the same example between TypeScript and C++', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL('/algorithms/?snippet=find_if', base).href, { waitUntil: 'domcontentloaded' });
+    const editor = page.locator('#codeArea');
+    const languages = page.getByRole('group', { name: 'Implementation language' });
+    await languages.getByRole('button', { name: 'TypeScript', pressed: true }).waitFor();
+    assert.match(await editor.inputValue(), /function find_if/);
+    await languages.getByRole('button', { name: 'C++', exact: true }).click();
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.match(await editor.inputValue(), /void run\(\)/);
+    assert.equal(await editor.getAttribute('readonly'), '');
+    assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
+    assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    const citation = page.locator('.editor-references a').filter({ hasText: 'Elements of Programming' });
+    assert.equal(await citation.getAttribute('href'), '/interactive-eop/?page=94&snippet=find_if&impl=cpp');
+    await languages.getByRole('button', { name: 'TypeScript' }).click();
+    await languages.getByRole('button', { name: 'TypeScript', pressed: true }).waitFor();
+    assert.match(await editor.inputValue(), /function find_if/);
+    assert.equal(await editor.getAttribute('readonly'), null);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the EoP reader keeps its page and carries the C++ preference across examples', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if', base).href, { waitUntil: 'domcontentloaded' });
+    const lab = page.frameLocator('#book-lab');
+    const languages = lab.getByRole('group', { name: 'Lenguaje de implementación' });
+    await languages.getByRole('button', { name: 'C++', exact: true }).click();
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.match(await lab.locator('#codeArea').inputValue(), /void run\(\)/);
+    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
+    assert.equal(await page.locator('#book-page').inputValue(), '94');
+    assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
+
+    const examples = page.locator('#book-examples');
+    await examples.getByRole('button', { name: 'find', exact: true }).click();
+    const fallback = languages.getByRole('button', { name: 'C++', exact: true });
+    await fallback.waitFor();
+    assert.equal(await fallback.isDisabled(), true);
+    assert.match(await lab.locator('#codeArea').inputValue(), /function find</);
+    await examples.getByRole('button', { name: 'find_if', exact: true }).click();
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.equal(await page.locator('#book-page').inputValue(), '94');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
+
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I f, I l, P p\)/);
+    await lab.locator('#startButton:enabled').click();
+    const step = lab.locator('#stepButton');
+    await step.waitFor();
+    for (let i = 0; i < 20 && await step.isEnabled(); ++i) await step.click();
+    assert.equal(await step.isEnabled(), false);
+    await lab.locator('#sequence').getByText('result', { exact: true }).waitFor();
+    assert.match(await lab.locator('#hg-right-b-b-data').inputValue(), /even\(7\) = false/);
+  } finally {
+    await browser.close();
+  }
+});

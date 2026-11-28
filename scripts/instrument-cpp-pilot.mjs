@@ -29,7 +29,7 @@ function algorithmProbes(statements) {
   const [loop, result] = statements;
   if (statements.length !== 2 || loop?.kind !== 'WhileStmt' ||
       loop.inner.length !== 2 || result?.kind !== 'ReturnStmt') {
-    throw new Error('Expected find_if with one while loop followed by a return');
+    throw new Error('Expected a search algorithm with one while loop followed by a return');
   }
   const [condition, advance] = loop.inner;
   const loopProbe = checkpoint(begin(loop), source.slice(0, begin(advance)).trimEnd().length);

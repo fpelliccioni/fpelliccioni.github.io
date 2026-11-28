@@ -1,15 +1,38 @@
-/*! find_if: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
-import algorithm from './cpp/find_if.cpp';
-import example from './cpp/find_if_demo.cpp';
-import binary from './cpp/find_if.wasm';
+/*! EoP search examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
+import findIf from './cpp/find_if.cpp';
+import findIfExample from './cpp/find_if_demo.cpp';
+import findIfBinary from './cpp/find_if.wasm';
+import findIfNot from './cpp/find_if_not.cpp';
+import findIfNotExample from './cpp/find_if_not_demo.cpp';
+import findIfNotBinary from './cpp/find_if_not.wasm';
 
-export const source = algorithm + '\n' + example;
+function searchExample(algorithm, example, binary) {
+  return {
+    source: algorithm + '\n' + example,
+    open: (initialize, draw) => createSearchSession(binary, initialize, draw),
+  };
+}
+
+const examples = new Map([
+  ['find_if', searchExample(findIf, findIfExample, findIfBinary)],
+  ['find_if_not', searchExample(findIfNot, findIfNotExample, findIfNotBinary)],
+]);
+
+export function sourceFor(name) {
+  return examples.get(name)?.source;
+}
+
+export function createSession(name, initialize, draw) {
+  const example = examples.get(name);
+  if (!example) throw new Error('Unknown C++ example: ' + name);
+  return example.open(initialize, draw);
+}
 
 export function supported() {
   return typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
 }
 
-export async function createSession(initialize, draw) {
+async function createSearchSession(binary, initialize, draw) {
   const scope = { properties: Object.create(null) };
   const { properties } = scope;
   const operations = Object.create(null);
