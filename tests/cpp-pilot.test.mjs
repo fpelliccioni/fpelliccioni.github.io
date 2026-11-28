@@ -6,6 +6,8 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
   const { source, createSession } = Function(
     fs.readFileSync('dist/assets/js/algorithms/cpp-pilot.js', 'utf8') + '\nreturn LabCppPilot;',
   )();
+  assert.doesNotMatch(source, /lab::|checkpoint|visualizer/);
+  assert.match(source, /while \(f != l && !p\(source\(f\)\)\)\s+f = successor\(f\);/);
   const trace = [];
   const operations = {
     sequence_internal(data) { return data.properties; },
@@ -35,20 +37,25 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
 
   const session = await open();
   try {
-    await session.next();
-    await session.next();
     const condition = await session.next();
     assert.match(source.slice(condition.point.start, condition.point.end), /^while /);
     assert.deepEqual(trace, []);
 
     const advance = await session.next();
-    assert.equal(source.slice(advance.point.start, advance.point.end), '++first;');
+    assert.equal(source.slice(advance.point.start, advance.point.end), 'f = successor(f);');
     assert.deepEqual(trace, [['compare', 0, 5], ['read', 0], ['even', 1, false]]);
-    assert.equal(advance.scope.properties.first, 0);
+    assert.equal(advance.scope.properties.f, 0);
 
     const nextCondition = await session.next();
-    assert.equal(nextCondition.scope.properties.first, 1);
+    assert.equal(nextCondition.scope.properties.f, 1);
     assert.deepEqual(trace.at(-1), ['advance', 0]);
+
+    const secondAdvance = await session.next();
+    assert.equal(source.slice(secondAdvance.point.start, secondAdvance.point.end), 'f = successor(f);');
+    await session.next();
+    const returned = await session.next();
+    assert.equal(source.slice(returned.point.start, returned.point.end), 'return f;');
+    assert.equal(returned.scope.properties.f, 2);
 
     for (;;) {
       const event = await session.next();

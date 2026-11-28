@@ -1,3 +1,4 @@
+/*! find_if: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import source from './cpp/find_if.cpp';
 import binary from './cpp/find_if.wasm';
 
@@ -17,25 +18,17 @@ export async function createSession(initialize, draw, indexLabel) {
     setProperty: (_scope, name, fn) => { operations[name] = fn; },
   });
 
-  let offset = 0;
-  const points = source.split('\n').map((line) => {
-    const command = line.indexOf('lab::step(); ');
-    const start = offset + (command >= 0 ? command + 'lab::step(); '.length : line.search(/\S|$/));
-    offset += line.length + 1;
-    return { start, end: offset - 1 };
-  });
-
   let publish;
   let pause;
   let running;
   let done = false;
   let closed = false;
   const imports = {
-    checkpoint: new WebAssembly.Suspending((line) => {
+    checkpoint: new WebAssembly.Suspending((start, end) => {
       draw(scope);
       return new Promise((resolve, reject) => {
         pause = { resolve, reject };
-        publish({ point: points[line - 1], scope });
+        publish({ point: { start, end }, scope });
       });
     }),
     sequence(pointer, size) {
@@ -43,12 +36,12 @@ export async function createSession(initialize, draw, indexLabel) {
       properties.data = operations.sequence_internal(
         { properties: { ...values, length: size } }, 'data', undefined, 'array', false, false,
       );
-      properties.first = operations.begin(properties.data, 'first');
-      properties.last = operations.end(properties.data, 'last');
+      properties.f = operations.begin(properties.data, 'f');
+      properties.l = operations.end(properties.data, 'l');
     },
-    compare() { operations.equal(properties.first, properties.last); },
-    read() { operations.source(properties.first); },
-    advance() { properties.first = operations.successor(properties.first); },
+    compare() { operations.equal(properties.f, properties.l); },
+    read() { operations.source(properties.f); },
+    advance() { properties.f = operations.successor(properties.f); },
     predicate(value, result) { operations.log_predicate_call_internal('even', value, Boolean(result)); },
     output(index) { operations.print(indexLabel + index); },
   };

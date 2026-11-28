@@ -2,7 +2,7 @@
 
 namespace lab {
 extern "C" {
-[[clang::import_name("checkpoint")]] void checkpoint(int line);
+[[clang::import_name("checkpoint")]] void checkpoint(int start, int end);
 [[clang::import_name("sequence")]] void sequence(const int* data, int size);
 [[clang::import_name("compare")]] void compare();
 [[clang::import_name("read")]] void read();
@@ -11,27 +11,37 @@ extern "C" {
 [[clang::import_name("output")]] void output(int index);
 }
 
-inline void step(int line = __builtin_LINE()) {
-    checkpoint(line);
-}
-
-struct Iterator {
+struct Position {
     const int* position;
 
-    bool operator!=(Iterator other) const {
+    friend bool operator!=(Position f, Position l) {
         compare();
-        return position != other.position;
+        return f.position != l.position;
     }
 
-    int operator*() const {
+    friend int source(Position f) {
         read();
-        return *position;
+        return *f.position;
     }
 
-    Iterator& operator++() {
+    friend Position successor(Position f) {
         advance();
-        ++position;
-        return *this;
+        return {f.position + 1};
     }
 };
+
+template<typename T>
+T&& declval();
 }
+
+template<typename I>
+using ValueType = decltype(source(lab::declval<I>()));
+
+template<typename I>
+concept Readable = requires(I i) { source(i); };
+
+template<typename I>
+concept Iterator = requires(I i) { i != i; successor(i); };
+
+template<typename P, typename T>
+concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };

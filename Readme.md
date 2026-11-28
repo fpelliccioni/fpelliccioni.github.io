@@ -200,12 +200,26 @@ the website: their definitions and examples continue to load from GitHub.
 ### C++ visualization pilot
 
 Open `/algorithms/?pilot=cpp` or `/algoritmos/?pilot=cpp` in a browser with
-WebAssembly JSPI. The read-only `find_if` example pauses inside the C++ code at
-each `lab::step()`. Its iterator operations use the same canvas and metrics as
-the TypeScript lab.
+WebAssembly JSPI. The editor displays the read-only `find_if` from the
+[Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
+with constraints expressed in C++20. The demo data and visualization adapter
+are in separate files.
 
-To rebuild the checked-in WebAssembly module after editing
-`src/lab/cpp/find_if.cpp` or `src/lab/cpp/visualizer.hpp`, run
-`npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
-Use `CXX` and `WASM_LD` if the tools are outside your PATH. The regular site
-build bundles the resulting module without requiring a C++ toolchain.
+Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
+The build reads the Clang AST and inserts probes for the loop condition, body,
+and return into a generated header. The probes carry spans from the original
+source. Use `CXX` and `WASM_LD` to select the tools. The regular site build
+bundles the resulting WebAssembly module without requiring a C++ toolchain.
+
+#### Elements of Programming companion code notice
+
+Copyright (c) 2009 Alexander Stepanov and Paul McJones
+
+Permission to use, copy, modify, distribute and sell this software
+and its documentation for any purpose is hereby granted without
+fee, provided that the above copyright notice appear in all copies
+and that both that copyright notice and this permission notice
+appear in supporting documentation. The authors make no
+representations about the suitability of this software for any
+purpose. It is provided "as is" without express or implied
+warranty.
