@@ -20,19 +20,10 @@ const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
 const next = byId<HTMLButtonElement>('book-next');
 const pdfStage = byId<HTMLDivElement>('book-pdf-stage');
-const mobilePdf = byId<HTMLDivElement>('book-mobile-pdf');
 // A browser can open PDFs in a tab while failing to display them in a mobile iframe.
 const mobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const useMobilePdf = mobileBrowser || navigator.pdfViewerEnabled === false;
-if (useMobilePdf) {
-  const viewer = new URL('https://docs.google.com/gview');
-  viewer.searchParams.set('embedded', 'true');
-  viewer.searchParams.set('url', officialPdf);
-  mobilePdf.querySelector('iframe')!.src = viewer.href;
-  mobilePdf.hidden = false;
-  pdfStage.hidden = true;
-}
 const pdfPages = Array.from(pdfStage.querySelectorAll<HTMLDivElement>('.book-pdf-page'));
 const pdfLink = byId<HTMLAnchorElement>('book-official');
 const exampleList = byId<HTMLDivElement>('book-examples');
@@ -43,7 +34,7 @@ const rawPage = Number(new URL(location.href).searchParams.get('page') ?? firstE
 let page = Number.isInteger(rawPage) && rawPage >= firstPage && rawPage <= lastPage ? rawPage : firstExamplePage;
 let activeExample = '';
 let visiblePage = firstPage - 1;
-const pdfFrames = new Map<number, HTMLIFrameElement>();
+const pdfViews = new Map<number, { element: HTMLElement; abort?: AbortController }>();
 
 type ReaderView = 'split' | 'pdf' | 'lab';
 
@@ -165,26 +156,49 @@ function renderExamples(selection?: BookExample) {
 
 function showPdf() {
   pdfLink.href = `${officialPdf}#page=${pdfPage(page)}`;
-  if (useMobilePdf) return;
   pdfPages[visiblePage - firstPage]?.removeAttribute('aria-current');
   pdfPages[page - firstPage].setAttribute('aria-current', 'page');
   visiblePage = page;
 
-  for (const [number, frame] of pdfFrames) {
+  for (const [number, view] of pdfViews) {
     if (Math.abs(number - page) <= 1) continue;
-    frame.remove();
-    pdfFrames.delete(number);
+    view.abort?.abort();
+    view.element.remove();
+    pdfViews.delete(number);
   }
 
-  // Mount just the current and adjacent native PDF frames. The outer panel scrolls.
+  // The current and neighboring pages share the same scroll geometry in both renderers.
   for (let number = Math.max(firstPage, page - 1); number <= Math.min(lastPage, page + 1); ++number) {
-    if (pdfFrames.has(number)) continue;
-    const frame = document.createElement('iframe');
-    frame.title = `${es ? 'Página' : 'Page'} ${pageLabel(number)}`;
-    frame.tabIndex = -1;
-    frame.src = `${officialPdf}#page=${pdfPage(number)}&toolbar=0&navpanes=0&view=Fit`;
-    pdfPages[number - firstPage].append(frame);
-    pdfFrames.set(number, frame);
+    if (pdfViews.has(number)) continue;
+    const sheet = pdfPages[number - firstPage];
+    const title = `${es ? 'Página' : 'Page'} ${pageLabel(number)}`;
+    if (useMobilePdf) {
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', title);
+      const abort = new AbortController();
+      pdfViews.set(number, { element: canvas, abort });
+      sheet.append(canvas);
+      import('./eop-mobile-pdf')
+        .then(({ renderPage }) => renderPage(canvas, pdfPage(number), abort.signal))
+        .catch(() => {
+          if (abort.signal.aborted) return;
+          const fallback = document.createElement('a');
+          fallback.href = `${officialPdf}#page=${pdfPage(number)}`;
+          fallback.textContent = es ? `Abrir ${title.toLowerCase()} en el PDF oficial ↗` : `Open ${title.toLowerCase()} in the official PDF ↗`;
+          fallback.target = '_blank';
+          fallback.rel = 'noopener';
+          pdfViews.set(number, { element: fallback });
+          canvas.replaceWith(fallback);
+        });
+    } else {
+      const frame = document.createElement('iframe');
+      frame.title = title;
+      frame.tabIndex = -1;
+      frame.src = `${officialPdf}#page=${pdfPage(number)}&toolbar=0&navpanes=0&view=Fit`;
+      pdfViews.set(number, { element: frame });
+      sheet.append(frame);
+    }
   }
 }
 
