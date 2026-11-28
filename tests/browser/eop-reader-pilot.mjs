@@ -148,6 +148,9 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     ]) {
       await page.getByRole('button', { name: label, exact: true }).click();
       await lab.locator('#currentAlgorithm').filter({ hasText: new RegExp('^' + name + '$') }).waitFor({ state: 'attached' });
+      if (name.startsWith('euclidean_norm')) {
+        assert.match(await lab.locator('#codeArea').inputValue(), / = sqrt\(squaredLength\);/);
+      }
       await lab.locator('#startButton:enabled').click();
       const step = lab.locator('#stepButton');
       await step.waitFor({ state: 'visible' });
