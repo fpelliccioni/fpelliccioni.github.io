@@ -1,8 +1,9 @@
 /*! find_if: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
-import source from './cpp/find_if.cpp';
+import algorithm from './cpp/find_if.cpp';
+import example from './cpp/find_if_demo.cpp';
 import binary from './cpp/find_if.wasm';
 
-export { source };
+export const source = algorithm + '\n' + example;
 
 export function supported() {
   return typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
@@ -23,6 +24,7 @@ export async function createSession(initialize, draw, indexLabel) {
   let running;
   let done = false;
   let closed = false;
+  let start;
   const imports = {
     checkpoint: new WebAssembly.Suspending((start, end) => {
       draw(scope);
@@ -36,13 +38,24 @@ export async function createSession(initialize, draw, indexLabel) {
       properties.data = operations.sequence_internal(
         { properties: { ...values, length: size } }, 'data', undefined, 'array', false, false,
       );
-      properties.f = operations.begin(properties.data, 'f');
-      properties.l = operations.end(properties.data, 'l');
+    },
+    begin_position() {
+      start = operations.begin(properties.data, 'f');
+      properties.f = start;
+    },
+    end_position() { properties.l = operations.end(properties.data, 'l'); },
+    result_ready() {
+      properties.result = properties.f;
+      properties.f = start;
     },
     compare() { operations.equal(properties.f, properties.l); },
     read() { operations.source(properties.f); },
     advance() { properties.f = operations.successor(properties.f); },
-    predicate(value, result) { operations.log_predicate_call_internal('even', value, Boolean(result)); },
+    predicate_argument(value) { properties.value = value; },
+    predicate(value, result) {
+      delete properties.value;
+      operations.log_predicate_call_internal('even', value, Boolean(result));
+    },
     output(index) { operations.print(indexLabel + index); },
   };
   const { instance } = await WebAssembly.instantiate(binary, { env: imports });

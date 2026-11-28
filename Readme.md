@@ -202,12 +202,13 @@ the website: their definitions and examples continue to load from GitHub.
 Open `/algorithms/?pilot=cpp` or `/algoritmos/?pilot=cpp` in a browser with
 WebAssembly JSPI. The editor displays the read-only `find_if` from the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
-with constraints expressed in C++20. The demo data and visualization adapter
-are in separate files.
+with constraints expressed in C++20, followed by the runnable example. You can
+step through the example data, the call to `find_if`, its predicate and its
+return value. The visualization adapter is separate from the displayed source.
 
 Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
-The build reads the Clang AST and inserts probes for the loop condition, body,
-and return into a generated header. The probes carry spans from the original
+The build reads the Clang AST and inserts probes into generated headers for the
+algorithm and the example. The probes carry spans from the original
 source. Use `CXX` and `WASM_LD` to select the tools. The regular site build
 bundles the resulting WebAssembly module without requiring a C++ toolchain.
 
