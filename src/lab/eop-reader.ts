@@ -1,4 +1,4 @@
-import { firstExamplePage, firstPage, lastPage, officialPdf, pageExamples, pageLabel, pdfPage, sections, type BookExample } from './eop-book';
+import { firstExamplePage, firstPage, lastPage, officialPdf, pageExamples, pageFromLabel, pageLabel, pdfPage, sections, type BookExample } from './eop-book';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const reader = byId<HTMLElement>('eop-reader');
@@ -7,7 +7,7 @@ const viewButtons = reader.querySelectorAll<HTMLButtonElement>('[data-reader-vie
 const bookPanel = layout.querySelector<HTMLElement>('.book')!;
 const labPanel = layout.querySelector<HTMLElement>('.analyzer')!;
 const es = document.documentElement.lang === 'es';
-const pagePicker = byId<HTMLSelectElement>('book-page');
+const pageInput = byId<HTMLInputElement>('book-page');
 const chapterDialog = byId<HTMLDialogElement>('book-chapters');
 const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
@@ -154,7 +154,8 @@ function showPdf() {
 
 function setPage(value: number, selection?: BookExample) {
   page = value;
-  pagePicker.value = String(page);
+  pageInput.value = pageLabel(page);
+  pageInput.setCustomValidity('');
   previous.disabled = page === firstPage;
   next.disabled = page === lastPage;
   const url = new URL(location.href);
@@ -191,7 +192,25 @@ pdfStage.addEventListener('scroll', () => {
 
 previous.addEventListener('click', () => jumpToPage(page - 1));
 next.addEventListener('click', () => jumpToPage(page + 1));
-pagePicker.addEventListener('change', () => jumpToPage(Number(pagePicker.value)));
+pageInput.addEventListener('input', () => pageInput.setCustomValidity(''));
+pageInput.addEventListener('focus', () => pageInput.select());
+pageInput.addEventListener('blur', () => {
+  pageInput.value = pageLabel(page);
+  pageInput.setCustomValidity('');
+});
+pageInput.form?.addEventListener('submit', event => {
+  event.preventDefault();
+  const destination = pageFromLabel(pageInput.value);
+  if (destination === undefined) {
+    pageInput.setCustomValidity(es
+      ? `Escribí una página entre 1 y ${lastPage}, o entre i y xiv.`
+      : `Enter a page from 1 to ${lastPage}, or from i to xiv.`);
+    pageInput.reportValidity();
+    return;
+  }
+  jumpToPage(destination);
+  pageInput.select();
+});
 
 byId('book-open-chapters').addEventListener('click', () => {
   const active = String(sections.findLast(([start]) => start <= page)![0]);
