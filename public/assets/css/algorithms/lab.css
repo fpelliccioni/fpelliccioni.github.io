@@ -248,6 +248,18 @@ button.primary {
   font-weight: 650;
   min-width: 90px;
 }
+.test-input-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.test-input-control select {
+  min-width: 0;
+  padding: 5px;
+  color: var(--ink);
+}
 .session-status {
   display: flex;
   gap: 8px;

@@ -76,6 +76,10 @@ var repo = LabLibrary.repo;
 
   var select = document.getElementById('exampleSelect');
   var status = document.getElementById('sessionStatus');
+  var testInput = document.getElementById('testInput');
+  var exampleInputs = Object.create(null);
+  var currentInputs = [];
+  var currentInput = 0;
   var sourceDirty = false;
   var ready = false;
   var mode = 'loading';
@@ -166,6 +170,7 @@ var repo = LabLibrary.repo;
     mode = next;
     document.body.dataset.mode = next;
     status.textContent = t[next] || next;
+    testInput.disabled = next !== 'ready';
     var executing = next === 'executing' || next === 'finished';
     byId('startButton').hidden = executing || next === 'reference';
     byId('startButton').style.display = executing || next === 'reference' ? 'none' : 'inline-flex';
@@ -363,6 +368,7 @@ var repo = LabLibrary.repo;
   async function runCommand(command) {
     if (commandPending) return;
     commandPending = true;
+    testInput.disabled = true;
     clearProblem();
     try {
       if (command === 'edit') {
@@ -492,6 +498,7 @@ var repo = LabLibrary.repo;
       delete document.body.dataset.startingSession;
       editor.readOnly = cppPilot;
       commandPending = false;
+      testInput.disabled = mode !== 'ready';
     }
     syncEmptyStates();
     updateEditor();
@@ -769,7 +776,30 @@ var repo = LabLibrary.repo;
     if (embeddedInBook) document.body.dataset.currentExample = name || '';
     LabCatalog.setCurrent(name);
     renderBookReferences(name);
+    currentInputs = exampleInputs[name] ?? [];
+    currentInput = 0;
+    testInput.replaceChildren(...currentInputs.map((input, index) =>
+      new Option(es ? input.es : input.en, String(index)),
+    ));
+    testInput.closest('label').hidden = !currentInputs.length;
   }
+  testInput.addEventListener('change', () => {
+    if (commandPending || mode !== 'ready') {
+      testInput.value = String(currentInput);
+      return;
+    }
+    var next = Number(testInput.value);
+    var lines = editor.value.split('\n');
+    var index = lines.indexOf(currentInputs[currentInput].line);
+    if (index < 0) {
+      testInput.value = String(currentInput);
+      return;
+    }
+    lines[index] = currentInputs[next].line;
+    editor.value = lines.join('\n');
+    currentInput = next;
+    updateEditor();
+  });
   select.addEventListener('click', function () {
     LabCatalog.open();
   });
@@ -880,6 +910,7 @@ var repo = LabLibrary.repo;
       typedSources = LabLibrary.typescriptSources(global_std_code_extra);
       bookReferences = LabLibrary.bookReferences(global_std_code_extra);
       algorithmDocumentation = LabLibrary.documentation(global_std_code_extra);
+      exampleInputs = LabLibrary.exampleInputs(global_std_code_extra);
       declarations = LabLibrary.typeDeclarations(global_std_code_extra);
       for (var name of Object.keys(typedSources)) {
         if (!Object.hasOwn(functionSources, name)) {
