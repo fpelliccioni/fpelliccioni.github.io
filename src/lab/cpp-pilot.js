@@ -9,7 +9,7 @@ export function supported() {
   return typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
 }
 
-export async function createSession(initialize, draw, indexLabel) {
+export async function createSession(initialize, draw) {
   const scope = { properties: Object.create(null) };
   const { properties } = scope;
   const operations = Object.create(null);
@@ -56,15 +56,15 @@ export async function createSession(initialize, draw, indexLabel) {
       delete properties.value;
       operations.log_predicate_call_internal('even', value, Boolean(result));
     },
-    output(index) { operations.print(indexLabel + index); },
   };
   const { instance } = await WebAssembly.instantiate(binary, { env: imports });
-  const run = WebAssembly.promising(instance.exports.run);
+  const run = WebAssembly.promising(instance.exports.run_pilot);
 
   async function execute() {
     let error;
     try {
       await run();
+      if (!closed) draw(scope);
     } catch (cause) {
       if (!closed) error = cause;
     } finally {

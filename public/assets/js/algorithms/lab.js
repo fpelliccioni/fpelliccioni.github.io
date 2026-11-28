@@ -426,7 +426,7 @@ var repo = LabLibrary.repo;
             );
             return;
           }
-          quickSession = await LabCppPilot.createSession(initialize, drawLabScope, es ? 'Índice: ' : 'Index: ');
+          quickSession = await LabCppPilot.createSession(initialize, drawLabScope);
         } else {
           var prefix = invisibleCode();
           quickSession = await LabQuickJS.createSession(

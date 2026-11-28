@@ -1,12 +1,10 @@
-int first_even_index()
-{
-    const int data[] = {1, 3, 8, 5, 6};
-    const auto even = [](int value) {
+void run() {
+    int const data[] = {1, 3, 8, 5, 6};
+    auto const even = [](int value) {
         return value % 2 == 0;
     };
 
-    const auto f = begin(data);
-    const auto l = end(data);
-    const auto result = find_if(f, l, even);
-    return distance(f, result);
+    auto const f = begin(data);
+    auto const l = end(data);
+    auto const result = find_if(f, l, even);
 }
