@@ -45,32 +45,25 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
       return event.scope.properties;
     }
     await step('int const data[] = {1, 3, 8, 5, 6};');
-    const demo = await step('auto const even = [](int value) {\n        return value % 2 == 0;\n    };');
-    assert.equal(demo.data.length, 5);
-    assert.equal(demo.f, undefined);
-
-    await step('auto const f = begin(data);');
-    await step('auto const l = end(data);');
-    await step('auto const result = find_if(f, l, even);');
+    const beforeRange = await step('auto const [f, l] = rng(data);');
+    assert.equal(beforeRange.data.length, 5);
+    assert.equal(beforeRange.f, undefined);
+    const beforeCall = await step('auto const result = find_if(f, l, even);');
+    assert.equal(beforeCall.f, 0);
+    assert.equal(beforeCall.l, 5);
     const condition = 'while (f != l && !p(source(f)))';
-    const predicate = 'return value % 2 == 0;';
     const advance = 'f = successor(f);';
 
     await step(condition);
     assert.deepEqual(trace, []);
-    assert.equal((await step(predicate)).value, 1);
-    assert.deepEqual(trace, [['compare', 0, 5], ['read', 0]]);
     const first = await step(advance);
     assert.deepEqual(trace, [['compare', 0, 5], ['read', 0], ['even', 1, false]]);
     assert.equal(first.f, 0);
-    assert.equal(first.value, undefined);
 
     assert.equal((await step(condition)).f, 1);
     assert.deepEqual(trace.at(-1), ['advance', 0]);
-    assert.equal((await step(predicate)).value, 3);
     await step(advance);
     await step(condition);
-    assert.equal((await step(predicate)).value, 8);
     assert.equal((await step('return f;')).f, 2);
 
     const finished = await session.next();

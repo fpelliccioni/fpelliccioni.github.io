@@ -203,8 +203,10 @@ Open `/algorithms/?pilot=cpp` or `/algoritmos/?pilot=cpp` in a browser with
 WebAssembly JSPI. The editor displays the read-only `find_if` from the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
 with standard concepts, followed by the `void run()` example. You can step through
-the input setup, the call to `find_if`, and its predicate. The resulting iterator
-stays visible after `run()` finishes.
+the input setup and the call to `find_if`. The lab standard library supplies
+`rng`, which returns the iterator pair for a structured binding, and `even`,
+which the lab counts as a predicate. The resulting iterator stays visible after
+`run()` finishes.
 
 Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
 The build uses C++26 when supported and C++23 otherwise. It reads the Clang AST and inserts probes into generated headers for the

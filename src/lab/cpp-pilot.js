@@ -51,9 +51,7 @@ export async function createSession(initialize, draw) {
     compare() { operations.equal(properties.f, properties.l); },
     read() { operations.source(properties.f); },
     advance() { properties.f = operations.successor(properties.f); },
-    predicate_argument(value) { properties.value = value; },
     predicate(value, result) {
-      delete properties.value;
       operations.log_predicate_call_internal('even', value, Boolean(result));
     },
   };

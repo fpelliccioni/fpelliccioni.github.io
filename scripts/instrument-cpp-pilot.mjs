@@ -44,21 +44,20 @@ function algorithmProbes(statements) {
 
 function demoProbes(statements) {
   const data = statements.find(node => node.inner?.[0]?.name === 'data');
-  const predicate = statements.find(node => node.inner?.[0]?.name === 'even');
   const result = statements.find(node => node.inner?.[0]?.name === 'result');
-  let lambda = predicate?.inner[0]?.inner[0];
-  while (lambda?.kind === 'ImplicitCastExpr') lambda = lambda.inner[0];
-  const predicateBody = lambda?.inner?.find(node => node.kind === 'CompoundStmt');
-  if (!data || !result || lambda?.kind !== 'LambdaExpr' || !predicateBody) {
-    throw new Error('Expected the demo array, even lambda, and result');
+  let call = result?.inner[0]?.inner[0];
+  while (call?.kind === 'ImplicitCastExpr') call = call.inner[0];
+  if (!data || call?.kind !== 'CallExpr' || call.inner.length !== 4) {
+    throw new Error('Expected the demo array and the three-argument algorithm call');
   }
+  const predicate = call.inner[3];
   return [
-    ...[...statements, ...predicateBody.inner].map(node =>
+    ...statements.map(node =>
       [begin(node), `${checkpoint(begin(node), afterSemicolon(node))}; `]),
     [afterSemicolon(data), ' ::lab::register_sequence(data);'],
     [afterSemicolon(result), ' ::lab::result_ready();'],
-    [begin(lambda), '::lab::observe('],
-    [end(lambda), ')'],
+    [begin(predicate), '::lab::observe('],
+    [end(predicate), ')'],
   ];
 }
 
