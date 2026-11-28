@@ -51,14 +51,25 @@ test('the standalone lab switches the same example between TypeScript and C++', 
     await languages.getByRole('button', { name: 'C++', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.match(await editor.inputValue(), /void run\(\)/);
-    assert.equal(await editor.getAttribute('readonly'), '');
+    assert.equal(await editor.getAttribute('readonly'), null);
     assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
     assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const citation = page.locator('.editor-references a').filter({ hasText: 'Elements of Programming' });
     assert.equal(await citation.getAttribute('href'), '/interactive-eop/?page=94&snippet=find_if&impl=cpp');
+    const cpp = await editor.inputValue();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    assert.equal(await editor.evaluate(node => node === document.activeElement), true);
+    await editor.press('Control+Home');
+    await editor.pressSequentially('// ');
     await languages.getByRole('button', { name: 'TypeScript' }).click();
+    await page.getByRole('button', { name: 'Keep my code' }).click();
+    await page.keyboard.press('Escape');
+    assert.equal(await editor.inputValue(), '// ' + cpp);
+    assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
+    await languages.getByRole('button', { name: 'TypeScript' }).click();
+    await page.getByRole('button', { name: 'Replace code' }).click();
     await languages.getByRole('button', { name: 'TypeScript', pressed: true }).waitFor();
     assert.match(await editor.inputValue(), /function find_if/);
     assert.equal(await editor.getAttribute('readonly'), null);
@@ -107,6 +118,16 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(await step.isEnabled(), false);
     await lab.locator('#sequence').getByText('result', { exact: true }).waitFor();
     assert.match(await lab.locator('#hg-right-b-b-data').inputValue(), /even\(7\) = false/);
+
+    await lab.getByRole('button', { name: 'Editar', exact: true }).click();
+    const editor = lab.locator('#codeArea');
+    const source = await editor.inputValue();
+    await page.locator('[data-reader-view="split"]').click();
+    await editor.click();
+    const caret = await editor.evaluate(node => node.selectionStart);
+    await editor.pressSequentially('// Editado en el libro');
+    assert.equal(await editor.inputValue(), source.slice(0, caret) + '// Editado en el libro' + source.slice(caret));
+    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
   } finally {
     await browser.close();
   }
@@ -114,9 +135,13 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
 
 test('the editable C++ pilot compiles in the browser and evaluates contracts quietly', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
-  const url = new URL('/algoritmos/?snippet=find_if&impl=cpp&compile=browser', base);
+  const url = new URL('/algoritmos/?snippet=find_if&impl=cpp', base);
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
     const compilerRequests = [];
     page.context().on('request', request => {
       if (request.url().includes('/cpp-toolchain/')) compilerRequests.push(request);
@@ -133,7 +158,16 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     await page.locator('#startButton:enabled').waitFor();
     assert.equal(await editor.getAttribute('readonly'), null);
     assert.equal(compilerRequests.length, 0);
-    const original = (await editor.inputValue()).replace('1, 3, 8', '1, 4, 8');
+    const initial = await editor.inputValue();
+    await start.click();
+    await step.waitFor();
+    assert.equal(compilerRequests.length, 0);
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await editor.tap();
+    const caret = await editor.evaluate(node => node.selectionStart);
+    await editor.pressSequentially('// ');
+    assert.equal(await editor.inputValue(), initial.slice(0, caret) + '// ' + initial.slice(caret));
+    const original = initial.replace('1, 3, 8', '1, 4, 8');
     const withContracts = (clauses) => original.replace('P p) {', 'P p)\n    ' + clauses + ' {');
     async function run(source) {
       if (await page.locator('#editButton').isEnabled()) await page.locator('#editButton').click();

@@ -221,12 +221,13 @@ bundles the resulting WebAssembly module without requiring a C++ toolchain.
 
 #### Browser compilation experiment
 
-Open `/algorithms/?snippet=find_if&impl=cpp&compile=browser` to edit the search
-and its `run()` example. **Start** loads the YoWASP Clang toolchain on demand
-(about 100 MB of assets) and compiles the current source in a Web Worker. The
-same experiment works with `find_if_not`. Clang uses C++26 language mode. The
-debug view follows the search and its example using probes derived from the
-Clang AST.
+Select C++ to edit the search or its `run()` example, in the standalone lab
+or the EoP reader. **Start** compiles edited source in a Web Worker using
+YoWASP Clang. The toolchain loads on demand (about 100 MB of assets). The
+original examples use their prebuilt WebAssembly. Add `compile=browser` to
+the lab URL to compile the original source in the browser as well. Clang
+uses C++26 language mode. The debug view follows the search and its example
+using probes derived from the Clang AST.
 
 The experiment accepts pure `pre(expression)` and `post(result: expression)`
 clauses on the search function declaration. The lab translates them to C++
