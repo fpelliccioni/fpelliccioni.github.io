@@ -30,7 +30,9 @@ const exampleList = byId<HTMLDivElement>('book-examples');
 const lab = byId<HTMLIFrameElement>('book-lab');
 const notice = byId<HTMLParagraphElement>('book-notice');
 
-const rawPage = Number(new URL(location.href).searchParams.get('page') ?? firstExamplePage);
+const initialParams = new URL(location.href).searchParams;
+const rawPage = Number(initialParams.get('page') ?? firstExamplePage);
+let preferCpp = initialParams.get('impl') === 'cpp';
 let page = Number.isInteger(rawPage) && rawPage >= firstPage && rawPage <= lastPage ? rawPage : firstExamplePage;
 let activeExample = '';
 let visiblePage = firstPage - 1;
@@ -68,6 +70,7 @@ function setSelection(entry?: BookExample, keepCurrent = false) {
     const url = new URL(reader.dataset.labPath!, location.origin);
     url.searchParams.set('snippet', entry.example);
     url.searchParams.set('embed', 'book');
+    if (preferCpp) url.searchParams.set('impl', 'cpp');
     lab.src = url.href;
   } else if (!entry?.example && !keepCurrent && activeExample) {
     labStateObserver.disconnect();
@@ -93,10 +96,24 @@ function markSelected(label?: string) {
   for (const button of exampleList.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.label === label));
   }
+  const selected = pageExamples(page).find(entry => entry.label === label)?.example;
+  const url = new URL(location.href);
+  if (url.searchParams.get('snippet') === (selected ?? null)) return;
+  if (selected) url.searchParams.set('snippet', selected);
+  else url.searchParams.delete('snippet');
+  history.replaceState(null, '', url);
 }
 
 function syncLabState() {
-  const currentExample = lab.contentDocument?.body?.dataset.currentExample;
+  const state = lab.contentDocument?.body?.dataset;
+  if (state?.preferredImplementation && preferCpp !== (state.preferredImplementation === 'cpp')) {
+    preferCpp = state.preferredImplementation === 'cpp';
+    const url = new URL(location.href);
+    if (preferCpp) url.searchParams.set('impl', 'cpp');
+    else url.searchParams.delete('impl');
+    history.replaceState(null, '', url);
+  }
+  const currentExample = state?.currentExample;
   if (currentExample && activeExample !== currentExample) {
     activeExample = currentExample;
     markSelected(pageExamples(page).find(entry => entry.example === currentExample)?.label);
@@ -110,11 +127,11 @@ lab.addEventListener('load', () => {
   const body = lab.contentDocument?.body;
   if (activeExample && body) {
     labStateObserver.observe(body, {
-      attributeFilter: ['data-current-example', 'data-mode', 'data-starting-session'],
+      attributeFilter: ['data-current-example', 'data-preferred-implementation', 'data-mode', 'data-starting-session'],
     });
     body.addEventListener('click', event => {
       const target = event.target as Element | null;
-      if (!target?.closest('.editor-panel, .function-tooltip, .test-input-control')) setView('lab');
+      if (!target?.closest('.editor-panel, .function-tooltip, .test-input-control, .implementation-switch')) setView('lab');
     });
     if (body.dataset.currentExample) syncLabState();
   }
@@ -408,4 +425,4 @@ byId('book-text-form').addEventListener('submit', async event => {
   }
 });
 
-jumpToPage(page);
+jumpToPage(page, pageExamples(page).find(entry => entry.example === initialParams.get('snippet')));

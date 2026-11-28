@@ -42,7 +42,12 @@ var repo = LabLibrary.repo;
 
 (function () {
   var es = document.documentElement.lang === 'es';
-  var cppPilot = params.get('pilot') === 'cpp';
+  var legacyCppPilot = params.get('pilot') === 'cpp';
+  var preferredImplementation = params.get('impl') === 'cpp' || legacyCppPilot ? 'cpp' : 'ts';
+  var cppPilot = false;
+  var currentExample = '';
+  var implementationSwitch = document.querySelector('.implementation-switch');
+  var implementationButtons = implementationSwitch.querySelectorAll('button');
   var embeddedInBook = params.get('embed') === 'book';
   if (embeddedInBook) document.body.classList.add('book-embedded-lab');
   var editor = document.getElementById('codeArea');
@@ -109,7 +114,13 @@ var repo = LabLibrary.repo;
       if (reference.startsWith('Elements of Programming,')) {
         var page = /\bpp?\. (\d+)/.exec(reference);
         url = es ? '/eop-interactivo/' : '/interactive-eop/';
-        if (page) url += '?page=' + page[1];
+        var query = new URLSearchParams();
+        if (page) query.set('page', page[1]);
+        if (cppPilot) {
+          query.set('snippet', name);
+          query.set('impl', 'cpp');
+        }
+        if (query.size) url += '?' + query;
       } else if (reference.startsWith('From Mathematics to Generic Programming,')) {
         var chapter = /\bch\. (\d+)/.exec(reference);
         url = chapter
@@ -171,6 +182,7 @@ var repo = LabLibrary.repo;
     document.body.dataset.mode = next;
     status.textContent = t[next] || next;
     testInput.disabled = next !== 'ready';
+    updateImplementationSwitch();
     var executing = next === 'executing' || next === 'finished';
     byId('startButton').hidden = executing || next === 'reference';
     byId('startButton').style.display = executing || next === 'reference' ? 'none' : 'inline-flex';
@@ -368,6 +380,7 @@ var repo = LabLibrary.repo;
   async function runCommand(command) {
     if (commandPending) return;
     commandPending = true;
+    updateImplementationSwitch();
     testInput.disabled = true;
     clearProblem();
     try {
@@ -426,7 +439,7 @@ var repo = LabLibrary.repo;
             );
             return;
           }
-          quickSession = await LabCppPilot.createSession(initialize, drawLabScope);
+          quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope);
         } else {
           var prefix = invisibleCode();
           quickSession = await LabQuickJS.createSession(
@@ -499,6 +512,7 @@ var repo = LabLibrary.repo;
       editor.readOnly = cppPilot;
       commandPending = false;
       testInput.disabled = mode !== 'ready';
+      updateImplementationSwitch();
     }
     syncEmptyStates();
     updateEditor();
@@ -771,18 +785,44 @@ var repo = LabLibrary.repo;
     select.disabled = false;
   }
   function setCurrentAlgorithm(name) {
+    currentExample = name;
     select.value = name;
     byId('currentAlgorithm').textContent = name || t.custom;
     if (embeddedInBook) document.body.dataset.currentExample = name || '';
     LabCatalog.setCurrent(name);
     renderBookReferences(name);
-    currentInputs = exampleInputs[name] ?? [];
+    currentInputs = cppPilot ? [] : exampleInputs[name] ?? [];
     currentInput = 0;
     testInput.replaceChildren(...currentInputs.map((input, index) =>
       new Option(es ? input.es : input.en, String(index)),
     ));
     testInput.closest('label').hidden = !currentInputs.length;
+    updateImplementationSwitch();
   }
+  function updateImplementationSwitch() {
+    var available = Boolean(currentExample && LabCppPilot.sourceFor(currentExample));
+    implementationSwitch.hidden = !available && !(currentExample && preferredImplementation === 'cpp');
+    if (embeddedInBook && document.body.dataset.preferredImplementation !== preferredImplementation) {
+      document.body.dataset.preferredImplementation = preferredImplementation;
+    }
+    for (var button of implementationButtons) {
+      var isCpp = button.dataset.implementation === 'cpp';
+      if (!isCpp) button.textContent = typedSources[currentExample] ? 'TypeScript' : 'JavaScript';
+      button.setAttribute('aria-pressed', String(isCpp === cppPilot));
+      button.disabled = commandPending || mode === 'executing' || (isCpp && !available);
+      button.title = isCpp && !available
+        ? (es ? 'Versión C++ pendiente' : 'C++ version pending')
+        : '';
+    }
+  }
+  implementationSwitch.addEventListener('click', event => {
+    var button = event.target.closest('button[data-implementation]');
+    if (!button || button.disabled || !currentExample || commandPending) return;
+    var implementation = button.dataset.implementation;
+    if (implementation === preferredImplementation) return;
+    preferredImplementation = implementation;
+    chooseAlgorithm(currentExample);
+  });
   testInput.addEventListener('change', () => {
     if (commandPending || mode !== 'ready') {
       testInput.value = String(currentInput);
@@ -817,7 +857,20 @@ var repo = LabLibrary.repo;
     url.searchParams.delete('code');
     url.searchParams.delete('pilot');
     url.searchParams.set('snippet', name);
+    if (preferredImplementation === 'cpp') url.searchParams.set('impl', 'cpp');
+    else url.searchParams.delete('impl');
     return url;
+  }
+
+  function showExample(name, source) {
+    var cppSource = preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name);
+    cppPilot = Boolean(cppSource);
+    setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
+    editor.value = cppSource || source;
+    editor.readOnly = cppPilot;
+    setCurrentAlgorithm(name);
+    editButton();
+    setMode('ready');
   }
 
   async function chooseAlgorithm(name, confirmed) {
@@ -831,21 +884,15 @@ var repo = LabLibrary.repo;
     commandPending = true;
     try {
       await closeSession();
-      setCurrentAlgorithm(name);
       clearProblem();
       if (mode === 'reference') {
         location.href = exampleUrl(name).href;
         return;
       }
-      cppPilot = false;
-      editor.readOnly = false;
-      setEditorLanguage(typedSources[name] ? 'typescript' : 'javascript');
-      editor.value = getSnippet(name);
+      sourceDirty = false;
+      showExample(name, getSnippet(name));
       editor.setSelectionRange(0, 0);
       editor.scrollTop = 0;
-      sourceDirty = false;
-      editButton();
-      setMode('ready');
       resizeCanvas();
       resetStatus();
       syncEmptyStates();
@@ -854,6 +901,7 @@ var repo = LabLibrary.repo;
       editor.focus();
     } finally {
       commandPending = false;
+      updateImplementationSwitch();
     }
   }
   function renderReference(name) {
@@ -924,14 +972,7 @@ var repo = LabLibrary.repo;
       fillExamples();
       ready = true;
       if (!sourceDirty) {
-        if (cppPilot) {
-          setEditorLanguage('cpp');
-          editor.value = LabCppPilot.source;
-          editor.readOnly = true;
-          editButton();
-          byId('currentAlgorithm').textContent = 'find_if (C++)';
-          setMode('ready');
-        } else if (params.has('code')) {
+        if (params.has('code')) {
           setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
           editor.value = params.get('code');
           editButton();
@@ -950,18 +991,14 @@ var repo = LabLibrary.repo;
           renderBookReferences(name);
           setMode('reference');
         } else {
-          var name = params.get('snippet') || 'find';
+          var name = params.get('snippet') || (legacyCppPilot ? 'find_if' : 'find');
           var source = getSnippet(name);
           if (typeof source !== 'string' || !source) {
             editButton();
             showProblem(t.notFound, false);
             return;
           }
-          setEditorLanguage(typedSources[name] ? 'typescript' : 'javascript');
-          editor.value = source;
-          setCurrentAlgorithm(name);
-          editButton();
-          setMode('ready');
+          showExample(name, source);
         }
       } else {
         editButton();
@@ -979,7 +1016,7 @@ var repo = LabLibrary.repo;
       showProblem(t.loadFailed, true);
     }
   }
-  if (!cppPilot && params.has('code')) {
+  if (params.has('code')) {
     setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
     editor.value = params.get('code');
   }

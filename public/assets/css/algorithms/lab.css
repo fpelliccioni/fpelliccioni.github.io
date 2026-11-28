@@ -248,6 +248,19 @@ button.primary {
   font-weight: 650;
   min-width: 90px;
 }
+.implementation-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+.implementation-switch button {
+  min-height: 28px;
+  padding: 4px 8px;
+}
+.implementation-switch button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .test-input-control {
   display: flex;
   align-items: center;

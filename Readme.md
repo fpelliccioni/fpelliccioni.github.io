@@ -199,14 +199,19 @@ the website: their definitions and examples continue to load from GitHub.
 
 ### C++ visualization pilot
 
-Open `/algorithms/?pilot=cpp` or `/algoritmos/?pilot=cpp` in a browser with
-WebAssembly JSPI. The editor displays the read-only `find_if` from the
+Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
+the TypeScript and C++ buttons. The same buttons work in the EoP reader on
+pages 94 and 95. The first C++ examples are `find_if` and `find_if_not`; their
+implementations follow the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
-with standard concepts, followed by the `void run()` example. You can step through
-the input setup and the call to `find_if`. The lab standard library supplies
-`rng`, which returns the iterator pair for a structured binding, and `even`,
-which the lab counts as a predicate. The resulting iterator stays visible after
-`run()` finishes.
+with standard concepts and a separate `void run()` example. C++ execution
+requires WebAssembly JSPI. The lab keeps the C++ preference when you open an
+example whose C++ version is pending. The old `?pilot=cpp` URL opens C++
+`find_if`.
+
+The lab standard library supplies `rng`, which returns the iterator pair for
+a structured binding, and `even`, which the lab counts as a predicate. The
+resulting iterator stays visible after `run()` finishes.
 
 Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
 The build uses C++26 when supported and C++23 otherwise. It reads the Clang AST and inserts probes into generated headers for the
