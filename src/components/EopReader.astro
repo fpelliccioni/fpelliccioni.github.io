@@ -53,9 +53,8 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
           <div class="book-toolbar">
             <button type="button" id="book-previous" aria-label={es ? 'Página anterior' : 'Previous page'}>←</button>
             <form class="book-page-form">
-              <label for="book-page">{es ? 'Página' : 'Page'}</label>
               <input id="book-page" name="page" type="text" value={pageLabel(firstExamplePage)}
-                autocomplete="off" spellcheck="false" required
+                aria-label={es ? 'Página' : 'Page'} autocomplete="off" spellcheck="false" required
                 title={es ? 'Escribí una página y presioná Enter' : 'Type a page and press Enter'} />
             </form>
             <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}>→</button>
@@ -270,7 +269,6 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     #eop-reader .reader-header .reader-title-button { font-weight: 700; background: transparent; border-color: transparent; padding-inline: 0; }
     #book-title-tip:popover-open { display: block; inset: 42px auto auto 7px; margin: 0; padding: 8px 10px; color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
     .book-toolbar { gap: 4px; padding: 4px 6px; }
-    .book-page-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #book-page { width: 5.5ch; }
     #eop-reader .book-toolbar button { min-width: 34px; }
     #book-official { justify-content: center; min-width: 34px; }
