@@ -50,8 +50,9 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
             </form>
             <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}>→</button>
             <button type="button" id="book-open-chapters" aria-haspopup="dialog" aria-controls="book-chapters">{es ? 'Capítulos' : 'Chapters'}</button>
-            <button type="button" id="book-open-text-search" aria-haspopup="dialog" aria-controls="book-text-search">
-              {es ? 'Buscar en el PDF' : 'Find in PDF'}
+            <button type="button" id="book-open-text-search" aria-haspopup="dialog" aria-controls="book-text-search"
+              aria-label={es ? 'Buscar en el PDF' : 'Find in PDF'} title={es ? 'Buscar en el PDF' : 'Find in PDF'}>
+              <span class="book-search-icon" aria-hidden="true"></span>
             </button>
             <a id="book-official" href={officialPdf} target="_blank" rel="noopener">{es ? 'Abrir PDF oficial ↗' : 'Open official PDF ↗'}</a>
           </div>
@@ -162,6 +163,9 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader [data-view="pdf"] [data-focus-panel="lab"] { display: flex; inset-inline-end: 0; }
   .reader-panel { display: flex; min-width: 0; flex-direction: column; height: var(--panel-height); border: 1px solid #2a3c4b; border-radius: 8px; overflow: hidden; background: #111b26; }
   .book-toolbar { padding: 10px 12px; border-bottom: 1px solid #2a3c4b; }
+  #book-open-text-search { display: inline-grid; place-items: center; min-width: 32px; min-height: 31px; }
+  .book-search-icon { position: relative; width: 12px; height: 12px; margin: 0 3px 3px 0; border: 1.5px solid currentColor; border-radius: 50%; }
+  .book-search-icon::after { content: ''; position: absolute; width: 5px; height: 1.5px; background: currentColor; top: 8px; left: 8px; transform: rotate(45deg); transform-origin: left center; }
   .book-toolbar a { margin-inline-start: auto; }
   #eop-reader button, #book-page { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
   .book-page-form { display: flex; align-items: center; gap: 6px; }
