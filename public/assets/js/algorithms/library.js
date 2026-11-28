@@ -92,6 +92,22 @@
     examples: examples,
     typescriptSources: typescriptSources,
     bookReferences: bookReferences,
+    exampleInputs: function (extra) {
+      var entries = literalLists(extra, /^__(.+)_inputs$/);
+      for (var name of Object.keys(entries)) {
+        var values = entries[name];
+        if (values.length % 3 !== 0) {
+          delete entries[name];
+          continue;
+        }
+        var cases = [];
+        for (var i = 0; i < values.length; i += 3) {
+          cases.push({ es: values[i], en: values[i + 1], line: values[i + 2] });
+        }
+        entries[name] = cases;
+      }
+      return entries;
+    },
     documentation: function (extra) {
       var entries = literalLists(extra, /^__(.+)_documentation$/);
       for (var name of Object.keys(entries)) {

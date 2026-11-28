@@ -6,6 +6,17 @@ import { chromium } from 'playwright-core';
 
 const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 
+async function routeLocalLibrary(page) {
+  const fixtures = process.env.TAO_LOCAL_BUILD;
+  if (fixtures) {
+    await page.route('https://raw.githubusercontent.com/fpelliccioni/tao-js/master/build/*', route => route.fulfill({
+      contentType: 'application/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+      path: join(fixtures, new URL(route.request().url()).pathname.split('/').at(-1)),
+    }));
+  }
+}
+
 test('the visualization scrolls horizontally only when the drawing needs it', { timeout: 60000 }, async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -118,14 +129,7 @@ test('insertion sort leaves the sorted sequence available to copy without printi
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
-    const fixtures = process.env.TAO_LOCAL_BUILD;
-    if (fixtures) {
-      await page.route('https://raw.githubusercontent.com/fpelliccioni/tao-js/master/build/*', route => route.fulfill({
-        contentType: 'application/javascript',
-        headers: { 'access-control-allow-origin': '*' },
-        path: join(fixtures, new URL(route.request().url()).pathname.split('/').at(-1)),
-      }));
-    }
+    await routeLocalLibrary(page);
     await page.goto(new URL('/algorithms/?snippet=insertion_sort_classic_0', base).href);
     const start = page.locator('#startButton:enabled');
     await start.waitFor();
@@ -142,6 +146,44 @@ test('insertion sort leaves the sorted sequence available to copy without printi
     await page.getByRole('status').filter({ hasText: 'Copied s to the clipboard' }).waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '[5, 34]');
     assert.equal(await page.locator('#hg-right-y').innerText(), '');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('insertion sort can switch test inputs without adding commented code', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
+    await routeLocalLibrary(page);
+    for (const [path, label, sample] of [
+      ['/algoritmos/', 'Datos de prueba', 'Dos elementos'],
+      ['/algorithms/', 'Test input', 'Two elements'],
+    ]) {
+      await page.goto(new URL(path + '?snippet=insertion_sort', base).href);
+      const picker = page.getByRole('combobox', { name: label });
+      await picker.waitFor();
+      assert.equal(await picker.getByRole('option').count(), 6);
+      const editor = page.locator('#codeArea');
+      const original = await editor.inputValue();
+      assert.doesNotMatch(original, /^\s*\/\/\s*(?:var|const) s = seq\(/m);
+      await picker.selectOption({ label: sample });
+      assert.equal(await editor.inputValue(),
+        original.replace('const s = seq(array_descending(), lt);', 'const s = seq([2, 1], lt);'));
+
+      await page.locator('#startButton:enabled').click();
+      const step = page.locator('#stepButton');
+      await step.waitFor();
+      assert.equal(await picker.isDisabled(), true);
+      for (let i = 0; i < 100 && await step.isEnabled(); ++i) await step.click();
+      const sequence = page.locator('[data-copy-value="s"]');
+      await sequence.press('Enter');
+      await page.locator('#sessionStatus').filter({ hasText: /s copiado|Copied s/ }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '[1, 2]');
+      await page.locator('#editButton').click();
+      assert.equal(await picker.isEnabled(), true);
+      assert.equal(await picker.locator('option:checked').textContent(), sample);
+    }
   } finally {
     await browser.close();
   }

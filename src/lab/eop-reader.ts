@@ -110,7 +110,7 @@ lab.addEventListener('load', () => {
     });
     body.addEventListener('click', event => {
       const target = event.target as Element | null;
-      if (!target?.closest('.editor-panel, .function-tooltip')) setView('lab');
+      if (!target?.closest('.editor-panel, .function-tooltip, .test-input-control')) setView('lab');
     });
     if (body.dataset.currentExample) syncLabState();
   }
