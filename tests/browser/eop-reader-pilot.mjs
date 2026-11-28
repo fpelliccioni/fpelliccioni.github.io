@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 
 const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 const officialPdf = 'https://elementsofprogramming.com/eop.pdf';
@@ -409,8 +409,8 @@ test('PDF text search finds phrases across the book and jumps to the printed pag
   }
 });
 
-test('the mobile reader displays the official book in an inline viewer', async () => {
-  const browser = await chromium.launch({ channel: 'chrome' });
+test('the mobile reader renders the current PDF page and advances it with the arrows', async () => {
+  const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -420,16 +420,26 @@ test('the mobile reader displays the official book in an inline viewer', async (
     });
     await page.goto(new URL('/eop-interactivo/?page=21', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#book-pdf-stage iframe').count(), 0);
-    const frame = page.getByTitle('Visor móvil de Elements of Programming');
-    await frame.waitFor();
-    const source = new URL(await frame.getAttribute('src'));
-    assert.equal(source.searchParams.get('url'), officialPdf);
-    await frame.contentFrame().getByText('Elements of Programming', { exact: true }).first().waitFor();
+    const sheet = page.locator('.book-pdf-page[aria-current=page]');
+    const canvas = sheet.locator('canvas[data-rendered="true"]');
+    await canvas.waitFor();
+    assert.equal(await sheet.getAttribute('data-page'), '21');
+    const first = await canvas.evaluate(element => element.toDataURL());
     await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await canvas.waitFor();
+    assert.equal(await sheet.getAttribute('data-page'), '22');
     assert.equal(await page.locator('#book-page').inputValue(), '22');
+    assert.notEqual(await canvas.evaluate(element => element.toDataURL()), first);
     assert.equal(await page.locator('#book-official').getAttribute('href'), officialPdf + '#page=36');
     await page.getByRole('button', { name: 'terminating', exact: true }).waitFor();
-    assert.equal(await frame.getAttribute('src'), source.href);
+    await page.getByRole('button', { name: 'Página anterior' }).click();
+    await canvas.waitFor();
+    assert.equal(await sheet.getAttribute('data-page'), '21');
+    assert.equal(await canvas.evaluate(element => element.toDataURL()), first);
+    await enterPage(page.locator('#book-page'), '200');
+    await canvas.waitFor();
+    assert.equal(await sheet.getAttribute('data-page'), '200');
+    await page.getByRole('button', { name: 'merge_n_with_buffer', exact: true }).waitFor();
   } finally {
     await browser.close();
   }
