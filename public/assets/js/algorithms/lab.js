@@ -725,6 +725,7 @@ var repo = LabLibrary.repo;
   function setCurrentAlgorithm(name) {
     select.value = name;
     byId('currentAlgorithm').textContent = name || t.custom;
+    if (embeddedInBook) document.body.dataset.currentExample = name || '';
     LabCatalog.setCurrent(name);
     renderBookReferences(name);
   }
