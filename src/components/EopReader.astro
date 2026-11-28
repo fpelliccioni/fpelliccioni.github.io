@@ -59,8 +59,10 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
 
         <section class="reader-panel analyzer" aria-label={es ? 'Laboratorio' : 'Algorithm lab'}>
           <div id="book-examples" role="group" aria-label={es ? 'Algoritmos de la página' : 'Algorithms on this page'}></div>
-          <p id="book-notice" role="status" hidden></p>
-          <iframe id="book-lab" title={es ? 'Laboratorio de algoritmos' : 'Algorithm lab'} hidden></iframe>
+          <div class="analyzer-content">
+            <p id="book-notice" role="status" hidden></p>
+            <iframe id="book-lab" title={es ? 'Laboratorio de algoritmos' : 'Algorithm lab'} hidden></iframe>
+          </div>
         </section>
 
         <button class="reader-view-peek" type="button" data-focus-panel="pdf" aria-label={es ? 'Dar foco al PDF' : 'Focus the PDF'}><span>PDF</span></button>
@@ -113,7 +115,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   .reader-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
   .reader-views { display: flex; gap: 4px; }
   #eop-reader .reader-views [aria-pressed="true"] { border-color: #b1ed80; color: #c4e69f; }
-  .reader-layout { --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 14px; }
+  .reader-layout { --panel-height: max(580px, calc(100dvh - 118px)); --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 14px; }
   .reader-layout[data-view="pdf"] > .reader-panel,
   .reader-layout[data-view="lab"] > .reader-panel { grid-area: 1 / 1 / 2 / -1; }
   .reader-layout[data-view="pdf"] > .book,
@@ -138,7 +140,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader .reader-view-peek span { padding: 3px 6px; border: 1px solid #40576a; border-radius: 4px; background: #111b26; }
   #eop-reader [data-view="lab"] [data-focus-panel="pdf"] { display: flex; inset-inline-start: 0; }
   #eop-reader [data-view="pdf"] [data-focus-panel="lab"] { display: flex; inset-inline-end: 0; }
-  .reader-panel { display: flex; min-width: 0; flex-direction: column; height: max(580px, calc(100dvh - 118px)); border: 1px solid #2a3c4b; border-radius: 8px; overflow: hidden; background: #111b26; }
+  .reader-panel { display: flex; min-width: 0; flex-direction: column; height: var(--panel-height); border: 1px solid #2a3c4b; border-radius: 8px; overflow: hidden; background: #111b26; }
   .book-toolbar { padding: 10px 12px; border-bottom: 1px solid #2a3c4b; }
   .book-toolbar a { margin-inline-start: auto; }
   #eop-reader button, #book-page { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
@@ -163,6 +165,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   .book-pdf-page + .book-pdf-page { margin-top: 8px; }
   .book-pdf-page iframe, #book-lab { border: 0; display: block; width: 100%; }
   .book-pdf-page iframe { height: 100%; pointer-events: none; }
+  .analyzer-content { display: flex; flex: 1; min-height: 0; flex-direction: column; }
   #book-lab { flex: 1; min-height: 0; background: #0c1118; }
   #book-examples { max-height: 30%; overflow: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-bottom: 1px solid #2a3c4b; }
   #book-examples button { max-width: 100%; overflow-wrap: anywhere; text-align: start; font: 12px/1.55 var(--mono, monospace); }
@@ -170,6 +173,28 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #book-examples small { display: inline-block; margin-inline-start: 7px; color: #a4b7c9; }
   #book-examples p, #book-notice { color: #a4b7c9; margin: 0; }
   #book-notice { padding: 22px 12px; }
+  @media (min-width: 831px) {
+    .reader-layout[data-view="split"] {
+      height: var(--panel-height);
+      grid-template-rows: auto minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .reader-layout[data-view="split"] > .reader-panel {
+      display: grid;
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+      height: auto;
+    }
+    .reader-layout[data-view="split"] > .book { grid-column: 1; }
+    .reader-layout[data-view="split"] > .analyzer { grid-column: 2; }
+    .reader-layout[data-view="split"] .book-toolbar,
+    .reader-layout[data-view="split"] #book-examples {
+      align-content: center;
+      align-items: center;
+      padding: 10px 12px;
+    }
+    .reader-layout[data-view="split"] #book-examples { max-height: calc(var(--panel-height) * 0.3); }
+  }
   @media (max-width: 830px) {
     .reader-layout { grid-template-columns: minmax(0, 1fr); }
     .reader-panel { height: max(480px, 75dvh); }

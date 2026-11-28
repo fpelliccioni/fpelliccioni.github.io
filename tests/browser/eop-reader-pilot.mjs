@@ -350,3 +350,27 @@ test('lab references link to the corresponding edition and printed page', async 
     await browser.close();
   }
 });
+
+test('split view aligns the PDF and algorithm headers even when examples wrap', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/interactive-eop/?page=200', base).href, { waitUntil: 'domcontentloaded' });
+    const examples = page.locator('#book-examples');
+    await examples.getByRole('button', { name: 'merge_n_with_buffer' }).waitFor();
+    const pdfToolbar = page.locator('.book-toolbar');
+    const initial = await pdfToolbar.boundingBox();
+    assert.equal((await examples.boundingBox()).height, initial.height);
+    assert.equal((await examples.boundingBox()).y, initial.y);
+
+    await page.setViewportSize({ width: 960, height: 900 });
+    await enterPage(page.locator('#book-page'), '99');
+    const algorithmToolbar = await examples.boundingBox();
+    const wrapped = await pdfToolbar.boundingBox();
+    assert.ok(algorithmToolbar.height > initial.height);
+    assert.equal(algorithmToolbar.height, wrapped.height);
+    assert.equal(algorithmToolbar.y, wrapped.y);
+  } finally {
+    await browser.close();
+  }
+});
