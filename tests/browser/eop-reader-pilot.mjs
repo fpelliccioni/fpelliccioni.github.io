@@ -444,3 +444,31 @@ test('the mobile reader renders the current PDF page and advances it with the ar
     await browser.close();
   }
 });
+
+test('the mobile reader fits its title and PDF controls into two compact rows', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
+    for (const [path, language, short] of [
+      ['/interactive-eop/', 'Español', 'ES'],
+      ['/eop-interactivo/', 'English', 'EN'],
+    ]) {
+      await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
+      const header = page.locator('.reader-header');
+      const toolbar = page.locator('.book-toolbar');
+      const title = header.getByRole('button', { name: 'EoP', exact: true });
+      assert.equal(await title.getAttribute('title'), 'Elements of Programming');
+      assert.equal((await header.getByRole('link', { name: language }).innerText()).trim(), short);
+      assert.ok((await header.boundingBox()).height <= 42);
+      assert.ok((await toolbar.boundingBox()).height <= 45);
+      assert.ok((await page.locator('#book-pdf-stage').boundingBox()).y <= 95);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await title.click();
+      await page.locator('#book-title-tip').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('#book-title-tip').waitFor({ state: 'hidden' });
+    }
+  } finally {
+    await browser.close();
+  }
+});
