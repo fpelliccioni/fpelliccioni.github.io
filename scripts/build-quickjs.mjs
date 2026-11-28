@@ -1,4 +1,4 @@
-import { copyFile, readFile } from 'node:fs/promises';
+import { copyFile, cp, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
@@ -27,6 +27,23 @@ await build({
   platform: 'browser',
   target: 'es2020',
   loader: { '.cpp': 'text', '.wasm': 'binary' },
+  minify: true,
+});
+
+await cp(
+  dirname(require.resolve('@yowasp/clang')),
+  output + '/cpp-toolchain',
+  { recursive: true },
+);
+await build({
+  entryPoints: ['src/lab/cpp-browser-worker.js'],
+  outfile: output + '/cpp-browser-worker.js',
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  target: 'es2020',
+  loader: { '.hpp': 'text' },
+  external: ['./cpp-toolchain/bundle.js'],
   minify: true,
 });
 

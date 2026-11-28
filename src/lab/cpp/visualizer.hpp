@@ -7,10 +7,22 @@ extern "C" {
 [[clang::import_name("begin_position")]] void begin_position();
 [[clang::import_name("end_position")]] void end_position();
 [[clang::import_name("result_ready")]] void result_ready();
+[[clang::import_name("result_at")]] void result_at(int const* position);
 [[clang::import_name("compare")]] void compare();
 [[clang::import_name("read")]] void read();
 [[clang::import_name("advance")]] void advance();
 [[clang::import_name("predicate")]] void predicate(int value, bool result);
+[[clang::import_name("contract_begin")]] void contract_begin();
+[[clang::import_name("contract_end")]] void contract_end();
+[[clang::import_name("contract_failure")]] void contract_failure(bool post, int line, int start, int end);
+}
+
+template<typename Condition>
+void check_contract(Condition condition, bool post, int line, int start, int end) {
+    contract_begin();
+    bool const holds = condition();
+    contract_end();
+    if (!holds) contract_failure(post, line, start, end);
 }
 
 struct Position {

@@ -45,6 +45,8 @@ var repo = LabLibrary.repo;
   var legacyCppPilot = params.get('pilot') === 'cpp';
   var preferredImplementation = params.get('impl') === 'cpp' || legacyCppPilot ? 'cpp' : 'ts';
   var cppPilot = false;
+  var browserCpp = params.get('compile') === 'browser';
+  var cppBrowserWorker = document.currentScript.dataset.cppBrowserWorker;
   var currentExample = '';
   var implementationSwitch = document.querySelector('.implementation-switch');
   var implementationButtons = implementationSwitch.querySelectorAll('button');
@@ -194,8 +196,8 @@ var repo = LabLibrary.repo;
     byId('restartButton').disabled = !executing;
     byId('editButton').style.display = 'inline-flex';
     byId('editButton').disabled =
-      cppPilot || (!executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none'));
-    byId('editorMode').textContent = cppPilot
+      (cppPilot && !browserCpp) || (!executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none'));
+    byId('editorMode').textContent = cppPilot && !browserCpp
       ? (es ? 'Piloto de solo lectura' : 'Read-only pilot')
       : executing || next === 'reference' ? t.viewing : t.editing;
     syncEmptyStates();
@@ -385,7 +387,7 @@ var repo = LabLibrary.repo;
     clearProblem();
     try {
       if (command === 'edit') {
-        if (cppPilot) return;
+        if (cppPilot && !browserCpp) return;
         if (mode === 'reference') {
           var editUrl = new URL(location.href);
           editUrl.searchParams.delete('function');
@@ -439,7 +441,15 @@ var repo = LabLibrary.repo;
             );
             return;
           }
-          quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope);
+          if (browserCpp) {
+            status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
+            if (!editor.getClientRects().length) editButton();
+            quickSession = await LabCppPilot.createBrowserSession(
+              currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es,
+            );
+          } else {
+            quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope);
+          }
         } else {
           var prefix = invisibleCode();
           quickSession = await LabQuickJS.createSession(
@@ -461,6 +471,7 @@ var repo = LabLibrary.repo;
           byId('stepButton').focus({ preventScroll: true });
         }
       } else if (command === 'step' && mode === 'executing') {
+        if (cppPilot && browserCpp) byId('stepButton').setAttribute('aria-busy', 'true');
         var event = await quickSession.next();
         if (prevNode && prevNode.type === 'VariableDeclaration' && log_stats_enabled) {
           var init = prevNode.declarations[0].init;
@@ -475,7 +486,13 @@ var repo = LabLibrary.repo;
         var contractError = event.error?.name === 'LabContractError';
         if (event.done) {
           disable(true);
-          if (!contractError) highlighted.textContent = code;
+          if (contractError && event.point) {
+            const { start, end } = event.point;
+            highlighted.innerHTML =
+              escapeCodeHtml(code.slice(0, start)) + '<mark>' +
+              escapeCodeHtml(code.slice(start, end)) + '</mark>' +
+              escapeCodeHtml(code.slice(end));
+          } else if (!contractError) highlighted.textContent = code;
           if (event.error && !contractError) showError(event.error.message || String(event.error));
         } else {
           var offset = cppPilot ? 0 : invisibleCode().length;
@@ -509,7 +526,8 @@ var repo = LabLibrary.repo;
       showProblem(error.message || String(error), false);
     } finally {
       delete document.body.dataset.startingSession;
-      editor.readOnly = cppPilot;
+      if (cppPilot && browserCpp) byId('stepButton').removeAttribute('aria-busy');
+      editor.readOnly = cppPilot && !browserCpp;
       commandPending = false;
       testInput.disabled = mode !== 'ready';
       updateImplementationSwitch();
@@ -556,15 +574,15 @@ var repo = LabLibrary.repo;
   });
   editor.addEventListener('input', function () {
     sourceDirty = true;
-    setCurrentAlgorithm('');
+    if (!cppPilot) setCurrentAlgorithm('');
     updateEditor();
   });
   editor.addEventListener('keydown', function (event) {
-    if (!cppPilot && event.key === 'Tab' && !event.shiftKey) {
+    if ((!cppPilot || browserCpp) && event.key === 'Tab' && !event.shiftKey) {
       event.preventDefault();
       editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end');
       sourceDirty = true;
-      setCurrentAlgorithm('');
+      if (!cppPilot) setCurrentAlgorithm('');
       updateEditor();
     }
   });
@@ -867,7 +885,7 @@ var repo = LabLibrary.repo;
     cppPilot = Boolean(cppSource);
     setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
     editor.value = cppSource || source;
-    editor.readOnly = cppPilot;
+    editor.readOnly = cppPilot && !browserCpp;
     setCurrentAlgorithm(name);
     editButton();
     setMode('ready');
