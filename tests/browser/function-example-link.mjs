@@ -6,12 +6,10 @@ const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 const caller = 'rotate_indexed_nontrivial';
 const callee = 'k_rotate_from_permutation_indexed';
 
-async function clickToken(page, token) {
-  const editor = page.locator('#codeArea');
+async function clickToken(editor, token) {
   await editor.scrollIntoViewIfNeeded();
   const point = await editor.evaluate((element, token) => {
     const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
     const measure = document.createElement('canvas').getContext('2d');
     measure.font = style.fontSize + ' ' + style.fontFamily;
     const lines = element.value.split('\n');
@@ -20,11 +18,11 @@ async function clickToken(page, token) {
     const lineHeight = parseFloat(style.lineHeight);
     element.scrollTop = Math.max(0, (row - 2) * lineHeight);
     return {
-      x: rect.left + parseFloat(style.paddingLeft) + (column + 0.5) * measure.measureText('0').width - element.scrollLeft,
-      y: rect.top + parseFloat(style.paddingTop) + (row + 0.5) * lineHeight - element.scrollTop,
+      x: parseFloat(style.paddingLeft) + (column + 0.5) * measure.measureText('0').width - element.scrollLeft,
+      y: parseFloat(style.paddingTop) + (row + 0.5) * lineHeight - element.scrollTop,
     };
   }, token);
-  await page.mouse.click(point.x, point.y);
+  await editor.click({ position: point });
 }
 
 test('tooltips link to localized examples and protect edited source', async () => {
@@ -43,7 +41,7 @@ test('tooltips link to localized examples and protect edited source', async () =
       if (route === '/algoritmos/') {
         await editor.fill((await editor.inputValue()) + '\n// Local edit');
       }
-      await clickToken(page, callee);
+      await clickToken(editor, callee);
       await link.waitFor();
       const destination = new URL(await link.getAttribute('href'));
       assert.equal(destination.pathname, route);
@@ -54,7 +52,7 @@ test('tooltips link to localized examples and protect edited source', async () =
         await page.getByRole('button', { name: 'Conservar mi código' }).click();
         assert.match(await editor.inputValue(), /Local edit/);
         await page.keyboard.press('Escape');
-        await clickToken(page, callee);
+        await clickToken(editor, callee);
         await link.click();
         await page.getByRole('button', { name: 'Reemplazar código' }).click();
       }
@@ -62,10 +60,37 @@ test('tooltips link to localized examples and protect edited source', async () =
       assert.match(await editor.inputValue(), new RegExp('function ' + callee + '<'));
       assert.match(await editor.inputValue(), /const origin/);
 
-      await clickToken(page, 'rng');
+      await clickToken(editor, 'rng');
       await tooltip.waitFor({ state: 'visible' });
       assert.equal(await link.count(), 0);
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the EoP example button returns from an example opened through a tooltip', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    page.setDefaultTimeout(10000);
+    await page.goto(new URL('/interactive-eop/?page=200', base).href, { waitUntil: 'domcontentloaded' });
+    const lab = page.frameLocator('#book-lab');
+    const editor = lab.locator('#codeArea');
+    const current = lab.locator('#currentAlgorithm');
+    const original = page.getByRole('button', { name: 'merge_n_with_buffer', exact: true });
+    await current.filter({ hasText: /^merge_n_with_buffer$/ }).waitFor({ state: 'attached' });
+    await clickToken(editor, 'combine_copy_n');
+    await lab.getByRole('link', { name: 'View example →' }).click();
+    await current.filter({ hasText: /^combine_copy_n$/ }).waitFor({ state: 'attached' });
+    assert.match(await editor.inputValue(), /^function combine_copy_n</);
+    assert.equal(await original.getAttribute('aria-pressed'), 'false');
+    await original.click();
+    await current.filter({ hasText: /^merge_n_with_buffer$/ }).waitFor({ state: 'attached' });
+    assert.match(await editor.inputValue(), /^function merge_n_with_buffer</);
+    assert.equal(await original.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#book-page').inputValue(), '200');
+    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'lab');
   } finally {
     await browser.close();
   }

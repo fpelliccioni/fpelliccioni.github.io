@@ -56,12 +56,14 @@ labPanel.addEventListener('click', () => setView('lab'));
 
 function setSelection(entry?: BookExample, keepCurrent = false) {
   if (entry?.example && activeExample !== entry.example) {
+    labStateObserver.disconnect();
     activeExample = entry.example;
     const url = new URL(reader.dataset.labPath!, location.origin);
     url.searchParams.set('snippet', entry.example);
     url.searchParams.set('embed', 'book');
     lab.src = url.href;
   } else if (!entry?.example && !keepCurrent && activeExample) {
+    labStateObserver.disconnect();
     activeExample = '';
     lab.removeAttribute('src');
   }
@@ -72,9 +74,7 @@ function setSelection(entry?: BookExample, keepCurrent = false) {
   notice.textContent = notice.hidden
     ? ''
     : (es ? 'Este algoritmo todavía no está disponible en el lab.' : 'This algorithm is not available in the lab yet.');
-  for (const button of exampleList.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.label === entry?.label));
-  }
+  markSelected(entry?.label);
 }
 
 function isDebugging() {
@@ -82,15 +82,31 @@ function isDebugging() {
   return labState?.mode === 'executing' || labState?.startingSession === 'true';
 }
 
-const labModeObserver = new MutationObserver(() => {
+function markSelected(label?: string) {
+  for (const button of exampleList.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.label === label));
+  }
+}
+
+function syncLabState() {
+  const currentExample = lab.contentDocument?.body?.dataset.currentExample;
+  if (currentExample && activeExample !== currentExample) {
+    activeExample = currentExample;
+    markSelected(pageExamples(page).find(entry => entry.example === currentExample)?.label);
+  }
   if (activeExample && !pageExamples(page).length && !isDebugging()) setSelection();
-});
+}
+
+const labStateObserver = new MutationObserver(syncLabState);
 lab.addEventListener('load', () => {
-  labModeObserver.disconnect();
+  labStateObserver.disconnect();
   const body = lab.contentDocument?.body;
   if (activeExample && body) {
-    labModeObserver.observe(body, { attributeFilter: ['data-mode', 'data-starting-session'] });
+    labStateObserver.observe(body, {
+      attributeFilter: ['data-current-example', 'data-mode', 'data-starting-session'],
+    });
     body.addEventListener('click', () => setView('lab'));
+    if (body.dataset.currentExample) syncLabState();
   }
 });
 
