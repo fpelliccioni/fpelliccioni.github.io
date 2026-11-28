@@ -178,7 +178,8 @@ test('lab uses a dialog picker and standalone catalog shares its implementation'
     const $ = cheerio.load(fs.readFileSync(`dist/${route}/index.html`, 'utf8'));
     assert.equal($('#exampleSelect').get(0).tagName, 'button');
     assert.equal($('#exampleSelect').attr('aria-haspopup'), 'dialog');
-    assert.equal($('select').length, 0);
+    assert.equal($('.example-control select').length, 0);
+    assert.equal($('.test-input-control[hidden] select#testInput').length, 1);
     assert.equal(
       $('script[src]').filter((_, el) =>
         /^\/assets\/js\/algorithms\/catalog\.[a-f0-9]{12}\.js$/.test($(el).attr('src')),
