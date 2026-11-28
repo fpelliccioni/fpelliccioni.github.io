@@ -111,3 +111,77 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     await browser.close();
   }
 });
+
+test('the editable C++ pilot compiles in the browser and evaluates contracts quietly', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const url = new URL('/algoritmos/?snippet=find_if&impl=cpp&compile=browser', base);
+  try {
+    const page = await browser.newPage();
+    const compilerRequests = [];
+    page.context().on('request', request => {
+      if (request.url().includes('/cpp-toolchain/')) compilerRequests.push(request);
+    });
+    await page.route('**/*', route => route.request().method() === 'GET'
+      ? route.continue() : route.abort());
+    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton');
+    const step = page.locator('#stepButton');
+    const error = page.locator('#loadError');
+    const log = page.locator('#hg-right-b-b-data');
+    const highlighted = page.locator('#codeHighlight mark');
+    await page.locator('#startButton:enabled').waitFor();
+    assert.equal(await editor.getAttribute('readonly'), null);
+    assert.equal(compilerRequests.length, 0);
+    const original = (await editor.inputValue()).replace('1, 3, 8', '1, 4, 8');
+    const withContracts = (clauses) => original.replace('P p) {', 'P p)\n    ' + clauses + ' {');
+    async function run(source) {
+      if (await page.locator('#editButton').isEnabled()) await page.locator('#editButton').click();
+      await editor.fill(source);
+      await start.click();
+      await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+      assert.ok(await step.isVisible(), await error.textContent());
+      for (let i = 0; i < 16 && await step.isEnabled() && await step.isVisible(); ++i) {
+        await step.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+      }
+    }
+
+    await run(original);
+    assert.equal(await error.isVisible(), false);
+    assert.ok(compilerRequests.some(request => request.url().endsWith('/llvm.core.wasm')));
+    assert.ok(compilerRequests.every(request => new URL(request.url()).origin === url.origin));
+    await page.locator('svg [data-copy-value="data"]').getByText('4', { exact: true }).first().waitFor();
+    await page.locator('#sequence').getByText('result', { exact: true }).waitFor();
+    const normal = await log.inputValue();
+    const counters = await page.locator('#hg-right-x-b').innerText();
+    assert.match(normal, /even\(4\) = true/);
+    assert.doesNotMatch(normal, /even\(8\)/);
+
+    await run(withContracts('pre(f != l && !p(source(f)))\n    post(r: !(r != l) || p(source(r)))'));
+    assert.equal(await error.isVisible(), false);
+    assert.equal(await log.inputValue(), normal);
+    assert.equal(await page.locator('#hg-right-x-b').innerText(), counters);
+    assert.equal(await page.locator('#hg-right-y').innerText(), '');
+
+    await run(withContracts('pre(p(source(f)))'));
+    assert.match(await error.innerText(), /Precondición incumplida · línea 4/);
+    assert.equal(await highlighted.textContent(), 'pre(p(source(f)))');
+    assert.doesNotMatch(await log.inputValue(), /even\(/);
+
+    await run(withContracts('post(r: !p(source(r)))'));
+    assert.match(await error.innerText(), /Postcondición incumplida · línea 4/);
+    assert.equal(await highlighted.textContent(), 'post(r: !p(source(r)))');
+    assert.equal(await log.inputValue(), normal);
+
+    await page.locator('#editButton').click();
+    await editor.fill(original.replace('rng(data)', 'rng(does_not_exist)'));
+    await start.click();
+    await error.waitFor();
+    assert.match(await error.innerText(), /use of undeclared identifier 'does_not_exist'/i);
+    assert.equal(await step.isVisible(), false);
+    assert.equal(await editor.getAttribute('readonly'), null);
+  } finally {
+    await browser.close();
+  }
+});

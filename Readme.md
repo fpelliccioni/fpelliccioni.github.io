@@ -219,6 +219,26 @@ algorithm and the example. The probes carry spans from the original
 source. Use `CXX` and `WASM_LD` to select the tools. The regular site build
 bundles the resulting WebAssembly module without requiring a C++ toolchain.
 
+#### Browser compilation experiment
+
+Open `/algorithms/?snippet=find_if&impl=cpp&compile=browser` to edit the search
+and its `run()` example. **Start** loads the YoWASP Clang toolchain on demand
+(about 100 MB of assets) and compiles the current source in a Web Worker. The
+same experiment works with `find_if_not`. Clang uses C++26 language mode. The
+debug view follows the search and its example using probes derived from the
+Clang AST.
+
+The experiment accepts pure `pre(expression)` and `post(result: expression)`
+clauses on the search function declaration. The lab translates them to C++
+checks before compiling. Expressions receive const bindings for the search
+parameters and any named result. The lab skips stepping and operation
+accounting during a check and highlights the clause on failure. Native C++26
+Contracts require a different compiler build.
+
+The toolchain is distributed with its [YoWASP](public/assets/licenses/cpp-browser/yowasp-clang.txt),
+[LLVM](public/assets/licenses/cpp-browser/llvm.txt), and
+[wasi-libc](public/assets/licenses/cpp-browser/wasi-libc.txt) license notices.
+
 #### Elements of Programming companion code notice
 
 Copyright (c) 2009 Alexander Stepanov and Paul McJones
