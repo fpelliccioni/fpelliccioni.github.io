@@ -1,5 +1,7 @@
 import { firstExamplePage, firstPage, lastPage, officialPdf, pageExamples, pageFromLabel, pageLabel, pdfPage, sections, type BookExample } from './eop-book';
 
+import { searchBookText } from './eop-text-search';
+
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const reader = byId<HTMLElement>('eop-reader');
 const layout = reader.querySelector<HTMLElement>('.reader-layout')!;
@@ -10,6 +12,7 @@ const es = document.documentElement.lang === 'es';
 const pageInput = byId<HTMLInputElement>('book-page');
 const chapterDialog = byId<HTMLDialogElement>('book-chapters');
 const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');
+const textDialog = byId<HTMLDialogElement>('book-text-search');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
 const algorithmSearch = byId<HTMLInputElement>('book-algorithm');
 const results = byId<HTMLUListElement>('book-nav-results');
@@ -302,7 +305,7 @@ byId('book-open-algorithms').addEventListener('click', () => {
   searchAlgorithms();
   algorithmDialog.showModal();
 });
-for (const dialog of [chapterDialog, algorithmDialog]) {
+for (const dialog of [chapterDialog, algorithmDialog, textDialog]) {
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
@@ -321,4 +324,57 @@ algorithmSearch.addEventListener('keydown', event => {
   event.preventDefault();
   results.querySelector('button')?.click();
 });
+const textQuery = byId<HTMLInputElement>('book-text-query');
+const textResults = byId<HTMLUListElement>('book-text-results');
+const textStatus = byId<HTMLParagraphElement>('book-text-status');
+let searchId = 0;
+
+byId('book-open-text-search').addEventListener('click', () => textDialog.showModal());
+textDialog.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.isComposing) return;
+  event.preventDefault();
+  textDialog.close();
+});
+byId('book-text-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = ++searchId;
+  textResults.replaceChildren();
+  textStatus.textContent = es ? 'Buscando…' : 'Searching…';
+  try {
+    const matches = await searchBookText(textQuery.value);
+    if (id !== searchId) return;
+    textStatus.textContent = matches.length
+      ? (es ? `Páginas con coincidencias: ${matches.length}` : `Pages with matches: ${matches.length}`)
+      : (es ? 'No se encontraron coincidencias.' : 'No matches found.');
+    for (const match of matches) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      const text = document.createElement('span');
+      text.append(`${es ? 'Página' : 'Page'} ${pageLabel(match.page)}`);
+      const chapter = sections.findLast(([start]) => start <= match.page)!;
+      const section = document.createElement('span');
+      section.className = 'text-result-section';
+      section.textContent = chapter[es ? 2 : 1];
+      text.append(section);
+      const count = document.createElement('small');
+      count.textContent = `${match.count} ${es
+        ? (match.count === 1 ? 'coincidencia' : 'coincidencias')
+        : (match.count === 1 ? 'match' : 'matches')}`;
+      button.append(text, count);
+      button.addEventListener('click', () => {
+        textDialog.close();
+        jumpToPage(match.page);
+      });
+      item.append(button);
+      textResults.append(item);
+    }
+  } catch {
+    if (id !== searchId) return;
+    textStatus.textContent = es
+      ? 'No se pudo cargar el índice. Volvé a intentar.'
+      : 'The search index could not be loaded. Try again.';
+  }
+});
+
 jumpToPage(page);
