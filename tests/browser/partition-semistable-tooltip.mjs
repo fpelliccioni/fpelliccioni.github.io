@@ -45,7 +45,7 @@ try {
     assert.ok(content.includes('function ' + name + '<'), content);
     assert.match(content, /Elements of Programming/);
 
-    await page.locator('#editorHeading').click();
+    await page.locator('.visual-stage').click();
     await tooltip.waitFor({ state: 'hidden' });
   }
   console.log('partition_semistable tooltip verified in Spanish and English.');

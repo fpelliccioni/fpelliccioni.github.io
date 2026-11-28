@@ -7,7 +7,7 @@ const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 test('the visualization scrolls horizontally only when the drawing needs it', { timeout: 60000 }, async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const stage = page.locator('.visual-stage');
@@ -26,6 +26,13 @@ test('the visualization scrolls horizontally only when the drawing needs it', { 
         const empty = await dimensions();
         assert.equal(empty.content, empty.available);
 
+        assert.equal(await page.locator('.editor-panel > .panel-heading, .visual-panel > .panel-heading').count(), 0);
+        const copy = page.locator('.lab-toolbar').getByRole('button', { name: 'Copiar código' });
+        if (size === 10) {
+          await copy.click();
+          assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator('#codeArea').inputValue());
+        }
+
         await page.locator('#startButton').click();
         const step = page.locator('#stepButton');
         await step.waitFor();
@@ -35,11 +42,11 @@ test('the visualization scrolls horizontally only when the drawing needs it', { 
         await stage.locator('svg text').first().waitFor();
         await placeholder.waitFor({ state: 'hidden' });
 
-        const sourceHeading = await page.locator('.editor-panel > .panel-heading').boundingBox();
-        const visualHeading = await page.locator('.visual-panel > .panel-heading').boundingBox();
-        assert.equal(visualHeading.height, sourceHeading.height);
         assert.equal(await page.locator('.panel-hint, #editorLanguage').count(), 0);
-        if (width > 1050) assert.equal(visualHeading.y, sourceHeading.y);
+        if (width > 1050) {
+          const source = await page.locator('.editor-content').boundingBox();
+          assert.equal((await stage.boundingBox()).y, source.y);
+        }
 
         const { available, content } = await dimensions();
         if (size === 10) {

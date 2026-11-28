@@ -319,22 +319,12 @@ button.primary {
   color: var(--cyan);
   margin-right: 10px;
 }
-.panel-heading > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+#copyCode {
+  padding-inline: 8px;
 }
-.editor-panel > .panel-heading,
-.visual-panel > .panel-heading {
-  flex: 0 0 47px;
-  min-height: 0;
-  padding-block: 6px;
-}
-.icon-button {
-  padding: 3px 6px;
-  font-size: 18px;
-  background: none;
-  border: 0;
+#copyCode span {
+  display: block;
+  font-size: 16px;
   line-height: 1;
 }
 .editor-panel {
