@@ -199,6 +199,8 @@ the website: their definitions and examples continue to load from GitHub.
 
 ### C++ visualization pilot
 
+[Architecture in English and Spanish](docs/CPP_LAB_ARCHITECTURE.md)
+
 Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
 the TypeScript and C++ buttons. The same buttons work in the EoP reader on
 pages 94 and 95. The first C++ examples are `find_if` and `find_if_not`; their
