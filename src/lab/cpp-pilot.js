@@ -1,10 +1,12 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
 import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
-import { cppDebuggerSource, splitCppSource } from './cpp-includes.js';
+import { cppDebuggerSource, cppDraftSource, splitCppSource } from './cpp-includes.js';
+import { decodeCppProgram, encodeCppProgram } from './cpp-program.js';
 import draftIndex from './eop-drafts.json' with { type: 'json' };
 import examples from 'cpp-example-assets';
 
+const publishedPrograms = __EOP_COMPILED_PROGRAMS__;
 export const draftNames = Object.keys(draftIndex);
 export { splitCppSource };
 
@@ -20,8 +22,13 @@ async function readDraft(filename) {
 }
 
 export async function draftSourceFor(name, example = name) {
-  const parts = await Promise.all([readDraft(name + '.cpp'), readDraft(example + '__run.cpp')]);
-  return splitCppSource(parts.map(part => part.trimEnd()).join('\n\n') + '\n');
+  const [algorithm, run] = await Promise.all([readDraft(name + '.cpp'), readDraft(example + '__run.cpp')]);
+  return cppDraftSource(algorithm, run);
+}
+
+export function publishedDraftProgram(example, source, debugDependencies) {
+  const program = Object.hasOwn(publishedPrograms, example) ? publishedPrograms[example] : undefined;
+  if (program?.source === source) return debugDependencies ? program.expanded : program.compact;
 }
 
 export function sourceFor(name) {
@@ -151,16 +158,11 @@ async function browserCache(workerUrl, input) {
     const cache = await caches.open('lab-cpp-programs-v1');
     const key = '/assets/js/algorithms/cpp-cache/' + hash + '.wasm';
     const saved = await cache.match(key);
-    const bytes = saved && new Uint8Array(await saved.arrayBuffer());
-    const separator = bytes?.indexOf(10) ?? -1;
     return {
-      program: separator >= 0 ? {
-        binary: bytes.slice(separator + 1),
-        debugSource: JSON.parse(new TextDecoder().decode(bytes.subarray(0, separator))),
-      } : undefined,
-      async save({ binary, debugSource }) {
+      program: saved && decodeCppProgram(await saved.arrayBuffer()),
+      async save(program) {
         try {
-          await cache.put(key, new Response(new Blob([JSON.stringify(debugSource), '\n', binary])));
+          await cache.put(key, new Response(encodeCppProgram(program)));
           const entries = await cache.keys();
           await Promise.all(entries.slice(0, Math.max(0, entries.length - 24)).map(entry => cache.delete(entry)));
         } catch {
@@ -173,13 +175,23 @@ async function browserCache(workerUrl, input) {
   }
 }
 
-export async function compileBrowserProgram(options, workerUrl, es, signal) {
+export async function compileBrowserProgram({ published, ...options }, workerUrl, es, signal, onCompile) {
+  if (published) {
+    try {
+      const response = await fetch('/assets/books/eop-programs/' + published, { signal });
+      const program = response.ok && decodeCppProgram(await response.arrayBuffer());
+      if (program) return program;
+    } catch {
+      signal.throwIfAborted();
+    }
+  }
   const input = { type: 'compile', ...options, draftVersion: __EOP_DRAFT_ASSET_VERSION__ };
   signal.throwIfAborted();
   const cache = await browserCache(workerUrl, input);
   signal.throwIfAborted();
   if (cache?.program) return cache.program;
 
+  onCompile?.();
   const worker = openBrowserWorker(workerUrl, es);
   let program;
   try {

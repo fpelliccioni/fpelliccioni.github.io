@@ -159,6 +159,8 @@ var repo = LabLibrary.repo;
   var t = es
     ? {
         loading: 'Cargando biblioteca',
+        preparingCpp: 'Preparando C++…',
+        compilingCpp: 'Compilando C++ en el navegador…',
         ready: 'Listo para iniciar',
         executing: 'Sesión en curso',
         finished: 'Ejecución finalizada',
@@ -179,6 +181,8 @@ var repo = LabLibrary.repo;
       }
     : {
         loading: 'Loading library',
+        preparingCpp: 'Preparing C++…',
+        compilingCpp: 'Compiling C++ in the browser…',
         ready: 'Ready to start',
         executing: 'Session in progress',
         finished: 'Execution finished',
@@ -276,19 +280,20 @@ var repo = LabLibrary.repo;
   var visualStage = byId('hg-right-a').parentElement;
   function fitCanvas() {
     if (!two) return;
-    var svg = two.renderer.domElement;
-    var bounds = svg.getBBox();
-    var width = Math.max(visualStage.clientWidth, Math.ceil(bounds.x + bounds.width + 2));
-    var height = Math.max(visualStage.clientHeight, Math.ceil(bounds.y + bounds.height + 2));
-    if (svg.getAttribute('width') !== String(width)) svg.setAttribute('width', width);
-    if (svg.getAttribute('height') !== String(height)) svg.setAttribute('height', height);
+    var renderer = two.renderer;
+    var bounds = renderer.domElement.getBBox();
+    var width = Math.max(1, Math.ceil(bounds.x + bounds.width + 2));
+    var height = Math.max(1, Math.ceil(bounds.y + bounds.height + 2));
+    // Size only the drawing, and keep Two.js from restoring stale dimensions on its next frame.
+    two.width = width;
+    two.height = height;
+    if (renderer.width !== width || renderer.height !== height) renderer.setSize(width, height);
   }
   function resizeCanvas() {
     if (!two) return;
-    two.width = visualStage.clientWidth;
     if (mode !== 'executing' && mode !== 'finished' && mode !== 'reference') {
-      two_width = Math.max(960, visualStage.clientWidth);
-      two_height = Math.max(300, visualStage.clientHeight);
+      two_width = Math.max(960, visualStage.offsetWidth);
+      two_height = Math.max(300, visualStage.offsetHeight);
       setSizes();
     }
     fitCanvas();
@@ -409,6 +414,9 @@ var repo = LabLibrary.repo;
     return {
       name: activeDraft || currentExample, source: editor.value, draft: Boolean(activeDraft),
       hints: draftIncludes, debugDependencies: includeView.checked,
+      published: activeDraft && !forceBrowserCpp
+        ? LabCppPilot.publishedDraftProgram(currentExample, editor.value, includeView.checked)
+        : undefined,
     };
   }
 
@@ -428,8 +436,13 @@ var repo = LabLibrary.repo;
     clearTimeout(cppCompileTimer);
     if (matchesCppPreparation(input)) return cppPreparation;
     cancelCppPreparation();
-    var preparation = { input, controller: new AbortController(), complete: false };
-    preparation.promise = LabCppPilot.compileBrowserProgram(input, cppBrowserWorker, es, preparation.controller.signal)
+    var preparation = { input, controller: new AbortController(), complete: false, compiling: false };
+    preparation.promise = LabCppPilot.compileBrowserProgram(input, cppBrowserWorker, es, preparation.controller.signal, function () {
+      preparation.compiling = true;
+      if (cppPreparation === preparation && document.body.dataset.startingSession === 'true') {
+        status.textContent = t.compilingCpp;
+      }
+    })
       .then(function (program) {
         preparation.complete = true;
         return program;
@@ -540,9 +553,7 @@ var repo = LabLibrary.repo;
           var input = browserCppInput();
           if (input) {
             var preparation = prepareCpp(input);
-            if (!preparation.complete) {
-              status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
-            }
+            if (!preparation.complete) status.textContent = preparation.compiling ? t.compilingCpp : t.preparingCpp;
             if (!editor.getClientRects().length) editButton();
             var program;
             try {

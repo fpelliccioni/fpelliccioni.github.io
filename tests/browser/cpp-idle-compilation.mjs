@@ -87,7 +87,7 @@ test('the book compiles only the settled page and Start joins that preparation',
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await observeCppWork(page);
-    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&impl=cpp', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&impl=cpp&compile=browser', base).href, { waitUntil: 'domcontentloaded' });
     const lab = page.frameLocator('#book-lab');
     const nextPage = page.getByRole('button', { name: 'Página siguiente' });
     const picker = page.locator('#book-page');
@@ -113,6 +113,43 @@ test('the book compiles only the settled page and Start joins that preparation',
     await lab.locator('#stepButton:enabled').waitFor({ timeout: 120_000 });
     assert.equal((await eventsOf(page, 'compile')).length, 1);
     assert.equal((await eventsOf(page, 'start')).length, 1);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the book starts the original all example on a fresh mobile session without Clang', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await observeCppWork(page);
+    const compilerRequests = [];
+    await page.route('**/cpp-toolchain/**', route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp', base).href);
+    await page.getByRole('button', { name: 'Ver código' }).tap();
+    const lab = page.frameLocator('#book-lab');
+    const start = lab.locator('#startButton:enabled');
+    const step = lab.locator('#stepButton:enabled');
+    await start.tap();
+    await step.waitFor();
+    assert.match(await lab.locator('#codeHighlight').textContent(), /\bbool all\(I f, I l, P p\)/);
+    assert.match(await lab.locator('#codeHighlight').textContent(), /int const d\[\] = \{2, 4, 6\}/);
+    for (let i = 0; i < 20 && await step.isVisible(); ++i) {
+      await step.tap();
+      await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    await lab.locator('svg [data-copy-value="result"]').getByText('true', { exact: true }).waitFor();
+
+    await lab.getByRole('button', { name: 'Editar' }).tap();
+    await lab.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
+    await start.tap();
+    await step.waitFor();
+    assert.match(await lab.locator('#codeHighlight').textContent(), /I find_if_not\(/);
+    assert.deepEqual(compilerRequests, []);
+    assert.deepEqual(await eventsOf(page, 'compile'), []);
   } finally {
     await browser.close();
   }

@@ -213,7 +213,7 @@ function drawTreeElement(twoTree, two_width, two_height, data, index, parent) {
     // console.log("xFactor: ", xFactor);
 
 
-    var x = two.width * xFactor;
+    var x = twoTree.width * xFactor;
     // console.log("x: ", x);
 
 
