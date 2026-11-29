@@ -211,7 +211,7 @@ test('lab pages reference matching content-addressed assets instead of cached le
       assert.deepEqual(
         content,
         fs.readFileSync(
-          (/\/(quickjs|acorn-modern|cpp-pilot)\.js$/.test(original) ? 'dist' : 'public') + original,
+          (/\/(quickjs|acorn-modern|cpp-pilot|syntax)\.js$/.test(original) ? 'dist' : 'public') + original,
         ),
       );
     }

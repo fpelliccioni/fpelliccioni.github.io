@@ -69,6 +69,7 @@ var repo = LabLibrary.repo;
   editorSyntax.appendChild(editorSyntaxCode);
   editor.before(editorSyntax);
   var lastHighlightedCode;
+  var lastHighlightedLanguage;
 
   function syncEditorSyntaxScroll() {
     editorSyntaxCode.style.transform =
@@ -76,13 +77,14 @@ var repo = LabLibrary.repo;
   }
 
   function updateEditorSyntax() {
-    if (!editor.getClientRects().length || typeof hljs === 'undefined') {
+    if (!editor.getClientRects().length || typeof LabSyntax === 'undefined') {
       editorSyntax.hidden = true;
       return;
     }
-    if (editor.value !== lastHighlightedCode) {
-      editorSyntaxCode.innerHTML = hljs.highlight(cppPilot && hljs.getLanguage('cpp') ? 'cpp' : 'javascript', editor.value, true).value + ' ';
+    if (editor.value !== lastHighlightedCode || editorLanguage !== lastHighlightedLanguage) {
+      editorSyntaxCode.innerHTML = LabSyntax.highlight(editor.value, editorLanguage) + ' ';
       lastHighlightedCode = editor.value;
+      lastHighlightedLanguage = editorLanguage;
     }
     editorSyntax.hidden = false;
     editor.classList.add('has-syntax-preview');
@@ -348,7 +350,7 @@ var repo = LabLibrary.repo;
     typeof Two === 'undefined' ||
     typeof LabQuickJS === 'undefined' ||
     typeof window.acorn === 'undefined' ||
-    typeof hljs === 'undefined' ||
+    typeof LabSyntax === 'undefined' ||
     typeof startButton !== 'function' ||
     typeof setSizes !== 'function'
   ) {
@@ -471,10 +473,6 @@ var repo = LabLibrary.repo;
   window.addEventListener('pageshow', scheduleCppCompilation);
   document.addEventListener('visibilitychange', scheduleCppCompilation);
 
-  function setEditorLanguage(language) {
-    editorLanguage = language;
-    byId('codeHighlight').classList.toggle('language-cpp', language === 'cpp' && !!hljs.getLanguage('cpp'));
-  }
   async function closeSession() {
     if (!quickSession) return;
     var session = quickSession;
@@ -576,7 +574,7 @@ var repo = LabLibrary.repo;
         }
         startButton(function () {
           return myInterpreter;
-        }, quickSession.source);
+        }, quickSession.source, editorLanguage);
         two.update();
         fitCanvas();
         if (byId('hg-right-y').querySelector('[data-output-kind="error"]')) {
@@ -600,30 +598,20 @@ var repo = LabLibrary.repo;
         }
         prevNode = event.point || null;
         var code = quickSession.source ?? editor.value;
-        var highlighted = byId('codeHighlight');
         var contractError = event.error?.name === 'LabContractError';
         if (event.done) {
           disable(true);
           if (contractError && event.point) {
-            const { start, end } = event.point;
-            highlighted.innerHTML =
-              escapeCodeHtml(code.slice(0, start)) + '<mark>' +
-              escapeCodeHtml(code.slice(start, end)) + '</mark>' +
-              escapeCodeHtml(code.slice(end));
-          } else if (!contractError) highlighted.textContent = code;
+            renderLabCode(code, editorLanguage, event.point);
+          } else if (!contractError) renderLabCode(code, editorLanguage);
           if (event.error && !contractError) showError(event.error.message || String(event.error));
         } else {
           var offset = cppPilot ? 0 : invisibleCode().length;
-          var from = event.point.start - offset;
-          var to = event.point.end - offset;
-          highlighted.innerHTML =
-            escapeCodeHtml(code.slice(0, from)) +
-            '<mark>' +
-            escapeCodeHtml(code.slice(from, to)) +
-            '</mark>' +
-            escapeCodeHtml(code.slice(to));
+          renderLabCode(code, editorLanguage, {
+            start: event.point.start - offset,
+            end: event.point.end - offset,
+          });
         }
-        if (!contractError) hljs.highlightBlock(highlighted);
         if (contractError) {
           showProblem(event.error.message, false);
         } else if (byId('hg-right-y').querySelector('[data-output-kind="error"]')) {
@@ -1053,7 +1041,7 @@ var repo = LabLibrary.repo;
     includeView.checked = false;
     editor.readOnly = false;
     cppPilot = Boolean(cppSource);
-    setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
+    editorLanguage = cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript';
     editor.value = cppSource || source;
     setCurrentAlgorithm(name);
     editButton();
@@ -1178,7 +1166,7 @@ var repo = LabLibrary.repo;
           }
           await showExample(draft, getSnippet(draft), true);
         } else if (params.has('code')) {
-          setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
+          editorLanguage = params.get('lang') === 'ts' ? 'typescript' : 'javascript';
           editor.value = params.get('code');
           editButton();
           setMode('ready');
@@ -1189,9 +1177,9 @@ var repo = LabLibrary.repo;
             showProblem(t.functionNotFound, false);
             return;
           }
-          setEditorLanguage(typedSources[name] ? 'typescript' : 'javascript');
+          editorLanguage = typedSources[name] ? 'typescript' : 'javascript';
           editor.value = source;
-          showFunction();
+          showFunction(editorLanguage);
           renderReference(name);
           renderBookReferences(name);
           setMode('reference');
@@ -1221,7 +1209,7 @@ var repo = LabLibrary.repo;
     }
   }
   if (params.has('code')) {
-    setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
+    editorLanguage = params.get('lang') === 'ts' ? 'typescript' : 'javascript';
     editor.value = params.get('code');
   }
   updateEditor();

@@ -2503,7 +2503,11 @@ function restartButton() {
 }
 
 
-function startButton(prepareSession, codeView = getViewCode()) {
+function renderLabCode(source, language = 'javascript', point) {
+    document.getElementById('codeHighlight').innerHTML = LabSyntax.highlight(source, language, point);
+}
+
+function startButton(prepareSession, codeView = getViewCode(), language = 'javascript') {
     var codeAll = getAllCode();
 
     // document.getElementById('dataCodeArea').style.display = "none";
@@ -2526,10 +2530,7 @@ function startButton(prepareSession, codeView = getViewCode()) {
     two.clear();
     resetStatus();
 
-    var codeHighlight = document.getElementById('codeHighlight');
-    codeHighlight.textContent = codeView;
-    hljs.highlightBlock(codeHighlight);
-    codeHighlight.style.fontSize = "12pt";
+    renderLabCode(codeView, language);
 
     try {
         myInterpreter = prepareSession ? prepareSession(codeAll) : new Interpreter(codeAll, initFunctions);
@@ -2541,7 +2542,7 @@ function startButton(prepareSession, codeView = getViewCode()) {
     }
 }
 
-function showFunction() {
+function showFunction(language) {
     var codeAll = getAllCode();
     var codeView = getViewCode();
 
@@ -2566,10 +2567,7 @@ function showFunction() {
     two.clear();
     resetStatus();
 
-    var codeHighlight = document.getElementById('codeHighlight');
-    codeHighlight.textContent = codeView;
-    hljs.highlightBlock(codeHighlight);
-    codeHighlight.style.fontSize = "20pt";
+    renderLabCode(codeView, language);
 
     document.getElementById('hg-left').style.width = "50%";
     document.getElementById('hg-left').style.maxWidth = "50%";
@@ -3179,9 +3177,7 @@ function stepButton() {
                 disable('disabled');
                 // console.log('break 2')
 
-                var codeHighlight = document.getElementById('codeHighlight');
-                codeHighlight.textContent = codeView;
-                hljs.highlightBlock(codeHighlight);
+                renderLabCode(codeView);
 
                 break;
             }
@@ -3205,12 +3201,7 @@ function stepButton() {
         var codeSelected = codeView.substring(start, end);
         // console.log(codeSelected);
 
-        var codeHtml = escapeCodeHtml(codeView.slice(0, start)) + "<mark>" +
-            escapeCodeHtml(codeView.slice(start, end)) + "</mark>" + escapeCodeHtml(codeView.slice(end));
-        // console.log(codeHtml);
-        var codeHighlight = document.getElementById('codeHighlight');
-        codeHighlight.innerHTML = codeHtml;
-        hljs.highlightBlock(codeHighlight);
+        renderLabCode(codeView, 'javascript', { start, end });
 
 
 
