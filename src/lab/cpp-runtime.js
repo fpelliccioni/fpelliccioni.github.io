@@ -50,7 +50,35 @@ export async function instantiateCpp(binary) {
     return [registerStorage(base, indexOf(base, last)), indexOf(base, current)];
   }
 
-  const { instance } = await WebAssembly.instantiate(binary, { env: {
+  const badDescriptor = 8;
+  const illegalSeek = 70;
+  const outputStreams = new Map([1, 2].map(fd => [fd, { decoder: new TextDecoder(), pending: '' }]));
+  const wasi = {
+    fd_close() { return badDescriptor; },
+    fd_seek(fd) { return outputStreams.has(fd) ? illegalSeek : badDescriptor; },
+    fd_write(fd, iovecs, count, written) {
+      const stream = outputStreams.get(fd);
+      if (!stream) return badDescriptor;
+      const { buffer } = instance.exports.memory;
+      const view = new DataView(buffer);
+      let bytesWritten = 0;
+      for (let i = 0; i < count; ++i) {
+        const base = view.getUint32(iovecs + i * 8, true);
+        const length = view.getUint32(iovecs + i * 8 + 4, true);
+        if (!contractDepth) {
+          stream.pending += stream.decoder.decode(new Uint8Array(buffer, base, length), { stream: true });
+        }
+        bytesWritten += length;
+      }
+      const lines = stream.pending.split('\n');
+      stream.pending = lines.pop();
+      for (const line of lines) effect('output', line);
+      view.setUint32(written, bytesWritten, true);
+      return 0;
+    },
+  };
+
+  const { instance } = await WebAssembly.instantiate(binary, { wasi_snapshot_preview1: wasi, env: {
     checkpoint: new WebAssembly.Suspending((start, end) => {
       if (contractDepth) return;
       return new Promise((resolve, reject) => {
@@ -99,10 +127,12 @@ export async function instantiateCpp(binary) {
     },
   } });
   const run = WebAssembly.promising(instance.exports.run_pilot);
+  const initialize = instance.exports._initialize && WebAssembly.promising(instance.exports._initialize);
 
   async function execute() {
     let error;
     try {
+      await initialize?.();
       await run();
     } catch (cause) {
       if (!closed) {
@@ -110,6 +140,10 @@ export async function instantiateCpp(binary) {
         error = { name, message, post, line, point };
       }
     } finally {
+      for (const { decoder, pending } of outputStreams.values()) {
+        const text = pending + decoder.decode();
+        if (text) effect('output', text);
+      }
       done = true;
       pause = undefined;
       report({ done, error });

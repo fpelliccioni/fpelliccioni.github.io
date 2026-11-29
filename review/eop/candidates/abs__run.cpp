@@ -1,3 +1,3 @@
 void run() {
-    auto const result = abs(-(7));
+    auto const result = ::abs<>(-(7));
 }

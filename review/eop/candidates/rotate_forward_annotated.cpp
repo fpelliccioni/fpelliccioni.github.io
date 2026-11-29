@@ -5,7 +5,7 @@ void rotate_forward_annotated(I f, I m, I l) {
                                       DistanceType<I> a = m - f;
                                       DistanceType<I> b = l - m;
     while (true) {
-        pair<I, I> p = swap_ranges_bounded(f, m, m, l);
+        lab::pair<I, I> p = swap_ranges_bounded(f, m, m, l);
         if (p.m0 == m && p.m1 == l) { Assert(a == b);
             return;
         }

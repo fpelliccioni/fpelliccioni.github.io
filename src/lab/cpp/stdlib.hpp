@@ -10,7 +10,13 @@ struct Range {
 
 template<typename S>
 auto rng(S& sequence) {
-    return Range{begin(sequence), end(sequence)};
+    if constexpr (lab::IntSequence<S>) {
+        int const* const first = sequence.data();
+        int const* const last = first + sequence.size();
+        return Range{lab::Position{first, first, last}, lab::Position{last, first, last}};
+    } else {
+        return Range{begin(sequence), end(sequence)};
+    }
 }
 
 template<unsigned long N>
@@ -26,9 +32,12 @@ constexpr bool odd(int value) {
     return !even(value);
 }
 
+// The bundled examples are also built with a freestanding local compiler.
+#ifndef __wasi__
 inline double sqrt(double value) {
     return __builtin_sqrt(value);
 }
+#endif
 
 template<typename T>
 concept Integer = __is_integral(T) && (!__is_same(T, bool));
@@ -68,11 +77,13 @@ concept OrderedAdditiveGroup = requires(T a, T b) {
     (a < b) ? 0 : 1;
 };
 
+namespace lab {
 template<typename T, typename U>
 struct pair {
     T m0;
     U m1;
 };
+}
 
 template<Integer T>
 using QuotientType = T;

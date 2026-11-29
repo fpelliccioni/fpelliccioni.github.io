@@ -1,8 +1,8 @@
 template<typename I, typename P>
     requires Mutable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
-pair<I, I> partition_stable_singleton(I f, P p) {
+lab::pair<I, I> partition_stable_singleton(I f, P p) {
     // Precondition: $\property{readable\_bounded\_range}(f, \func{successor}(f))$
     I l = successor(f);
     if (!p(source(f))) f = l;
-    return pair<I, I>(f, l);
+    return lab::pair<I, I>(f, l);
 }
