@@ -4,6 +4,8 @@ Este índice reúne 282 archivos con 391 definiciones extraídas del [encabezado
 
 Son los borradores que generó `npm run import:eop` para revisión. La compilación y la integración con el lab se validan al incorporar cada ejemplo.
 
+Para el ejercicio 6.3 de la página 99, el lab usa [all_n](candidates/all_n.cpp), [find_if_n](candidates/find_if_n.cpp) y [find_if_not_n](candidates/find_if_not_n.cpp), adaptados del piloto C++.
+
 Cada algoritmo tiene su `__run.cpp` aparte. El índice incluye los intentos generados desde TypeScript y el resultado de la última revisión. Los candidatos aparecen por defecto en el [EoP interactivo](https://componentsprogramming.com/eop-interactivo/).
 
 Las versiones manuales anteriores están en [src/lab/cpp](../../src/lab/cpp). Podés abrirlas con el parámetro `cpp=manual`, por ejemplo en el [laboratorio de `find_if`](https://componentsprogramming.com/algoritmos/?snippet=find_if&impl=cpp&cpp=manual).

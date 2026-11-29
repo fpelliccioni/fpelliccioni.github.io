@@ -1172,6 +1172,7 @@ var repo = LabLibrary.repo;
     } finally {
       commandPending = false;
       updateImplementationSwitch();
+      updateIncludeView();
     }
   }
   function renderReference(name) {
