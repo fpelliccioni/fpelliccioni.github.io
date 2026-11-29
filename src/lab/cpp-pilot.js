@@ -13,23 +13,23 @@ export function draftNameFor(name) {
   return Object.hasOwn(draftIndex, candidate) ? candidate : undefined;
 }
 
-async function readDraft(filename) {
-  const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + __EOP_DRAFT_ASSET_VERSION__);
+async function readDraft(filename, signal) {
+  const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + __EOP_DRAFT_ASSET_VERSION__, { signal });
   if (!response.ok) throw new Error('Could not load ' + filename);
   return response.text();
 }
 
 export async function draftSourceFor(name, example = name) {
-  const parts = await Promise.all([name + '.cpp', example + '__run.cpp'].map(readDraft));
+  const parts = await Promise.all([readDraft(name + '.cpp'), readDraft(example + '__run.cpp')]);
   return parts.map(part => part.trimEnd()).join('\n\n') + '\n';
 }
 
-export function expandDraftSource(name, source) {
+export function expandDraftSource(name, source, signal) {
   return expandCppIncludes(source, filename => {
     if (!Object.hasOwn(draftIndex, filename.slice(0, -4))) {
       throw new Error('Unknown @include file: ' + filename);
     }
-    return readDraft(filename);
+    return readDraft(filename, signal);
   }, name + '.cpp');
 }
 
@@ -118,42 +118,109 @@ function cppVisualization(initialize) {
   return { effects, scope, applyScope };
 }
 
-export async function createBrowserSession(name, source, initialize, draw, workerUrl, es, draft = false) {
-  const sourceView = draft && hasCppIncludes(source) ? await expandDraftSource(name, source) : undefined;
+function openBrowserWorker(workerUrl, es) {
   const worker = new Worker(workerUrl, { type: 'module' });
-  function request(message, timeout) {
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        worker.terminate();
-        reject(new Error(es ? 'Se agotó el tiempo de ejecución del piloto C++.' : 'The C++ pilot timed out.'));
-      }, timeout);
-      worker.onmessage = ({ data }) => { clearTimeout(timer); resolve(data); };
-      worker.onerror = ({ message: error }) => { clearTimeout(timer); reject(new Error(error)); };
-      worker.postMessage(message);
-    });
-  }
+  return {
+    request(message, timeout, signal) {
+      signal?.throwIfAborted();
+      return new Promise((resolve, reject) => {
+        function cleanup() {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', abort);
+        }
+        function abort() {
+          cleanup();
+          worker.terminate();
+          reject(signal.reason);
+        }
+        const timer = setTimeout(() => {
+          cleanup();
+          worker.terminate();
+          reject(new Error(es ? 'Se agotó el tiempo de ejecución del piloto C++.' : 'The C++ pilot timed out.'));
+        }, timeout);
+        signal?.addEventListener('abort', abort, { once: true });
+        worker.onmessage = ({ data }) => { cleanup(); resolve(data); };
+        worker.onerror = ({ message: error }) => { cleanup(); reject(new Error(error)); };
+        worker.postMessage(message);
+      });
+    },
+    close() { worker.terminate(); },
+  };
+}
 
+async function browserCache(workerUrl, input) {
+  // Only the published URL fingerprints the worker and its instrumentation.
+  const version = new URL(workerUrl, location.href).pathname.match(/\.([a-f0-9]{12})\.js$/)?.[1];
+  if (!version) return;
   try {
-    const response = await request({
-      type: 'compile', name, source: sourceView?.expanded ?? source, draft,
-      sourceView: sourceView && { original: sourceView.original, includes: sourceView.includes },
-    }, 120000);
+    if (!globalThis.caches || !globalThis.crypto?.subtle) return;
+    const identity = JSON.stringify([version, __LAB_CPP_COMPILER_VERSION__, input]);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity));
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    const cache = await caches.open('lab-cpp-programs-v1');
+    const key = '/assets/js/algorithms/cpp-cache/' + hash + '.wasm';
+    return {
+      binary: await (await cache.match(key))?.arrayBuffer(),
+      async save(binary) {
+        try {
+          await cache.put(key, new Response(binary));
+          const entries = await cache.keys();
+          await Promise.all(entries.slice(0, Math.max(0, entries.length - 24)).map(entry => cache.delete(entry)));
+        } catch {
+          // Compilation remains usable when local storage is unavailable.
+        }
+      },
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export async function compileBrowserProgram({ name, source, draft }, workerUrl, es, signal) {
+  const sourceView = draft && hasCppIncludes(source) ? await expandDraftSource(name, source, signal) : undefined;
+  const input = {
+    type: 'compile', name, source: sourceView?.expanded ?? source, draft,
+    sourceView: sourceView && { original: sourceView.original, includes: sourceView.includes },
+  };
+  const debugView = sourceView && cppDebuggerSource(sourceView);
+  signal.throwIfAborted();
+  const cache = await browserCache(workerUrl, input);
+  signal.throwIfAborted();
+  if (cache?.binary) return { binary: cache.binary, debugView };
+
+  const worker = openBrowserWorker(workerUrl, es);
+  let binary;
+  try {
+    const response = await worker.request(input, 120000, signal);
+    if (response.error) throw new Error(response.error.message);
+    binary = response.binary;
+  } finally {
+    worker.close();
+  }
+  signal.throwIfAborted();
+  await cache?.save(binary);
+  return { binary, debugView };
+}
+
+export async function createBrowserSession({ binary, debugView }, initialize, draw, workerUrl, es) {
+  const worker = openBrowserWorker(workerUrl, es);
+  try {
+    const response = await worker.request({ type: 'start', binary }, 4000);
     if (response.error) throw new Error(response.error.message);
   } catch (error) {
-    worker.terminate();
+    worker.close();
     throw error;
   }
-
   return visualizeSession({
     async next() {
-      const event = await request({ type: 'next' }, 4000);
-      if (event.done) worker.terminate();
+      const event = await worker.request({ type: 'next' }, 4000);
+      if (event.done) worker.close();
       return event;
     },
     async close() {
-      worker.terminate();
+      worker.close();
     },
-  }, initialize, draw, es, sourceView && cppDebuggerSource(sourceView));
+  }, initialize, draw, es, debugView);
 }
 
 function visualizeSession(runtime, initialize, draw, es, debugView) {

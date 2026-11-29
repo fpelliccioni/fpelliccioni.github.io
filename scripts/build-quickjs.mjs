@@ -9,6 +9,8 @@ import { cppExamples } from '../src/lab/cpp-examples.js';
 const siteRoot = process.argv.includes('--dev') ? 'public' : 'dist';
 const output = siteRoot + '/assets/js/algorithms';
 const require = createRequire(import.meta.url);
+const toolchain = dirname(require.resolve('@yowasp/clang'));
+const { version: compilerVersion } = JSON.parse(await readFile(join(toolchain, '..', 'package.json'), 'utf8'));
 
 const draftDirectory = 'review/eop/candidates';
 const draftFiles = (await readdir(draftDirectory)).filter(name => name.endsWith('.cpp')).sort();
@@ -39,7 +41,10 @@ await build({
   platform: 'browser',
   target: 'es2020',
   loader: { '.cpp': 'text', '.wasm': 'binary' },
-  define: { __EOP_DRAFT_ASSET_VERSION__: JSON.stringify(draftVersion) },
+  define: {
+    __EOP_DRAFT_ASSET_VERSION__: JSON.stringify(draftVersion),
+    __LAB_CPP_COMPILER_VERSION__: JSON.stringify(compilerVersion),
+  },
   minify: true,
   plugins: [{
     name: 'cpp-example-assets',
@@ -66,7 +71,7 @@ await build({
 });
 
 await cp(
-  dirname(require.resolve('@yowasp/clang')),
+  toolchain,
   output + '/cpp-toolchain',
   { recursive: true },
 );
