@@ -126,6 +126,7 @@ function constraints(requirements) {
     }
     if (term.includes('==')) {
       const [left, right] = term.split(/\s*==\s*/);
+      if ([left, right].some((side) => /^Arity<|^\d+$/.test(side))) return `(${term})`;
       return `SameAs<${left}, ${right}>`;
     }
     return term.replace(/^(\w+)\((.+)\)$/, '$1<$2>');

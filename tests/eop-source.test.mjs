@@ -24,7 +24,8 @@ J count_if(I f, I l, const P& p, J j)
 }
 
 template<typename I, typename P>
-    requires(Readable(I) && Iterator(I) && UnaryPredicate(P) && ValueType(I) == Domain(P))
+    requires(Readable(I) && Iterator(I) && UnaryPredicate(P) &&
+        ValueType(I) == Domain(P) && Arity(P) == 1)
 DistanceType(I) count_if(I f, I l, P p) {
     return count_if(f, l, p, DistanceType(I)(0));
 }
@@ -52,5 +53,7 @@ bool empty(int x) { return x == 0; }
   );
   assert.match(code, /P const& p, J j\)\n    pre\(readable_bounded_range\(f, l\)\) \{/);
   assert.match(code, /\/\/ Precondition: successor\(j\) is defined for each match\./);
-  assert.match(normalizeDefinition(defaulted), /return count_if\(f, l, p, DistanceType<I>\(0\)\);/);
+  const defaultCode = normalizeDefinition(defaulted);
+  assert.match(defaultCode, /\(Arity<P> == 1\)/);
+  assert.match(defaultCode, /return count_if\(f, l, p, DistanceType<I>\(0\)\);/);
 });
