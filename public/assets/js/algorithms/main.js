@@ -2849,6 +2849,12 @@ function drawScope(scope, onValueDrawn) {
         }
     }
 
+    for (const value of scope.reachable ?? []) {
+        if (!seq_internal.some(sequence => sequence.value === value)) {
+            seq_internal.push({key: value.displayName || value.name, value});
+        }
+    }
+
 
 
     // console.log(keys)

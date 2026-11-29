@@ -92,6 +92,73 @@ template<typename S>
 void snapshot_variable(char const* name, S const& sequence) {
     LinkedPosition<S>{&sequence, sequence.end()}.snapshot(name, nullptr, false);
 }
+
+template<typename T>
+constexpr bool is_lambda_closure() {
+    return std::string_view(__PRETTY_FUNCTION__).find("[T = (lambda at ") != std::string_view::npos;
+}
+
+template<typename S>
+void snapshot_reachable_sequence(LinkedPosition<S> const& capture) {
+    if constexpr (std::same_as<typename S::value_type, int>) capture.snapshot("", nullptr, false);
+}
+
+template<typename T>
+void snapshot_reachable_sequence(T const& capture) {
+    if constexpr (std::same_as<T, Position>) {
+        scope_array(nullptr, capture.first, capture.last - capture.first);
+    } else if constexpr (IntSequence<T>) {
+        scope_array(nullptr, capture.data(), capture.size());
+    } else if constexpr (std::is_bounded_array_v<T> && std::same_as<std::remove_extent_t<T>, int>) {
+        scope_array(nullptr, capture, std::extent_v<T>);
+    } else if constexpr (linked_sequence<T>) {
+        if constexpr (std::same_as<typename T::value_type, int>) snapshot_variable("", capture);
+    } else {
+        snapshot_captured_sequences(capture);
+    }
+}
+
+struct CaptureSnapshot {
+    unsigned long position_indent = 0;
+    int const* first = nullptr;
+
+    template<typename... Args>
+    void operator()(char const*, Args const&...) {}
+
+    void operator()(char const*, char const* indent, char const* type, char const*) {
+        // Clang expands an aggregate captured by value field by field.
+        std::string_view const name = type;
+        if (name == "lab::Position" || name == "const lab::Position") {
+            position_indent = std::char_traits<char>::length(indent) + 2;
+            first = nullptr;
+        }
+    }
+
+    template<typename T>
+        requires std::is_object_v<T> && (!std::is_volatile_v<T>)
+    void operator()(char const* format, char const* indent, char const*, char const* field, T* value) {
+        // Clang passes the address of a field with *%p, rather than its value.
+        if (std::string_view(format).ends_with("*%p\n")) {
+            if (value) snapshot_reachable_sequence(*value);
+        } else if constexpr (std::same_as<T, int const>) {
+            if (position_indent == std::char_traits<char>::length(indent)) {
+                if (std::string_view(field) == "first") first = value;
+                else if (std::string_view(field) == "last") {
+                    if (first && value) scope_array(nullptr, first, value - first);
+                    position_indent = 0;
+                }
+            }
+        }
+    }
+};
+
+template<typename T>
+void snapshot_captured_sequences(T const& value) {
+    if constexpr (is_lambda_closure<T>()) {
+        CaptureSnapshot snapshot;
+        __builtin_dump_struct(&value, snapshot);
+    }
+}
 }
 #endif
 

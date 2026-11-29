@@ -102,12 +102,14 @@ function cppVisualization(initialize) {
 
   function applyScope(snapshot) {
     for (const key of Object.keys(properties)) delete properties[key];
+    scope.reachable = [];
     if (!snapshot) return;
 
     for (const [key, values] of snapshot.storage) {
       const { data } = storage.get(key);
       data.data = Array.from(values);
     }
+    scope.reachable = Array.from(snapshot.reachable, key => storage.get(key).data);
     for (const [name, kind, value, index] of snapshot.values) {
       if (kind === 'array') {
         const { data } = storage.get(value);
