@@ -798,6 +798,7 @@ var repo = LabLibrary.repo;
     Iterator: ['Concept que requiere comparar posiciones y actualizar un iterador con successor.', 'Concept requiring position comparison and iterator assignment from successor.'],
     Readable: ['Concept que requiere leer el valor de una posición con source.', 'Concept requiring the value at a position to be readable with source.'],
     EqualityComparable: ['Concept que requiere que == y != produzcan resultados comprobables como condiciones.', 'Concept requiring == and != to yield results usable as conditions.'],
+    Regular: ['Concept de EoP para tipos con construcción por defecto, copia, asignación, destrucción e igualdad de valores.', 'EoP concept for types with default construction, copying, assignment, destruction, and value equality.'],
     ValueType: ['ValueType<I> obtiene el tipo del valor leído a través de I.', 'ValueType<I> extracts the type read through I.'],
     readable_bounded_range: ['Comprueba que los extremos pertenezcan a la misma secuencia y delimiten un rango válido [f, l). Admite un rango vacío.', 'Checks that both iterators belong to the same sequence and delimit a valid [f, l) range. An empty range is valid.'],
     UnaryProcedure: ['Concept que comprueba que el procedimiento se pueda llamar con un valor del tipo indicado.', 'Concept requiring a procedure callable with a value of the given type.'],
