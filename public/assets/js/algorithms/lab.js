@@ -169,6 +169,8 @@ var repo = LabLibrary.repo;
         editing: 'Edición',
         viewing: 'Ejecución',
         copied: 'Código copiado',
+        errorsCopied: 'Errores copiados',
+        errorCopyFailed: 'No se pudieron copiar los errores.',
         copyFailed: 'No se pudo copiar. Seleccioná el código y copialo.',
         loadFailed: 'No pudimos cargar la biblioteca. Comprobá la conexión y volvé a intentarlo.',
         notFound: 'No encontramos el ejemplo solicitado. Elegí otro en el selector.',
@@ -187,6 +189,8 @@ var repo = LabLibrary.repo;
         editing: 'Editing',
         viewing: 'Execution',
         copied: 'Code copied',
+        errorsCopied: 'Errors copied',
+        errorCopyFailed: 'Could not copy the errors.',
         copyFailed: 'Could not copy. Select the code and copy it manually.',
         loadFailed: 'We could not load the library. Check your connection and try again.',
         notFound: 'The requested example was not found. Choose another from the selector.',
@@ -874,6 +878,14 @@ var repo = LabLibrary.repo;
       status.textContent = t.copied;
     } catch (error) {
       status.textContent = t.copyFailed;
+    }
+  });
+  byId('copyError').addEventListener('click', async function () {
+    try {
+      await navigator.clipboard.writeText(byId('loadErrorMessage').textContent);
+      status.textContent = t.errorsCopied;
+    } catch (error) {
+      status.textContent = t.errorCopyFailed;
     }
   });
   byId('retryLoad').addEventListener('click', loadLibrary);
