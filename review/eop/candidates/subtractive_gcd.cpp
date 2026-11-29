@@ -12,4 +12,6 @@ T subtractive_gcd(T a, T b)
     }
 }
 
-void run() {}
+void run() {
+    auto const result = subtractive_gcd(196, 42);
+}

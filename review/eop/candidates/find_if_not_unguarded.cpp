@@ -10,4 +10,8 @@ I find_if_not_unguarded(I f, P p) {
     return f;
 }
 
-void run() {}
+void run() {
+    int const d[] = {2, 4, 8, 7};
+    auto const result = find_if_not_unguarded(begin(d), even);
+    auto const value = source(result);
+}

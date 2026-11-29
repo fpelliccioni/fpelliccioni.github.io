@@ -75,3 +75,34 @@ test('an edited run in a C++ draft compiles and debugs outside the book too', as
     await browser.close();
   }
 });
+
+test('a generated C++ run exercises the draft with the TypeScript sample input', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL('/algorithms/?draft=find_n', base).href);
+    const start = page.locator('#startButton:enabled');
+    await start.waitFor();
+    const source = await page.locator('#codeArea').inputValue();
+    assert.match(source, /int const d\[\] = \{3, 7, 11, 7, 13\};/);
+    assert.match(source, /auto const \[result, remaining\] = find_n\(begin\(d\), size\(d\), 7\);/);
+    await start.click();
+    const step = page.locator('#stepButton');
+    const error = page.locator('#loadError');
+    await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
+    if (await error.isVisible()) assert.fail(await error.innerText());
+    for (let i = 0; i < 30 && (await step.isEnabled()); ++i) {
+      await step.click();
+      await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    assert.equal(await step.isEnabled(), false);
+    assert.equal(await page.evaluate(() => iterators_int.result.index), 1);
+    await page
+      .locator('svg [data-copy-value="remaining"]')
+      .getByText('4', { exact: true })
+      .waitFor();
+  } finally {
+    await browser.close();
+  }
+});

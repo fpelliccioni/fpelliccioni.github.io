@@ -12,4 +12,12 @@ pair<I0, I1> find_mismatch(I0 f0, I0 l0, I1 f1, I1 l1, R r)
     return pair<I0, I1>(f0, f1);
 }
 
-void run() {}
+void run() {
+    int const left[] = {2, 4, 6, 8};
+    int const right[] = {2, 4, 7, 8};
+    auto const [a, b] = find_mismatch(begin(left), end(left), begin(right), end(right), [](auto l, auto r) { return l == r; });
+    if (!((a == end(left)) || (b == end(right)))) {
+        auto const leftValue = source(a);
+        auto const rightValue = source(b);
+    }
+}
