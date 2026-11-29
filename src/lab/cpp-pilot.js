@@ -1,7 +1,7 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
 import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
-import { expandCppIncludes, hasCppIncludes } from './cpp-includes.js';
+import { cppDebuggerSource, expandCppIncludes, hasCppIncludes } from './cpp-includes.js';
 import draftIndex from './eop-drafts.json' with { type: 'json' };
 import examples from 'cpp-example-assets';
 
@@ -153,14 +153,15 @@ export async function createBrowserSession(name, source, initialize, draw, worke
     async close() {
       worker.terminate();
     },
-  }, initialize, draw, es);
+  }, initialize, draw, es, sourceView && cppDebuggerSource(sourceView));
 }
 
-function visualizeSession(runtime, initialize, draw, es) {
+function visualizeSession(runtime, initialize, draw, es, debugView) {
   const { effects, scope, applyScope } = cppVisualization(initialize);
   let done = false;
 
   return {
+    source: debugView?.source,
     async next() {
       if (done) return { done: true };
       try {
@@ -169,15 +170,23 @@ function visualizeSession(runtime, initialize, draw, es) {
         applyScope(event.scope);
         draw(scope);
         done = Boolean(event.done);
-        if (!event.error) return { done: event.done, point: event.point, scope };
-        const { name, message, post, line, point } = event.error;
+        if (!event.error) {
+          const point = event.point && (debugView?.project(event.point) ?? event.point);
+          return { done: event.done, point, scope };
+        }
+        const { name, message, post } = event.error;
         if (name === 'LabContractError') {
           const label = es ? (post ? 'Postcondición incumplida' : 'Precondición incumplida')
             : (post ? 'Postcondition failed' : 'Precondition failed');
+          const location = debugView?.project(event.error.point) ?? event.error.point;
+          const line = debugView && !location.filename
+            ? debugView.source.slice(0, location.start).split('\n').length
+            : event.error.line;
           return {
             done: true,
-            point,
-            error: Object.assign(new Error(label + (es ? ' · línea ' : ' · line ') + line), { name }),
+            point: location.filename ? undefined : location,
+            error: Object.assign(new Error(label + ' · ' +
+              (location.filename ?? ((es ? 'línea ' : 'line ') + line))), { name }),
           };
         }
         return { done: true, error: new Error(message) };

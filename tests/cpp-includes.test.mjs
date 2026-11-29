@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { expandCppIncludes, hasCppIncludes, projectCppRange } from '../src/lab/cpp-includes.js';
+import { cppDebuggerSource, expandCppIncludes, hasCppIncludes, projectCppRange } from '../src/lab/cpp-includes.js';
 
 test('C++ includes expand once and project checkpoints into the main source', async () => {
   const source =
@@ -11,10 +11,8 @@ test('C++ includes expand once and project checkpoints into the main source', as
   };
   const view = await expandCppIncludes(source, (name) => files[name], 'main.cpp');
   assert.equal(view.expanded.match(/int second/g).length, 1);
-  assert.match(
-    view.expanded,
-    /\/\/ @include first\.cpp\n\/\/ @include second\.cpp\nint second = 2;/,
-  );
+  assert.doesNotMatch(view.expanded, /@include/);
+  assert.match(view.expanded, /^int second = 2;\nint first = 1;/);
   const start = view.expanded.indexOf('int main_value');
   assert.deepEqual(projectCppRange(view, start, start + 3), {
     start: source.indexOf('int main_value'),
@@ -26,6 +24,15 @@ test('C++ includes expand once and project checkpoints into the main source', as
     start: 0,
     end: '@include first.cpp'.length,
     hidden: true,
+    filename: 'first.cpp',
+  });
+  const debuggerView = cppDebuggerSource(view);
+  assert.equal(debuggerView.source, '#include <cstddef>\nint main_value = 3;\n');
+  assert.deepEqual(debuggerView.project(projectCppRange(view, start, start + 3)), {
+    start: debuggerView.source.indexOf('int main_value'),
+    end: debuggerView.source.indexOf('int main_value') + 3,
+  });
+  assert.deepEqual(debuggerView.project(projectCppRange(view, dependency, dependency + 3)), {
     filename: 'first.cpp',
   });
 });

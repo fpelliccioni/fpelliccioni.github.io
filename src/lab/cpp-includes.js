@@ -29,11 +29,10 @@ export async function expandCppIncludes(original, read, entry) {
       }
       result += source.slice(cursor, token.index);
       const start = result.length;
-      result += '// ' + token[0].trim();
       if (!emitted.has(filename)) {
         emitted.add(filename);
         const dependency = await read(filename);
-        result += '\n' + (await expand(dependency, [...chain, filename])).trimEnd();
+        result += (await expand(dependency, [...chain, filename])).trimEnd();
       }
       cursor = token.index + token[0].length;
       if (topLevel) {
@@ -51,6 +50,31 @@ export async function expandCppIncludes(original, read, entry) {
 
   const expanded = await expand(original, entry ? [entry] : [], true);
   return { expanded, original, includes };
+}
+
+export function cppDebuggerSource({ original, includes }) {
+  let source = '';
+  let cursor = 0;
+  const removed = includes.map(({ originalStart, originalEnd, filename }) => {
+    source += original.slice(cursor, originalStart);
+    const lineEnd = /^\r?\n(?:[ \t]*\r?\n)*/.exec(original.slice(originalEnd));
+    cursor = originalEnd + (lineEnd?.[0].length ?? 0);
+    return { start: originalStart, end: cursor, offset: cursor - source.length, filename };
+  });
+  source += original.slice(cursor);
+
+  return {
+    source,
+    project(point) {
+      let offset = 0;
+      for (const directive of removed) {
+        if (point.start < directive.start) break;
+        if (point.start < directive.end) return { filename: directive.filename };
+        offset = directive.offset;
+      }
+      return { start: point.start - offset, end: point.end - offset };
+    },
+  };
 }
 
 export function projectCppRange(view, start, end) {

@@ -2503,10 +2503,8 @@ function restartButton() {
 }
 
 
-function startButton(prepareSession) {
+function startButton(prepareSession, codeView = getViewCode()) {
     var codeAll = getAllCode();
-    console.log(codeAll);
-    var codeView = getViewCode();
 
     // document.getElementById('dataCodeArea').style.display = "none";
     document.getElementById('codeArea').style.display = "none";
