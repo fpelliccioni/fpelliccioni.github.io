@@ -2895,7 +2895,7 @@ function drawScope(scope, onValueDrawn) {
         });
 
         if ( ! found) {
-            seq_internal.push({key: lexical ? "" : value.data.name, value: value.data});
+            seq_internal.push({key: value.data.displayName ?? value.data.name, value: value.data});
         }
 
     }

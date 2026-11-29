@@ -145,6 +145,7 @@ function cppVisualization(initialize) {
       const data = operations.sequence_internal(
         { properties: { ...values, length: values.length } }, label, undefined, 'array', false, false,
       );
+      data.displayName = name;
       storage.set(key, { data, first: operations.begin(data) });
     },
     compare(first, last) { operations.equal(iteratorAt(...first), iteratorAt(...last)); },
