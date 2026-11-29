@@ -140,6 +140,16 @@ inline double sqrt(double value) {
 template<typename T>
 concept Integer = __is_integral(T) && (!__is_same(T, bool));
 
+template<Iterator I, Integer N>
+I successor(I f, N n) {
+    // Precondition: n is nonnegative and each advance from f is defined.
+    while (n > 0) {
+        f = successor(f);
+        --n;
+    }
+    return f;
+}
+
 template<Integer T>
 constexpr T half(T n) {
     return n / 2;
@@ -162,6 +172,11 @@ constexpr bool zero(T n) {
 
 template<typename T, typename U>
 concept SameAs = __is_same(T, U) && __is_same(U, T);
+
+template<typename F, typename T>
+concept Transformation = requires(F f, T const& value) {
+    { f(value) } -> SameAs<T>;
+};
 
 template<typename R, typename T>
 concept Relation = requires(R r, T a, T b) { r(a, b) ? 0 : 1; };

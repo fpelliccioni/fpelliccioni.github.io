@@ -1,19 +1,17 @@
-template<typename F, typename P>
-    requires Transformation<F> && UnaryPredicate<P> && SameAs<Domain<F>, Domain<P>>
-Domain<F> collision_point(Domain<F> const& x, F f, P p) {
-    // Precondition: $p(x) \Leftrightarrow \text{$f(x)$ is defined}$
+template<EqualityComparable T, Transformation<T> F, UnaryPredicate<T const&> P>
+T collision_point(T const& x, F f, P p) {
+    // Precondition: f is pure, the orbit has finitely many distinct states, and p marks where f is defined.
+    // Postcondition: the result is the terminal state or the collision of the two traversals.
     if (!p(x)) return x;
-    Domain<F> slow = x;        // $slow = f^0(x)$
-    Domain<F> fast = f(x);     // $fast = f^1(x)$
-                               // $n \gets 0$ (completed iterations)
-    while (fast != slow) {     // $slow = f^n(x) \wedge fast = f^{2 n + 1}(x)$
-        slow = f(slow);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 1}(x)$
+    T slow = x;
+    T fast = f(x);
+    // At the start of iteration n, slow is f^n(x) and fast is f^(2n + 1)(x).
+    while (fast != slow) {
+        slow = f(slow);
         if (!p(fast)) return fast;
-        fast = f(fast);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 2}(x)$
+        fast = f(fast);
         if (!p(fast)) return fast;
-        fast = f(fast);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 3}(x)$
-                               // $n \gets n + 1$
+        fast = f(fast);
     }
-    return fast;               // $slow = f^n(x) \wedge fast = f^{2 n + 1}(x)$
-    // Postcondition: return value is terminal point or collision point
+    return fast;
 }
