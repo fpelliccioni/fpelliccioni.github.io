@@ -1,6 +1,7 @@
 import { transform } from '@babel/standalone';
 import { newQuickJSAsyncWASMModule, newVariant, RELEASE_ASYNC } from 'quickjs-emscripten';
 import wasm from '@jitl/quickjs-wasmfile-release-asyncify/wasm';
+export { typescriptDependencyView } from './ts-dependencies.js';
 
 class GuestObject {
   constructor(properties = Object.create(null)) {
@@ -8,21 +9,17 @@ class GuestObject {
   }
 }
 
-function visibleBindings(path, offset) {
-  return Object.entries(path.scope.getAllBindings())
-    .filter(([, binding]) => binding.identifier.start >= offset)
-    .map(([name]) => name);
-}
-
-function instrument(source, offset, language) {
+function instrument(source, offset, language, regions) {
   const points = [];
+  const visible = start => start >= offset || regions.some(region => start >= region.start && start < region.end);
   function checkpoint(t, path, point) {
-    const entries = visibleBindings(path, offset).map((name) =>
-      t.arrayExpression([
+    const entries = Object.entries(path.scope.getAllBindings())
+      .filter(([, binding]) => binding.identifier.start >= offset ||
+        (!binding.scope.path.isProgram() && visible(binding.identifier.start)))
+      .map(([name]) => t.arrayExpression([
         t.stringLiteral(name),
         t.arrowFunctionExpression([], t.identifier(name)),
-      ]),
-    );
+      ]));
     return t.callExpression(t.identifier('__labCheckpoint'), [
       t.numericLiteral(points.push(point) - 1),
       t.arrayExpression(entries),
@@ -86,7 +83,7 @@ function instrument(source, offset, language) {
               const node = path.node;
               if (
                 node.start == null ||
-                node.start < offset ||
+                !visible(node.start) ||
                 t.isTypeScript(node) ||
                 path.isBlockStatement() ||
                 path.isFunctionDeclaration()
@@ -116,7 +113,7 @@ function instrument(source, offset, language) {
           Loop(path) {
             // Loops without an explicit condition still pause once per iteration.
             const { body, start, test, type } = path.node;
-            if (start == null || start < offset || test) return;
+            if (start == null || !visible(start) || test) return;
             const hook = t.expressionStatement(
               checkpoint(t, path, { start, end: body.start, type }),
             );
@@ -130,7 +127,7 @@ function instrument(source, offset, language) {
   return { code, points };
 }
 
-export async function createSession(source, offset, initialize, draw, language) {
+export async function createSession(source, offset, initialize, draw, language, dependencyView) {
   // Keep library declarations outside the editor's lexical scope.
   const boundary = offset ? '\n{\n' : '';
   const editorOffset = offset + boundary.length;
@@ -139,7 +136,7 @@ export async function createSession(source, offset, initialize, draw, language) 
     : source;
   let program;
   try {
-    program = instrument(scopedSource, editorOffset, language);
+    program = instrument(scopedSource, editorOffset, language, dependencyView?.regions ?? []);
   } catch (error) {
     if (Number.isInteger(error.pos) && error.pos >= editorOffset) {
       const lines = scopedSource.slice(editorOffset, error.pos).split('\n');
@@ -309,10 +306,14 @@ export async function createSession(source, offset, initialize, draw, language) 
         rendering = false;
       }
       if (checkpoint === null) return vm.undefined;
-      const point = {
+      const shift = checkpoint.start >= editorOffset
+        ? (dependencyView ? editorOffset - dependencyView.editorOffset : boundary.length)
+        : 0;
+      const region = dependencyView?.regions.find(item => checkpoint.start >= item.start && checkpoint.start < item.end);
+      const point = region ? { ...checkpoint, ...region.project(checkpoint) } : {
         ...checkpoint,
-        start: checkpoint.start - boundary.length,
-        end: checkpoint.end - boundary.length,
+        start: checkpoint.start - shift,
+        end: checkpoint.end - shift,
       };
       return new Promise((resolve) => {
         resume = () => resolve(vm.undefined);
@@ -367,6 +368,7 @@ export async function createSession(source, offset, initialize, draw, language) 
     }
   };
   return {
+    source: dependencyView?.source,
     async next() {
       if (result?.done) return result;
       deadline = performance.now() + 2000;
