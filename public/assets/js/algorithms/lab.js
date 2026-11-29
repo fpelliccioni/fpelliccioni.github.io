@@ -92,6 +92,8 @@ var repo = LabLibrary.repo;
   var select = document.getElementById('exampleSelect');
   var status = document.getElementById('sessionStatus');
   var testInput = document.getElementById('testInput');
+  var includeView = document.getElementById('showCppIncludes');
+  var collapsedCpp = null;
   var exampleInputs = Object.create(null);
   var currentInputs = [];
   var currentInput = 0;
@@ -195,6 +197,18 @@ var repo = LabLibrary.repo;
   function byId(id) {
     return document.getElementById(id);
   }
+  function updateIncludeView() {
+    includeView.closest('label').hidden = !activeDraft ||
+      (collapsedCpp === null && !LabCppPilot.hasCppIncludes(editor.value));
+    includeView.disabled = commandPending || (mode !== 'ready' && mode !== 'error');
+  }
+  function collapseCppIncludes() {
+    if (collapsedCpp === null) return;
+    editor.value = collapsedCpp;
+    editor.readOnly = false;
+    collapsedCpp = null;
+    includeView.checked = false;
+  }
   function setMode(next) {
     mode = next;
     document.body.dataset.mode = next;
@@ -203,6 +217,7 @@ var repo = LabLibrary.repo;
       : t[next] || next;
     testInput.disabled = next !== 'ready';
     updateImplementationSwitch();
+    updateIncludeView();
     var executing = next === 'executing' || next === 'finished';
     byId('startButton').hidden = executing || next === 'reference';
     byId('startButton').style.display = executing || next === 'reference' ? 'none' : 'inline-flex';
@@ -216,7 +231,8 @@ var repo = LabLibrary.repo;
     var canFocusCppEditor = cppPilot && (next === 'ready' || next === 'error');
     byId('editButton').disabled =
       !canFocusCppEditor && !executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none');
-    byId('editorMode').textContent = executing || next === 'reference' ? t.viewing : t.editing;
+    byId('editorMode').textContent =
+      executing || next === 'reference' || collapsedCpp !== null ? t.viewing : t.editing;
     syncEmptyStates();
   }
   function syncEmptyStates() {
@@ -405,6 +421,9 @@ var repo = LabLibrary.repo;
     try {
       if (command === 'edit') {
         if (cppPilot && mode === 'ready') {
+          collapseCppIncludes();
+          setMode('ready');
+          updateEditor();
           editor.focus();
           return;
         }
@@ -419,6 +438,7 @@ var repo = LabLibrary.repo;
           return;
         }
         await closeSession();
+        collapseCppIncludes();
         editButton();
         resetStatus();
         setMode('ready');
@@ -547,10 +567,11 @@ var repo = LabLibrary.repo;
     } finally {
       delete document.body.dataset.startingSession;
       if (cppPilot) byId('stepButton').removeAttribute('aria-busy');
-      editor.readOnly = false;
+      editor.readOnly = collapsedCpp !== null;
       commandPending = false;
       testInput.disabled = mode !== 'ready';
       updateImplementationSwitch();
+      updateIncludeView();
     }
     syncEmptyStates();
     updateEditor();
@@ -596,6 +617,36 @@ var repo = LabLibrary.repo;
     sourceDirty = true;
     if (!cppPilot) setCurrentAlgorithm('');
     updateEditor();
+    updateIncludeView();
+  });
+  includeView.addEventListener('change', async function () {
+    commandPending = true;
+    byId('startButton').disabled = true;
+    updateIncludeView();
+    updateImplementationSwitch();
+    try {
+      clearProblem();
+      if (includeView.checked) {
+        var original = editor.value;
+        var expanded = await LabCppPilot.expandDraftSource(activeDraft, original);
+        collapsedCpp = original;
+        editor.value = expanded.expanded;
+        editor.readOnly = true;
+      } else {
+        collapseCppIncludes();
+      }
+      editButton();
+      setMode('ready');
+      updateEditor();
+    } catch (error) {
+      includeView.checked = false;
+      showProblem(error.message, false);
+    } finally {
+      commandPending = false;
+      byId('startButton').disabled = !ready || !editor.value.trim();
+      updateIncludeView();
+      updateImplementationSwitch();
+    }
   });
   editor.addEventListener('keydown', function (event) {
     if (event.key === 'Tab' && !event.shiftKey && !editor.readOnly) {
@@ -924,6 +975,9 @@ var repo = LabLibrary.repo;
     if (!cppSource && !source) throw new Error(t.notFound);
     activeDraft = draftName || '';
     directDraft = Boolean(explicitDraft && draftName);
+    collapsedCpp = null;
+    includeView.checked = false;
+    editor.readOnly = false;
     cppPilot = Boolean(cppSource);
     setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
     editor.value = cppSource || source;

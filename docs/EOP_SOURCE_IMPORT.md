@@ -22,11 +22,13 @@ With the authors' edition of the PDF and `pypdf`, run `python scripts/index-eop-
 
 The reader includes the candidates by default. The standalone lab opens the same candidates when C++ is selected. Both display the algorithm and its `__run.cpp` together so they can be edited and compiled in the browser. The previous manually written C++ examples live in [src/lab/cpp](../src/lab/cpp) and can be opened with `impl=cpp&cpp=manual`. Save reviewed changes in the repository to publish them.
 
+An `@include find_if_not.cpp` line loads another candidate before compilation. Includes can be nested and each dependency is inserted once. The default view keeps the directive and steps over the included routines. Select **Show and step into dependencies** before starting to see and debug their source. Contracts and operation counters run in both modes. **Edit** returns to the main source and its directives.
+
 ### Generating C++ examples from TypeScript
 
 `npm run generate:eop-runs` previews which empty runs can be filled from the corresponding published `tao-js` examples. Pass `--write` after `--` to save the attempts in `review/eop/candidates`, or `--check` to audit existing runs again. Use `--only algorithm_name` to try one draft or `--tao-build /path/to/algorithms_extra.js` to use a specific library build.
 
-The translator understands common demo patterns such as integer sequences, `rng`, structured bindings, and calls to the algorithm. It fixes the seed for generated inputs and keeps values available in the drawing. When Clang reports a missing function that exists in the EoP drafts, the generator includes that definition before retrying. A run is verified when the instrumented program reaches the algorithm and finishes. Partial translations preserve unsupported statements as comments and add a compiler diagnostic until they are adapted. The report at `.eop-import/run-report.json` records missing examples and translation, compilation, or execution failures.
+The translator understands common demo patterns such as integer sequences, `rng`, structured bindings, and calls to the algorithm. It fixes the seed for generated inputs and keeps values available in the drawing. When Clang reports a missing function that exists in the EoP drafts, the generator adds an `@include` before retrying. A run is verified when the instrumented program reaches the algorithm and finishes. Partial translations preserve unsupported statements as comments and add a compiler diagnostic until they are adapted. The report at `.eop-import/run-report.json` records missing examples and translation, compilation, or execution failures.
 
 ## Follow-up for exercises and lemmas
 

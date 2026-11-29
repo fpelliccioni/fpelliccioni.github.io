@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { algorithmsFor, cppExamples } from '../src/lab/cpp-examples.js';
 import { extractContracts, instrumentBrowserSource } from '../src/lab/cpp-browser-instrumentation.js';
+import { expandCppIncludes, hasCppIncludes } from '../src/lab/cpp-includes.js';
 
 const [name, sourcePath, astPath] = process.argv.slice(2);
 const draft = Boolean(process.env.CPP_LAB_DRAFTS);
@@ -25,10 +26,16 @@ if (sourcePath === '--source') {
 }
 
 const source = readFileSync(sourcePath, 'utf8');
-const { code, contracts } = extractContracts(source, name, draft);
+const includeDirectory = process.env.CPP_LAB_INCLUDE_DIR ?? 'review/eop/candidates';
+const sourceView = draft && hasCppIncludes(source)
+  ? await expandCppIncludes(source, filename => readFileSync(resolve(includeDirectory, filename), 'utf8'), name + '.cpp')
+  : undefined;
+const { code, contracts } = extractContracts(sourceView?.expanded ?? source, name, draft);
 
 if (astPath) {
-  const { code: generated } = instrumentBrowserSource(code, JSON.parse(readFileSync(astPath, 'utf8')), name, contracts, draft);
+  const { code: generated } = instrumentBrowserSource(
+    code, JSON.parse(readFileSync(astPath, 'utf8')), name, contracts, draft, sourceView,
+  );
   process.stdout.write(generated + '\nextern "C" void run_pilot() { run(); }\n');
 } else {
   process.stdout.write(code);

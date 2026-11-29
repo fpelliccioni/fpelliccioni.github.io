@@ -1,4 +1,5 @@
 import { cppExamples, declarationsFor } from './cpp-examples.js';
+import { projectCppRange } from './cpp-includes.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -94,7 +95,7 @@ export function extractContracts(source, name, draft = false) {
   return { code, contracts };
 }
 
-export function instrumentBrowserSource(source, tree, name, contracts, draft = false) {
+export function instrumentBrowserSource(source, tree, name, contracts, draft = false, sourceView) {
   const bytes = encoder.encode(source);
   const offset = byte => decoder.decode(bytes.subarray(0, byte)).length;
   const begin = node => offset(node.range.begin.offset);
@@ -113,8 +114,11 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
     }
     return '[&] { ' + reads.join(' ') + ' }';
   }
-  const probe = (start, stop, visible) =>
-    `::lab::scoped_checkpoint(${start}, ${stop}, ${scopeSnapshot(visible)})`;
+  function probe(start, stop, visible) {
+    const point = projectCppRange(sourceView, start, stop);
+    if (point.hidden) return 'static_cast<void>(0)';
+    return `::lab::scoped_checkpoint(${point.start}, ${point.end}, ${scopeSnapshot(visible)})`;
+  }
   const updateScope = visible => `::lab::snapshot_scope(${scopeSnapshot(visible)}); `;
   const edits = [];
   const insert = (at, text) => edits.push({ at, to: at, text });
@@ -207,6 +211,7 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
 
     const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl' && node.name).map(node => node.name);
     const visible = new Map(parameters.map(name => [name, true]));
+    const showSteps = !projectCppRange(sourceView, begin(algorithm), end(algorithm)).hidden;
     function evaluate(expression, names, values = names) {
       return `[&] { return [](${names.map(name => 'auto const& ' + name).join(', ')}) ` +
         `{ return (${expression}); }(${values.join(', ')}); }`;
@@ -214,7 +219,8 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
     const captureVariable = clause => 'lab_contract_capture_' + clause.start;
     function assertion(clause) {
       const { kind, start, stop, expression, binding, capture } = clause;
-      const line = source.slice(0, start).split('\n').length;
+      const point = projectCppRange(sourceView, start, stop);
+      const line = (sourceView?.original ?? source).slice(0, point.start).split('\n').length;
       const names = parameters.filter(name => name !== capture?.name);
       const values = [...names];
       if (capture) {
@@ -226,15 +232,16 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
         values.push('lab_contract_result');
       }
       return `::lab::check_contract(${evaluate(`static_cast<bool>(${expression})`, names, values)}, ` +
-        `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
+        `${kind === 'post' ? 1 : 0}, ${line}, ${point.start}, ${point.end}); `;
     }
 
     const entry = begin(statements[0]);
-    if (clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
+    if (showSteps && clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
       insert(entry, assertion(contract));
     }
     const posts = clauses.filter(clause => clause.kind === 'post');
+    if (!showSteps && !posts.length) return;
     for (const clause of posts.filter(post => post.capture)) {
       insert(entry, `auto const ${captureVariable(clause)} = ` +
         `::lab::capture_contract(${evaluate(clause.capture.expression, parameters)}); `);
@@ -249,7 +256,7 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
         to: begin(statement) + 'return'.length,
         text: `${returnType} lab_contract_result =`,
       });
-      insert(after, ' ' + updateScope(visible) + posts.map(assertion).join('') + 'return lab_contract_result;');
+      insert(after, ' ' + (showSteps ? updateScope(visible) : '') + posts.map(assertion).join('') + 'return lab_contract_result;');
     }
     instrumentBlock(statements, visible, instrumentReturn);
   }

@@ -261,12 +261,16 @@ button.primary {
   border-color: var(--accent);
   color: var(--accent);
 }
-.test-input-control {
+.test-input-control,
+.include-view-control {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
   font-size: 11px;
+}
+.include-view-control input {
+  accent-color: var(--accent);
 }
 .test-input-control select {
   min-width: 0;
