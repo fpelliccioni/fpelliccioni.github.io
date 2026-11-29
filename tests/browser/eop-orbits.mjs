@@ -64,3 +64,59 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
     await browser.close();
   }
 });
+
+test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const compiler = '**/cpp-toolchain/**';
+    const compilerRequests = [];
+    await page.route(compiler, route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+
+    async function run(lab) {
+      const step = lab.locator('#stepButton');
+      const error = lab.locator('#loadError');
+      const mark = lab.locator('#codeHighlight mark');
+      const stops = [];
+      await lab.locator('#startButton:enabled').click();
+      await step.or(error).filter({ visible: true }).first().waitFor();
+      for (let i = 0; i < 40 && !await error.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+        if (await mark.count()) stops.push(await mark.textContent());
+      }
+      assert.equal(await error.isVisible(), false, await error.textContent());
+      assert.equal(await step.isEnabled(), false);
+      return stops;
+    }
+
+    await page.goto(new URL('/eop-interactivo/?page=21&snippet=collision_point&impl=cpp', base).href);
+    const bookLab = page.frameLocator('#book-lab');
+    await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    const source = await bookLab.locator('#codeArea').inputValue();
+    assert.match(source, /Transformation<T> F, UnaryPredicate<T const&> P/);
+    const stops = await run(bookLab);
+    assert.ok(stops.includes('slow = f(slow);'));
+    assert.ok(stops.some(line => line.startsWith('while (fast != slow)')));
+    await bookLab.locator('svg [data-copy-value="result"]').getByText('3', { exact: true }).waitFor();
+    assert.match(await bookLab.locator('#hg-right-b-b-data').inputValue(), /source\(/);
+    assert.deepEqual(compilerRequests, []);
+
+    await page.unroute(compiler);
+    await page.goto(new URL('/algorithms/?snippet=collision_point&impl=cpp', base).href);
+    await page.locator('#startButton:enabled').waitFor();
+    const editor = page.locator('#codeArea');
+    assert.equal(await editor.inputValue(), source);
+    await editor.fill(source.replace('{1, 2, 3}', '{1, 2, 0}')
+      .replace('auto const result = collision_point(0, next, hasNext);',
+        'auto const result = collision_point(0, next, hasNext);\n    auto const terminal = collision_point(3, next, hasNext);'));
+    await run(page);
+    await page.locator('svg [data-copy-value="result"]').getByText('2', { exact: true }).waitFor();
+    await page.locator('svg [data-copy-value="terminal"]').getByText('3', { exact: true }).waitFor();
+  } finally {
+    await browser.close();
+  }
+});
