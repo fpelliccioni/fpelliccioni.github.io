@@ -134,6 +134,15 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
     return semicolon(statement);
   }
 
+  function captureFields(declaration) {
+    let node = declaration.inner?.[0];
+    while (node && ['ImplicitCastExpr', 'ExprWithCleanups', 'MaterializeTemporaryExpr', 'CXXBindTemporaryExpr', 'ParenExpr'].includes(node.kind)) {
+      node = node.inner?.[0];
+    }
+    if (node?.kind !== 'LambdaExpr') return [];
+    return node.inner.find(child => child.kind === 'CXXRecordDecl')?.inner.filter(child => child.kind === 'FieldDecl') ?? [];
+  }
+
   function trackBindings(statement, visible) {
     if (statement.kind === 'BinaryOperator' && statement.opcode === '=') {
       const [target] = statement.inner;
@@ -144,6 +153,16 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
     for (const declaration of statement.inner) {
       if (declaration.kind === 'VarDecl' && declaration.name) {
         visible.set(declaration.name, Boolean(declaration.init));
+        const captures = captureFields(declaration);
+        if (captures.length) {
+          // The closure fields are anonymous. Their locations identify the capture names in the editor.
+          const names = captures.map(({ loc }) => {
+            if (loc?.offset === undefined) return 'nullptr';
+            const label = source.slice(offset(loc.offset), offset(loc.offset + loc.tokLen));
+            return /^[A-Za-z_]\w*$/.test(label) ? JSON.stringify(label) : 'nullptr';
+          });
+          insert(semicolon(statement), ` ::lab::set_capture_labels(${declaration.name}, ${names.join(', ')});`);
+        }
       } else if (declaration.kind === 'DecompositionDecl') {
         for (const binding of declaration.inner) {
           if (binding.kind === 'BindingDecl') visible.set(binding.name, true);

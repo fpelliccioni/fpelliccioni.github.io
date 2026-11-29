@@ -119,6 +119,9 @@ function cppVisualization(initialize) {
       else if (kind === 'iterator') properties[name] = iteratorAt(value, index);
       else properties[name] = value;
     }
+    for (const [name, key, index] of snapshot.capturedIterators) {
+      if (!Object.hasOwn(properties, name)) properties[name] = iteratorAt(key, index);
+    }
   }
   return { effects, scope, applyScope };
 }

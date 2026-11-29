@@ -98,15 +98,33 @@ constexpr bool is_lambda_closure() {
     return std::string_view(__PRETTY_FUNCTION__).find("[T = (lambda at ") != std::string_view::npos;
 }
 
+struct CaptureLabels {
+    char const* const* names = nullptr;
+    unsigned long size = 0;
+};
+
+template<typename T> inline CaptureLabels capture_labels;
+
+template<typename T, typename... Labels>
+void set_capture_labels(T const&, Labels... labels) {
+    static char const* const names[] = {labels...};
+    capture_labels<T> = {names, sizeof...(labels)};
+}
+
+inline void snapshot_captured_position(char const* label, Position const& capture) {
+    if (label) scope_captured_iterator(label, capture.first, capture.last, capture.position);
+    else scope_array(nullptr, capture.first, capture.last - capture.first);
+}
+
 template<typename S>
-void snapshot_reachable_sequence(LinkedPosition<S> const& capture) {
+void snapshot_reachable_sequence(LinkedPosition<S> const& capture, char const*) {
     if constexpr (std::same_as<typename S::value_type, int>) capture.snapshot("", nullptr, false);
 }
 
 template<typename T>
-void snapshot_reachable_sequence(T const& capture) {
+void snapshot_reachable_sequence(T const& capture, char const* label) {
     if constexpr (std::same_as<T, Position>) {
-        scope_array(nullptr, capture.first, capture.last - capture.first);
+        snapshot_captured_position(label, capture);
     } else if constexpr (IntSequence<T>) {
         scope_array(nullptr, capture.data(), capture.size());
     } else if constexpr (std::is_bounded_array_v<T> && std::same_as<std::remove_extent_t<T>, int>) {
@@ -119,33 +137,51 @@ void snapshot_reachable_sequence(T const& capture) {
 }
 
 struct CaptureSnapshot {
+    CaptureLabels labels;
+    unsigned long capture_index = 0;
+    char const* label = nullptr;
     unsigned long position_indent = 0;
-    int const* first = nullptr;
+    Position position{};
+
+    void select_capture(std::string_view indent) {
+        if (indent.size() == 2) {
+            label = capture_index < labels.size ? labels.names[capture_index] : nullptr;
+            ++capture_index;
+        }
+    }
 
     template<typename... Args>
     void operator()(char const*, Args const&...) {}
 
     void operator()(char const*, char const* indent, char const* type, char const*) {
+        select_capture(indent);
         // Clang expands an aggregate captured by value field by field.
-        std::string_view const name = type;
-        if (name == "lab::Position" || name == "const lab::Position") {
+        std::string_view name = type;
+        if (name.starts_with("const ")) name.remove_prefix(6);
+        if (name == "lab::Position" || name == "Position") {
             position_indent = std::char_traits<char>::length(indent) + 2;
-            first = nullptr;
+            position = {};
         }
     }
 
     template<typename T>
-        requires std::is_object_v<T> && (!std::is_volatile_v<T>)
-    void operator()(char const* format, char const* indent, char const*, char const* field, T* value) {
-        // Clang passes the address of a field with *%p, rather than its value.
-        if (std::string_view(format).ends_with("*%p\n")) {
-            if (value) snapshot_reachable_sequence(*value);
-        } else if constexpr (std::same_as<T, int const>) {
-            if (position_indent == std::char_traits<char>::length(indent)) {
-                if (std::string_view(field) == "first") first = value;
-                else if (std::string_view(field) == "last") {
-                    if (first && value) scope_array(nullptr, first, value - first);
-                    position_indent = 0;
+    void operator()(char const* format, char const* indent, char const*, char const* field, T const& value) {
+        select_capture(indent);
+        if constexpr (std::is_pointer_v<T>) {
+            using Pointee = std::remove_pointer_t<T>;
+            if constexpr (std::is_object_v<Pointee> && (!std::is_volatile_v<Pointee>)) {
+                // Clang passes the address of a field with *%p, rather than its value.
+                if (std::string_view(format).ends_with("*%p\n")) {
+                    if (value) snapshot_reachable_sequence(*value, label);
+                } else if constexpr (std::same_as<Pointee, int const>) {
+                    if (position_indent != std::char_traits<char>::length(indent)) return;
+                    if (std::string_view(field) == "position") position.position = value;
+                    else if (std::string_view(field) == "first") position.first = value;
+                    else if (std::string_view(field) == "last") {
+                        position.last = value;
+                        if (position.first && position.last) snapshot_captured_position(label, position);
+                        position_indent = 0;
+                    }
                 }
             }
         }
@@ -155,10 +191,15 @@ struct CaptureSnapshot {
 template<typename T>
 void snapshot_captured_sequences(T const& value) {
     if constexpr (is_lambda_closure<T>()) {
-        CaptureSnapshot snapshot;
+        CaptureSnapshot snapshot{capture_labels<T>};
         __builtin_dump_struct(&value, snapshot);
     }
 }
+}
+#else
+namespace lab {
+template<typename T, typename... Labels>
+void set_capture_labels(T const&, Labels...) {}
 }
 #endif
 
