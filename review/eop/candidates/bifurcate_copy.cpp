@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C, typename Cons>
     requires EmptyLinkedBifurcateCoordinate<C> && TreeNodeConstructor<Cons> && SameAs<NodeType(C), NodeType(Cons)>
 C bifurcate_copy(C c) {

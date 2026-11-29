@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename F, typename P>
     requires Transformation<F> && UnaryPredicate<P> && SameAs<Domain<F>, Domain<P>>
 Domain<F> connection_point(Domain<F> const& x, F f, P p) {

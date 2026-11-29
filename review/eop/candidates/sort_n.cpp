@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename R>
     requires Mutable<I> && ForwardIterator<I> && Relation<R, ValueType<I>>
 I sort_n(I f, DistanceType<I> n, R r) {

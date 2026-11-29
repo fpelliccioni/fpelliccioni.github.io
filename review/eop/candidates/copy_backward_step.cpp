@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename O>
     requires Readable<I> && BidirectionalIterator<I> && Writable<O> && BidirectionalIterator<O> && SameAs<ValueType<I>, ValueType<O>>
 void copy_backward_step(I& l_i, O& l_o) {

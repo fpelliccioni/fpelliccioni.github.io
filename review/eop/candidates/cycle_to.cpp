@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename F>
     requires Mutable<I> && Transformation<F> && SameAs<I, Domain<F>>
 void cycle_to(I i, F f) {

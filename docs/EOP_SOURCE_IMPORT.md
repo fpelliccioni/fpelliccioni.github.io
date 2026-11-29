@@ -1,6 +1,6 @@
 # Importing algorithms from Elements of Programming
 
-The C++ importer reads the authors' [eop.h](https://elementsofprogramming.com/code/eop.h). The [official source archive](https://elementsofprogramming.com/code.html) also contains the original drivers, regression tests and measurement code. This importer uses the algorithm header as the source of definitions and keeps its copyright notice on the generated source.
+The C++ importer reads the authors' [eop.h](https://elementsofprogramming.com/code/eop.h). The [official source archive](https://elementsofprogramming.com/code.html) also contains the original drivers, regression tests and measurement code. The importer keeps the copyright and permission notice in the draft directory's `NOTICE.md`.
 
 ```sh
 npm run import:eop

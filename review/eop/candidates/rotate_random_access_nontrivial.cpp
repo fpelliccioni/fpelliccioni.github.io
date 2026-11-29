@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Mutable<I> && RandomAccessIterator<I>
 I rotate_random_access_nontrivial(I f, I m, I l) {

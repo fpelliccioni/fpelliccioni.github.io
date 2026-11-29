@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I0, typename I1, typename N>
     requires Mutable<I0> && BidirectionalIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>> && Integer<N>
 pair<I0, I1> reverse_swap_ranges_n(I0 l0, I1 f1, N n) {

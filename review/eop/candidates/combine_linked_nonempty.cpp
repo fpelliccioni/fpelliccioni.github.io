@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename S, typename R>
     requires ForwardLinker<S> && SameAs<I, IteratorType<S>> && PseudoRelation<R> && SameAs<I, Domain<R>>
 triple<I, I, I>

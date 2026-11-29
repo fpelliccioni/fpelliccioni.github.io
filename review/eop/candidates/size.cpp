@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires Regular<T>
 DistanceType(pointer(T)) size(temporary_buffer<T> const& b) {

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename S, typename Pred>
     requires ForwardLinker<S> && SameAs<I, IteratorType<S>> && UnaryPseudoPredicate<Pred> && SameAs<I, Domain<Pred>>
 pair< pair<I, I>, pair<I, I> >

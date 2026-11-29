@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P>
     requires Mutable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_bidirectional(I f, I l, P p) {

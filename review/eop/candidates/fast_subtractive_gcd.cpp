@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires ArchimedeanMonoid<T>
 T remainder_recursive(T a, T b)
@@ -11,8 +9,6 @@ T remainder_recursive(T a, T b)
     return a - b;
 }
 
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires ArchimedeanMonoid<T>
 T remainder_nonnegative(T a, T b)
@@ -20,8 +16,6 @@ T remainder_nonnegative(T a, T b)
     if (a < b) return a;
     return remainder_recursive(a, b);
 }
-
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 template<typename T>
     requires EuclideanMonoid<T>

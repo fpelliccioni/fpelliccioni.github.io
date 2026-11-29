@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C, typename Proc>
     requires EmptyLinkedBifurcateCoordinate<C> && Procedure<Proc> && (Arity<Proc> == 1) && SameAs<C, InputType<Proc, 0>>
 Proc traverse_rotating(C c, Proc proc) {

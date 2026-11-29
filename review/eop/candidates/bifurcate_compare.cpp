@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C0, typename C1, typename R>
     requires Readable<C0> && BidirectionalBifurcateCoordinate<C0> && Readable<C1> && BidirectionalBifurcateCoordinate<C1> && SameAs<ValueType<C0>, ValueType<C1>> && Relation<R, ValueType<C0>>
 bool bifurcate_compare(C0 c0, C1 c1, R r) {

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P>
     requires Readable<I> && Iterator<I> && UnaryPredicate<P, ValueType<I>>
 I find_if_not(I f, I l, P p)
@@ -8,8 +6,6 @@ I find_if_not(I f, I l, P p)
         f = successor(f);
     return f;
 }
-
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 template<typename I, typename P>
     requires Readable<I> && Iterator<I> && UnaryPredicate<P, ValueType<I>>

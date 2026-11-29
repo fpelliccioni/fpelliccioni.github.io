@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename F>
     requires Mutable<I> && IndexedIterator<I> && Transformation<F> && SameAs<I, Domain<F>>
 I rotate_cycles(I f, I m, I l, F from) {

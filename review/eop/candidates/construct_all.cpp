@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Writeable<I> && ForwardIterator<I>
 void construct_all(I f, I l) {

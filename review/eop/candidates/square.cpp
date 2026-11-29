@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 int square(int n) { return n * n; }
 
 template<typename Op>

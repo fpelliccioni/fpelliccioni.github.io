@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename R>
     requires Relation<R>
 Domain<R> const& median_5(Domain<R> const& a,

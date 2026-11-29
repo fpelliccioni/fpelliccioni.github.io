@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Integer<I>
 pair<I, I> fibonacci_matrix_multiply(pair<I, I> const& x,

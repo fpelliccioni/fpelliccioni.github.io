@@ -1,3 +1,7 @@
+# Aviso de copyright
+
+Estos borradores se basan en el [código oficial de Elements of Programming](https://elementsofprogramming.com/code/eop.h).
+
 Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 Permission to use, copy, modify, distribute and sell this software

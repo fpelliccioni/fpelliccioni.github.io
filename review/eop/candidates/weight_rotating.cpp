@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C>
     requires EmptyLinkedBifurcateCoordinate<C>
 WeightType<C> weight_rotating(C c) {

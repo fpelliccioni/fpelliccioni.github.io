@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename P>
     requires InsertPosition<P>
 insert_iterator<P> successor(insert_iterator<P> const& x) {

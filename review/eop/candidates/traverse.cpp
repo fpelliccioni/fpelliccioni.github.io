@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C, typename Proc>
     requires BidirectionalBifurcateCoordinate<C> && Procedure<Proc> && (Arity<Proc> == 2) && SameAs<visit, InputType<Proc, 0>> && SameAs<C, InputType<Proc, 1>>
 Proc traverse(C c, Proc proc) {

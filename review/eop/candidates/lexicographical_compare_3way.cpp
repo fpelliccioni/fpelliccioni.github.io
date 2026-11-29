@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I0, typename I1, typename F>
     requires Readable<I0> && Iterator<I0> && Readable<I1> && Iterator<I1> && SameAs<ValueType<I0>, ValueType<I1>> && Comparator3Way<F> && SameAs<ValueType<I0>, Domain<F>>
 int lexicographical_compare_3way(I0 f0, I0 l0, I1 f1, I1 l1, F comp)

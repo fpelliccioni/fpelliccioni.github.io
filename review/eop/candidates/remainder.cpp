@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename Op>
     requires BinaryOperation<Op> && ArchimedeanGroup<Domain<Op>>
 Domain<Op> remainder(Domain<Op> a, Domain<Op> b, Op rem) {

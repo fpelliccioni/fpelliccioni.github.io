@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename J>
     requires Readable<I> && Iterator<I> && Iterator<J>
 J count(I f, I l, ValueType<I> const& x, J j)

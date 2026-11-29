@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C, typename ND>
     requires BifurcateCoordinate<C> && TreeNodeDeleter<ND>
 void bifurcate_erase(C c, ND node_delete) {

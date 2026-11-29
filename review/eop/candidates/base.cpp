@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename S>
     requires DynamicSequence<S>
 S& base(before<S>& p) {

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C0, typename C1>
     requires BifurcateCoordinate<C0> && BifurcateCoordinate<C1>
 bool bifurcate_isomorphic_nonempty(C0 c0, C1 c1) {

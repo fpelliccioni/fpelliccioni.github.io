@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename Op>
     requires Integer<I> && BinaryOperation<Op>
 Domain<Op> power_1(Domain<Op> a, I n, Op op) {

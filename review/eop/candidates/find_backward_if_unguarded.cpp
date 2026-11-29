@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P>
     requires Readable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I find_backward_if_unguarded(I l, P p)

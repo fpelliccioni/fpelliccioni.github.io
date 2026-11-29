@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires TotallyOrdered<T>
 T const& min(T const& a, T const& b) {

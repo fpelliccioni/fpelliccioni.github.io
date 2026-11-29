@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Mutable<I> && ForwardIterator<I>
 I rotate_nontrivial(I f, I m, I l, forward_iterator_tag) {

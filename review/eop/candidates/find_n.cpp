@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Readable<I> && Iterator<I>
 pair<I, DistanceType<I>> find_n(I f, DistanceType<I> n,
