@@ -26,6 +26,14 @@ void check_contract(Condition condition, bool post, int line, int start, int end
     if (!holds) contract_failure(post, line, start, end);
 }
 
+template<typename Capture>
+auto capture_contract(Capture capture) {
+    contract_begin();
+    auto value = capture();
+    contract_end();
+    return value;
+}
+
 struct Position {
     int const* position;
     int const* first;

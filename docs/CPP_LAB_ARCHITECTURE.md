@@ -36,18 +36,17 @@ The C++ lab headers implement the iterator and predicate hooks and supply `rng` 
 
 ### Contracts
 
-The pilot recognizes `pre(expression)`, `post(expression)`, and `post(result: expression)` after an instrumented function's parameter list. Preconditions run on entry. When postconditions exist, the generated code evaluates the return expression once, binds the result, checks the clauses, and returns that value. Each check receives const references to the parameters and, when named, the result. [Contract instrumentation](../src/lab/cpp-browser-instrumentation.js)
+The pilot recognizes `pre(expression)`, `post(expression)`, and `post(result: expression)` after an instrumented function's parameter list. The lab also supports one by-value entry capture per postcondition with `post [name = expression] (result: condition)` or a parameter copy with `post [name] (condition)`. This syntax follows the P3098 proposal. Preconditions run first, then captures are evaluated silently before the body advances any iterator. When postconditions exist, the generated code evaluates the return expression once, binds the result, checks the clauses, and returns that value. Each check receives const references to the parameters and, when named, the result. [Contract instrumentation](../src/lab/cpp-browser-instrumentation.js) · [P3098](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3098r1.pdf)
 
 ```cpp
 template<Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
-I find_if(I const first, I const l, P const p)
-    pre(readable_bounded_range(first, l))
-    post(r: readable_bounded_range(first, r) && readable_bounded_range(r, l))
-    post(r: r == l || p(source(r)))
-    post(r: contracts::all_of(first, r, [&](auto const& v) { return !p(v); }))
+I find_if(I f, I l, P const p)
+    pre(readable_bounded_range(f, l))
+    post [first = f] (r: readable_bounded_range(first, r) && readable_bounded_range(r, l)
+        && (r == l || p(source(r)))
+        && contracts::all_of(first, r, [&](auto const& v) { return !p(v); }))
 {
-    I f = first;
     while (f != l && !p(source(f)))
         f = successor(f);
     return f;
@@ -85,7 +84,7 @@ Los encabezados C++ del lab registran las operaciones sobre iteradores y las lla
 
 ### Contratos
 
-El piloto reconoce `pre(expresión)`, `post(expresión)` y `post(resultado: expresión)` después de la lista de parámetros de una función instrumentada. Las precondiciones se ejecutan al entrar a la función. Si hay poscondiciones, el código generado evalúa una sola vez la expresión de retorno, vincula el resultado, comprueba las cláusulas y devuelve ese valor. Los chequeos reciben referencias constantes a los parámetros y, si tiene un nombre en la cláusula, al resultado. [Instrumentación de contratos](../src/lab/cpp-browser-instrumentation.js)
+El piloto reconoce `pre(expresión)`, `post(expresión)` y `post(resultado: expresión)` después de la lista de parámetros de una función instrumentada. También admite una captura por valor por poscondición con `post [nombre = expresión] (resultado: condición)` o la copia de un parámetro con `post [nombre] (condición)`. La sintaxis sigue la propuesta P3098. Primero se verifican las precondiciones y luego se evalúan las capturas sin registrar operaciones, antes de que el cuerpo avance los iteradores. Si hay poscondiciones, el código generado evalúa una sola vez la expresión de retorno, vincula el resultado, comprueba las cláusulas y devuelve ese valor. Los chequeos reciben referencias constantes a los parámetros y, si tiene un nombre en la cláusula, al resultado. [Instrumentación de contratos](../src/lab/cpp-browser-instrumentation.js) · [P3098](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3098r1.pdf)
 
 El [ejemplo de arriba](#contracts) admite rangos vacíos y en ese caso devuelve el iterador de fin. Usá `pre(false)` para probar un fallo. Mientras se evalúa una cláusula, el runtime compartido omite las pausas y los eventos del visualizador. Así, el chequeo queda fuera de las estadísticas, el registro de operaciones y la salida. Si falla, informa el tipo de cláusula, la línea y el fragmento del código para que la interfaz detenga la ejecución y lo resalte. Las expresiones de contrato deben ser puras. Las referencias constantes y la supresión de eventos no revierten efectos secundarios arbitrarios de C++. [Chequeo en C++](../src/lab/cpp/visualizer.hpp) · [Ejecución en el worker](../src/lab/cpp-browser-worker.js)
 

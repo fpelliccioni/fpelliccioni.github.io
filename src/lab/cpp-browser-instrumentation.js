@@ -9,13 +9,27 @@ const cppTokens = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|R"([^\s()\\]{0,16})\([\s\S]*?\)
 export function extractContracts(source, name) {
   const tokens = Array.from(source.matchAll(cppTokens)).filter(token => !/^\/[/\*]/.test(token[0]));
   const token = index => tokens[index]?.[0];
-  function closeParen(open) {
+  function closeDelimiter(open, closing) {
+    const opening = token(open);
     let depth = 1;
     for (let index = open + 1; index < tokens.length; ++index) {
-      if (token(index) === '(') ++depth;
-      if (token(index) === ')' && --depth === 0) return index;
+      if (token(index) === opening) ++depth;
+      if (token(index) === closing && --depth === 0) return index;
     }
-    throw new Error('Unclosed parenthesis in the search declaration');
+    throw new Error('Unclosed ' + opening + ' in the algorithm declaration');
+  }
+
+  function readCapture(open, close) {
+    const name = token(open + 1);
+    if (!/^[a-zA-Z_]\w*$/.test(name ?? '')) {
+      throw new Error('Expected a named postcondition capture.');
+    }
+    if (open + 2 === close) return { name, expression: name };
+    if (token(open + 2) !== '=' || open + 3 === close) {
+      throw new Error('Expected a postcondition capture of the form [name = expression].');
+    }
+    const equals = tokens[open + 2];
+    return { name, expression: source.slice(equals.index + 1, tokens[close].index) };
   }
   const contracts = [];
   let code = source;
@@ -27,20 +41,30 @@ export function extractContracts(source, name) {
     );
     if (declaration < 0) continue;
 
-    let index = closeParen(declaration + 1) + 1;
-    while ((token(index) === 'pre' || token(index) === 'post') && token(index + 1) === '(') {
+    let index = closeDelimiter(declaration + 1, ')') + 1;
+    while ((token(index) === 'pre' || token(index) === 'post') &&
+           (token(index + 1) === '(' || token(index + 1) === '[')) {
       const kind = token(index);
-      const end = closeParen(index + 1);
       const start = tokens[index].index;
-      const stop = tokens[end].index + 1;
-      let expressionStart = tokens[index + 1].index + 1;
-      let binding;
-      if (kind === 'post' && token(index + 3) === ':' && token(index + 4) !== ':' &&
-          /^[a-zA-Z_]\w*$/.test(token(index + 2))) {
-        binding = token(index + 2);
-        expressionStart = tokens[index + 3].index + 1;
+      let open = index + 1;
+      let capture;
+      if (token(open) === '[') {
+        if (kind !== 'post') throw new Error('Captures are supported in postconditions.');
+        const close = closeDelimiter(open, ']');
+        capture = readCapture(open, close);
+        open = close + 1;
       }
-      contracts.push({ algorithm, kind, start, stop, binding, expression: source.slice(expressionStart, stop - 1) });
+      if (token(open) !== '(') throw new Error('Expected a contract condition in parentheses.');
+      const end = closeDelimiter(open, ')');
+      const stop = tokens[end].index + 1;
+      let expressionStart = tokens[open].index + 1;
+      let binding;
+      if (kind === 'post' && token(open + 2) === ':' && token(open + 3) !== ':' &&
+          /^[a-zA-Z_]\w*$/.test(token(open + 1))) {
+        binding = token(open + 1);
+        expressionStart = tokens[open + 2].index + 1;
+      }
+      contracts.push({ algorithm, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
       code = code.slice(0, start) + source.slice(start, stop).replace(/[^\r\n]/g, ' ') + code.slice(stop);
       index = end + 1;
     }
@@ -114,20 +138,38 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     }
 
     const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl').map(node => node.name);
-    function assertion({ kind, start, stop, expression, binding }) {
+    function evaluate(expression, names, values = names) {
+      return `[&] { return [](${names.map(name => 'auto const& ' + name).join(', ')}) ` +
+        `{ return (${expression}); }(${values.join(', ')}); }`;
+    }
+    const captureVariable = clause => 'lab_contract_capture_' + clause.start;
+    function assertion(clause) {
+      const { kind, start, stop, expression, binding, capture } = clause;
       const line = source.slice(0, start).split('\n').length;
-      const names = binding ? [...parameters, binding] : parameters;
-      const argumentsList = binding ? [...parameters, 'lab_contract_result'] : parameters;
-      return `::lab::check_contract([&] { return [](${names.map(name => 'auto const& ' + name).join(', ')}) ` +
-        `{ return static_cast<bool>(${expression}); }(${argumentsList.join(', ')}); }, ` +
+      const names = parameters.filter(name => name !== capture?.name);
+      const values = [...names];
+      if (capture) {
+        names.push(capture.name);
+        values.push(captureVariable(clause));
+      }
+      if (binding) {
+        names.push(binding);
+        values.push('lab_contract_result');
+      }
+      return `::lab::check_contract(${evaluate(`static_cast<bool>(${expression})`, names, values)}, ` +
         `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
     }
 
     const clauses = contracts.filter(clause => clause.algorithm === name);
+    const entry = begin(statements[0]);
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
-      insert(begin(statements[0]), assertion(contract));
+      insert(entry, assertion(contract));
     }
     const posts = clauses.filter(clause => clause.kind === 'post');
+    for (const clause of posts.filter(post => post.capture)) {
+      insert(entry, `auto const ${captureVariable(clause)} = ` +
+        `::lab::capture_contract(${evaluate(clause.capture.expression, parameters)}); `);
+    }
     function instrumentReturn(statement) {
       const after = semicolon(statement);
       insert(begin(statement), probe(begin(statement), after));
