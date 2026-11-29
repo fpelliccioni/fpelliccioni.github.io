@@ -578,10 +578,13 @@ test('C++ drawing follows the current frame, initialized declarations, and block
       .replace('int const data[]', 'int const S[]')
       .replace('auto const [f, l] = rng(data);', 'int const unrelated[] = {10, 20};\n    auto const [F, l] = rng(S);')
       .replace('auto const result = count_if(f, l, even);',
-        'int marker;\n    marker = 99;\n    auto const matches = count_if(F, l, even);'));
+        'int marker;\n    marker = 99;\n    auto const matches = count_if(F, l, even);')
+      .replace('count_if(f, l, even, j)', 'count_if(F, l, even, j)'));
 
     await start.click();
-    await next.waitFor({ timeout: 90000 });
+    const error = page.locator('#loadError');
+    await next.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+    if (await error.isVisible()) assert.fail(await error.innerText());
     const mark = page.locator('#codeHighlight mark');
     const drawn = name => page.locator(`svg [data-copy-value="${name}"]`);
     const scoped = async (name, value) =>
