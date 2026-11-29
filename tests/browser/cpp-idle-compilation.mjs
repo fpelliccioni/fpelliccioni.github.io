@@ -145,6 +145,9 @@ test('the book starts the original all example on a fresh mobile session without
 
     await lab.getByRole('button', { name: 'Editar' }).tap();
     await lab.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
+    await lab.locator('#codeHighlightPre[aria-label="Código con dependencias"]').waitFor();
+    assert.match(await lab.locator('#codeHighlight').textContent(), /I find_if_not\(/);
+    assert.equal(await step.isVisible(), false);
     await start.tap();
     await step.waitFor();
     assert.match(await lab.locator('#codeHighlight').textContent(), /I find_if_not\(/);
