@@ -57,7 +57,6 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     const condition = 'while (f != l && !p(source(f)))';
     const advance = 'f = successor(f);';
 
-    await step('I f = first;');
     await step(condition);
     assert.deepEqual(trace, []);
     const first = await step(advance);

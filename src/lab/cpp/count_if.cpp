@@ -1,10 +1,9 @@
 template<Iterator I, typename P>
-    requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
-DistanceType<I> count_if(I const first, I const l, P const p)
-    pre(readable_bounded_range(first, l))
-    post(r: 0 <= r && r <= distance(first, l))
+    requires Readable<I> && UnaryPredicate<P, ValueType<I>>
+DistanceType<I> count_if(I f, I l, P p)
+    pre(readable_bounded_range(f, l))
+    post [n = distance(f, l)] (r: 0 <= r && r <= n)
 {
-    I f = first;
     DistanceType<I> count = 0;
     while (f != l) {
         if (p(source(f))) ++count;

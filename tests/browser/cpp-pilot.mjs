@@ -26,7 +26,6 @@ test('C++ find_if steps through the example and algorithm using standard lab hel
     await next('auto const [f, l] = rng(data);');
     await page.locator('svg [data-copy-value="data"]').getByText('8', { exact: true }).waitFor();
     await next('auto const result = find_if(f, l, even);');
-    await next('I f = first;');
     await next('while (f != l && !p(source(f)))');
     await next('f = successor(f);');
     assert.match(await page.locator('#hg-right-b-b-data').inputValue(), /even\(1\)/);
@@ -118,7 +117,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.match(await lab.locator('#codeArea').inputValue(), /function count_if_basis</);
     await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
-    assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I const first, I const l, P const p\)/);
+    assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I f, I l, P const p\)/);
     await lab.locator('#startButton:enabled').click();
     const step = lab.locator('#stepButton');
     await step.waitFor();
@@ -175,7 +174,7 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     const caret = await editor.evaluate(node => node.selectionStart);
     await editor.pressSequentially('// ');
     assert.equal(await editor.inputValue(), initial.slice(0, caret) + '// ' + initial.slice(caret));
-    const original = initial.replace(/^    (pre|post)\(.*\)\n/gm, '').replace('1, 3, 8', '1, 4, 8');
+    const original = initial.replace(/\n    pre\([\s\S]*?\n\{/, '\n{').replace('1, 3, 8', '1, 4, 8');
     const withContracts = (clauses) => original.replace('P const p)\n{', 'P const p)\n    ' + clauses + '\n{');
     async function run(source) {
       if (await page.locator('#editButton').isEnabled()) await page.locator('#editButton').click();
@@ -200,15 +199,15 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     assert.match(normal, /even\(4\) = true/);
     assert.doesNotMatch(normal, /even\(8\)/);
 
-    await run(withContracts('pre(first != l && !p(source(first)))\n    post(r: !(r != l) || p(source(r)))'));
+    await run(withContracts('pre(f != l && !p(source(f)))\n    post [head = source(f)] (r: head == 1 && (r == l || p(source(r))))'));
     assert.equal(await error.isVisible(), false);
     assert.equal(await log.inputValue(), normal);
     assert.equal(await page.locator('#hg-right-x-b').innerText(), counters);
     assert.equal(await page.locator('#hg-right-y').innerText(), '');
 
-    await run(withContracts('pre(p(source(first)))'));
+    await run(withContracts('pre(p(source(f)))'));
     assert.match(await error.innerText(), /Precondición incumplida · línea 4/);
-    assert.equal(await highlighted.textContent(), 'pre(p(source(first)))');
+    assert.equal(await highlighted.textContent(), 'pre(p(source(f)))');
     assert.doesNotMatch(await log.inputValue(), /even\(/);
 
     await run(withContracts('post(r: !p(source(r)))'));
@@ -252,8 +251,8 @@ test('value searches check the range and first matching position in the C++ lab'
       await start.waitFor();
       const source = await editor.inputValue();
       assert.match(source, /requires Readable<I> && EqualityComparable<ValueType<I>>/);
-      assert.match(source, /pre\(readable_bounded_range\(first, l\)\)/);
-      assert.match(source, /post\(r: contracts::all_of\(first, r,/);
+      assert.match(source, /pre\(readable_bounded_range\(f, l\)\)/);
+      assert.match(source, /post \[first = f\] \(r:[\s\S]*?contracts::all_of\(first, r,/);
       await run();
       assert.equal(await error.isVisible(), false);
       await page.locator('#sequence').getByText('result', { exact: true }).waitFor();
@@ -278,14 +277,14 @@ test('value searches check the range and first matching position in the C++ lab'
     await editor.fill(original.replace('find(f, l, 9)', 'find(l, f, 9)'));
     await run();
     assert.match(await error.innerText(), /Precondición incumplida/);
-    assert.equal(await mark.textContent(), 'pre(readable_bounded_range(first, l))');
+    assert.equal(await mark.textContent(), 'pre(readable_bounded_range(f, l))');
     assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /source\(/);
 
     await page.getByRole('button', { name: 'Editar', exact: true }).click();
     await editor.fill(original.replace('return f;', 'return successor(f);').replace('{3, 9, 5, 9}', '{3, 9, 9, 5}'));
     await run();
     assert.match(await error.innerText(), /Postcondición incumplida/);
-    assert.match(await mark.textContent(), /^post\(r: contracts::all_of/);
+    assert.match(await mark.textContent(), /^post \[first = f\] \(r:[\s\S]*?contracts::all_of/);
   } finally {
     await browser.close();
   }
@@ -429,6 +428,18 @@ test('C++ counts execute once per input value and enforce range and result bound
         assert.equal(highlights.filter(text => text === '++count;').length, 3);
       }
     }
+
+    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp', base).href);
+    await start.waitFor();
+    const boundedSource = await editor.inputValue();
+    assert.match(boundedSource, /count_if\(I f, I l, P p\)/);
+    assert.doesNotMatch(boundedSource, /I f =/);
+    await editor.fill(boundedSource
+      .replace('count_if(f, l, even)', 'count_if(successor(f), l, even)')
+      .replace('return count;', 'return 5;'));
+    await run();
+    assert.match(await error.innerText(), /Postcondición incumplida/);
+    assert.equal(await markedCode.textContent(), 'post [n = distance(f, l)] (r: 0 <= r && r <= n)');
 
     await page.goto(new URL('/algoritmos/?snippet=count_if_n&impl=cpp', base).href);
     await start.waitFor();
