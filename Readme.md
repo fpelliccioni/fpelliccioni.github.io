@@ -194,17 +194,17 @@ The lab and catalog share external library configuration in `library.js`. The
 default source is `fpelliccioni/tao-js` (`master/build/`); `?user=OWNER&repo=REPO`
 selects another compatible repository, including `?repo=algorithm_course`.
 Catalog entries require both an implementation and a usage example, avoiding
-phantom snippets from orphan usage functions. No algorithms are bundled into
-the website: their definitions and examples continue to load from GitHub.
+phantom snippets from orphan usage functions. TypeScript definitions and
+examples continue to load from GitHub.
 
 ### C++ visualization pilot
 
-[Architecture in English and Spanish](docs/CPP_LAB_ARCHITECTURE.md)
+[Architecture in English and Spanish](docs/CPP_LAB_ARCHITECTURE.md) · [Importing the official EoP sources](docs/EOP_SOURCE_IMPORT.md)
 
 Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
-the TypeScript and C++ buttons. The same buttons work in the EoP reader on
-pages 94, 95, and 99. The C++ searches, `for_each`, range quantifiers, and
-predicate counts follow the
+the TypeScript and C++ buttons. The same buttons work in the EoP reader.
+The C++ searches, `for_each`, range quantifiers, predicate counts, and
+numeric examples follow the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
 with standard concepts and a separate `void run()` example. C++ execution
 requires WebAssembly JSPI. The lab keeps the C++ preference when you open an

@@ -1,97 +1,7 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
-import { algorithmsFor, returnTypesFor } from './cpp-examples.js';
-import find from './cpp/find.cpp';
-import findDemo from './cpp/find_demo.cpp';
-import findBinary from './cpp/find.wasm';
-import findNot from './cpp/find_not.cpp';
-import findNotDemo from './cpp/find_not_demo.cpp';
-import findNotBinary from './cpp/find_not.wasm';
-import findIf from './cpp/find_if.cpp';
-import findIfDemo from './cpp/find_if_demo.cpp';
-import findIfBinary from './cpp/find_if.wasm';
-import findIfNot from './cpp/find_if_not.cpp';
-import findIfNotDemo from './cpp/find_if_not_demo.cpp';
-import findIfNotBinary from './cpp/find_if_not.wasm';
-import all from './cpp/all.cpp';
-import allDemo from './cpp/all_demo.cpp';
-import allBinary from './cpp/all.wasm';
-import none from './cpp/none.cpp';
-import noneDemo from './cpp/none_demo.cpp';
-import noneBinary from './cpp/none.wasm';
-import notAll from './cpp/not_all.cpp';
-import notAllDemo from './cpp/not_all_demo.cpp';
-import notAllBinary from './cpp/not_all.wasm';
-import some from './cpp/some.cpp';
-import someDemo from './cpp/some_demo.cpp';
-import someBinary from './cpp/some.wasm';
-import forEach from './cpp/for_each.cpp';
-import forEachDemo from './cpp/for_each_demo.cpp';
-import forEachBinary from './cpp/for_each.wasm';
-import countIf from './cpp/count_if.cpp';
-import countIfDemo from './cpp/count_if_demo.cpp';
-import countIfBinary from './cpp/count_if.wasm';
-import countIfNot from './cpp/count_if_not.cpp';
-import countIfNotDemo from './cpp/count_if_not_demo.cpp';
-import countIfNotBinary from './cpp/count_if_not.wasm';
-import countIfForEach from './cpp/count_if_for_each.cpp';
-import countIfForEachDemo from './cpp/count_if_for_each_demo.cpp';
-import countIfForEachBinary from './cpp/count_if_for_each.wasm';
-import countIfN from './cpp/count_if_n.cpp';
-import countIfNDemo from './cpp/count_if_n_demo.cpp';
-import countIfNBinary from './cpp/count_if_n.wasm';
-import countIfNotN from './cpp/count_if_not_n.cpp';
-import countIfNotNDemo from './cpp/count_if_not_n_demo.cpp';
-import countIfNotNBinary from './cpp/count_if_not_n.wasm';
-import findIfN from './cpp/find_if_n.cpp';
-import findIfNDemo from './cpp/find_if_n_demo.cpp';
-import findIfNBinary from './cpp/find_if_n.wasm';
-import findIfNotN from './cpp/find_if_not_n.cpp';
-import findIfNotNDemo from './cpp/find_if_not_n_demo.cpp';
-import findIfNotNBinary from './cpp/find_if_not_n.wasm';
-import findN from './cpp/find_n.cpp';
-import findNDemo from './cpp/find_n_demo.cpp';
-import findNBinary from './cpp/find_n.wasm';
-import findNotN from './cpp/find_not_n.cpp';
-import findNotNDemo from './cpp/find_not_n_demo.cpp';
-import findNotNBinary from './cpp/find_not_n.wasm';
-import allN from './cpp/all_n.cpp';
-import allNDemo from './cpp/all_n_demo.cpp';
-import allNBinary from './cpp/all_n.wasm';
-import noneN from './cpp/none_n.cpp';
-import noneNDemo from './cpp/none_n_demo.cpp';
-import noneNBinary from './cpp/none_n.wasm';
-import someN from './cpp/some_n.cpp';
-import someNDemo from './cpp/some_n_demo.cpp';
-import someNBinary from './cpp/some_n.wasm';
-import notAllN from './cpp/not_all_n.cpp';
-import notAllNDemo from './cpp/not_all_n_demo.cpp';
-import notAllNBinary from './cpp/not_all_n.wasm';
-
-const examples = {
-  find: { algorithm: find, demo: findDemo, binary: findBinary },
-  find_not: { algorithm: findNot, demo: findNotDemo, binary: findNotBinary },
-  find_if: { algorithm: findIf, demo: findIfDemo, binary: findIfBinary },
-  find_if_not: { algorithm: findIfNot, demo: findIfNotDemo, binary: findIfNotBinary },
-  all: { algorithm: all, demo: allDemo, binary: allBinary },
-  none: { algorithm: none, demo: noneDemo, binary: noneBinary },
-  not_all: { algorithm: notAll, demo: notAllDemo, binary: notAllBinary },
-  some: { algorithm: some, demo: someDemo, binary: someBinary },
-  for_each: { algorithm: forEach, demo: forEachDemo, binary: forEachBinary },
-  count_if: { algorithm: countIf, demo: countIfDemo, binary: countIfBinary },
-  count_if_not: { algorithm: countIfNot, demo: countIfNotDemo, binary: countIfNotBinary },
-  count_if_for_each: { algorithm: countIfForEach, demo: countIfForEachDemo, binary: countIfForEachBinary },
-  count_if_n: { algorithm: countIfN, demo: countIfNDemo, binary: countIfNBinary },
-  count_if_not_n: { algorithm: countIfNotN, demo: countIfNotNDemo, binary: countIfNotNBinary },
-  find_if_n: { algorithm: findIfN, demo: findIfNDemo, binary: findIfNBinary },
-  find_if_not_n: { algorithm: findIfNotN, demo: findIfNotNDemo, binary: findIfNotNBinary },
-  find_n: { algorithm: findN, demo: findNDemo, binary: findNBinary },
-  find_not_n: { algorithm: findNotN, demo: findNotNDemo, binary: findNotNBinary },
-  all_n: { algorithm: allN, demo: allNDemo, binary: allNBinary },
-  none_n: { algorithm: noneN, demo: noneNDemo, binary: noneNBinary },
-  some_n: { algorithm: someN, demo: someNDemo, binary: someNBinary },
-  not_all_n: { algorithm: notAllN, demo: notAllNDemo, binary: notAllNBinary },
-};
+import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
+import examples from 'cpp-example-assets';
 
 export function sourceFor(name) {
   if (!Object.hasOwn(examples, name)) return;
@@ -105,7 +15,8 @@ export function entryOffset(name) {
 
 export function signatureFor(name) {
   if (!Object.hasOwn(examples, name)) return;
-  const signatures = returnTypesFor(name).map(type => `${type} ${name}(`);
+  const declaration = cppExamples[name].algorithmName ?? name;
+  const signatures = returnTypesFor(name).map(type => `${type} ${declaration}(`);
   return examples[name].algorithm.split('\n')
     .filter(line => signatures.some(prefix => line.startsWith(prefix)))
     .map(line => line.replace(/\s*\{\s*$/, ''))
@@ -153,6 +64,7 @@ function cppVisualization(initialize) {
     compare(first, last) { operations.equal(iteratorAt(...first), iteratorAt(...last)); },
     read(position) { operations.source(iteratorAt(...position)); },
     advance(position) { operations.successor(iteratorAt(...position)); },
+    retreat(position) { operations.predecessor(iteratorAt(...position)); },
     predicate(value, result, name) {
       operations.log_predicate_call_internal(name, value, Boolean(result));
     },
