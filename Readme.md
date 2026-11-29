@@ -203,8 +203,8 @@ the website: their definitions and examples continue to load from GitHub.
 
 Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
 the TypeScript and C++ buttons. The same buttons work in the EoP reader on
-pages 94 and 95. The C++ searches, `for_each`, and the four range quantifiers
-(`all`, `none`, `not_all`, and `some`) follow the
+pages 94, 95, and 99. The C++ searches, `for_each`, range quantifiers, and
+predicate counts follow the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
 with standard concepts and a separate `void run()` example. C++ execution
 requires WebAssembly JSPI. The lab keeps the C++ preference when you open an

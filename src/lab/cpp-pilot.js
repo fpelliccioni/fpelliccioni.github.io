@@ -28,6 +28,21 @@ import someBinary from './cpp/some.wasm';
 import forEach from './cpp/for_each.cpp';
 import forEachDemo from './cpp/for_each_demo.cpp';
 import forEachBinary from './cpp/for_each.wasm';
+import countIf from './cpp/count_if.cpp';
+import countIfDemo from './cpp/count_if_demo.cpp';
+import countIfBinary from './cpp/count_if.wasm';
+import countIfNot from './cpp/count_if_not.cpp';
+import countIfNotDemo from './cpp/count_if_not_demo.cpp';
+import countIfNotBinary from './cpp/count_if_not.wasm';
+import countIfForEach from './cpp/count_if_for_each.cpp';
+import countIfForEachDemo from './cpp/count_if_for_each_demo.cpp';
+import countIfForEachBinary from './cpp/count_if_for_each.wasm';
+import countIfN from './cpp/count_if_n.cpp';
+import countIfNDemo from './cpp/count_if_n_demo.cpp';
+import countIfNBinary from './cpp/count_if_n.wasm';
+import countIfNotN from './cpp/count_if_not_n.cpp';
+import countIfNotNDemo from './cpp/count_if_not_n_demo.cpp';
+import countIfNotNBinary from './cpp/count_if_not_n.wasm';
 
 const examples = {
   find: { algorithm: find, demo: findDemo, binary: findBinary },
@@ -39,6 +54,11 @@ const examples = {
   not_all: { algorithm: notAll, demo: notAllDemo, binary: notAllBinary },
   some: { algorithm: some, demo: someDemo, binary: someBinary },
   for_each: { algorithm: forEach, demo: forEachDemo, binary: forEachBinary },
+  count_if: { algorithm: countIf, demo: countIfDemo, binary: countIfBinary },
+  count_if_not: { algorithm: countIfNot, demo: countIfNotDemo, binary: countIfNotBinary },
+  count_if_for_each: { algorithm: countIfForEach, demo: countIfForEachDemo, binary: countIfForEachBinary },
+  count_if_n: { algorithm: countIfN, demo: countIfNDemo, binary: countIfNBinary },
+  count_if_not_n: { algorithm: countIfNotN, demo: countIfNotNDemo, binary: countIfNotNBinary },
 };
 
 export function sourceFor(name) {

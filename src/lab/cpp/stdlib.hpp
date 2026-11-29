@@ -27,10 +27,4 @@ bool all_of(I f, I l, P p) {
     }
     return true;
 }
-
-template<Iterator I, typename P>
-    requires Readable<I> && UnaryPredicate<P, ValueType<I>>
-bool none_of(I f, I l, P p) {
-    return all_of(f, l, [&](auto const& v) { return !p(v); });
-}
 }

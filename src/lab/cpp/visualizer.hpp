@@ -46,6 +46,15 @@ struct Position {
         return {f.position + 1, f.first, f.last};
     }
 
+    friend auto distance(Position f, Position l) {
+        return l.position - f.position;
+    }
+
+    friend bool readable_counted_range(Position f, int n) {
+        return f.first <= f.position && f.position <= f.last
+            && 0 <= n && n <= f.last - f.position;
+    }
+
     friend bool readable_bounded_range(Position f, Position l) {
         return f.first == l.first && f.last == l.last
             && f.first <= f.position && f.position <= l.position && l.position <= f.last;
@@ -84,6 +93,9 @@ lab::Position end(int const (&data)[N]) {
 
 template<typename I>
 using ValueType = decltype(source(lab::declval<I>()));
+
+template<typename I>
+using DistanceType = decltype(distance(lab::declval<I>(), lab::declval<I>()));
 
 template<typename I>
 concept Readable = requires(I i) { source(i); };

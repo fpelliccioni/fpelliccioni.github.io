@@ -20,9 +20,10 @@ export function extractContracts(source, name) {
   const contracts = [];
   let code = source;
   for (const algorithm of algorithmsFor(name)) {
-    const returnType = returnTypeFor(algorithm);
+    const returnTokens = Array.from(returnTypeFor(algorithm).matchAll(cppTokens), part => part[0]);
     const declaration = tokens.findIndex((entry, index) =>
-      entry[0] === algorithm && token(index - 1) === returnType && token(index + 1) === '(',
+      entry[0] === algorithm && token(index + 1) === '(' &&
+      returnTokens.every((part, i) => token(index - returnTokens.length + i) === part),
     );
     if (declaration < 0) continue;
 
@@ -66,17 +67,39 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
   function userDeclaration(node) {
     return node.loc && !node.loc.includedFrom && !node.loc.expansionLoc;
   }
-  function instrumentLoop(loop) {
-    const [condition, loopBody] = loop.inner;
-    insert(begin(condition), `(::lab::checkpoint(${begin(loop)}, ${source.slice(0, begin(loopBody)).trimEnd().length}), (`);
-    insert(end(condition), '))');
-    if (loopBody.kind === 'CompoundStmt') {
-      for (const statement of loopBody.inner ?? []) {
-        insert(begin(statement), probe(begin(statement), semicolon(statement)));
-      }
+  function statementEnd(statement) {
+    if (statement.kind === 'CompoundStmt') return end(statement);
+    if (statement.kind === 'WhileStmt' || statement.kind === 'IfStmt') {
+      return statementEnd(statement.inner.at(-1));
+    }
+    return semicolon(statement);
+  }
+
+  function instrumentBranch(branch, instrumentReturn) {
+    if (branch.kind === 'CompoundStmt') {
+      for (const statement of branch.inner ?? []) instrumentStatement(statement, instrumentReturn);
     } else {
-      insert(begin(loopBody), '{ ' + probe(begin(loopBody), semicolon(loopBody)));
-      insert(semicolon(loopBody), ' }');
+      insert(begin(branch), '{ ');
+      instrumentStatement(branch, instrumentReturn);
+      insert(statementEnd(branch), ' }');
+    }
+  }
+
+  function instrumentStatement(statement, instrumentReturn) {
+    if (statement.kind === 'ReturnStmt') {
+      instrumentReturn(statement);
+    } else if (statement.kind === 'WhileStmt' || statement.kind === 'IfStmt') {
+      if (statement.hasInit || statement.hasVar || statement.isConstexpr || statement.isConsteval) {
+        throw new Error('The pilot expects a runtime expression as the control-flow condition.');
+      }
+      const [condition, firstBranch, ...elseBranches] = statement.inner;
+      const headerEnd = source.slice(0, begin(firstBranch)).trimEnd().length;
+      insert(begin(condition), `(::lab::checkpoint(${begin(statement)}, ${headerEnd}), (`);
+      insert(end(condition), '))');
+      instrumentBranch(firstBranch, instrumentReturn);
+      for (const branch of elseBranches) instrumentBranch(branch, instrumentReturn);
+    } else {
+      insert(begin(statement), probe(begin(statement), semicolon(statement)));
     }
   }
 
@@ -104,25 +127,20 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
       insert(begin(statements[0]), assertion(contract));
     }
-    for (const statement of statements) {
-      if (statement.kind === 'WhileStmt' && statement.inner.length === 2) {
-        instrumentLoop(statement);
-      } else if (statement.kind === 'DeclStmt' || statement === result) {
-        insert(begin(statement), probe(begin(statement), semicolon(statement)));
-      } else {
-        throw new Error(`The pilot does not support this statement in ${name}: ${statement.kind}.`);
-      }
-    }
     const posts = clauses.filter(clause => clause.kind === 'post');
-    if (posts.length) {
+    function instrumentReturn(statement) {
+      const after = semicolon(statement);
+      insert(begin(statement), probe(begin(statement), after));
+      if (!posts.length) return;
+
       edits.push({
-        at: begin(result),
-        to: begin(result) + 'return'.length,
+        at: begin(statement),
+        to: begin(statement) + 'return'.length,
         text: 'auto lab_contract_result =',
       });
-      const after = semicolon(result);
       insert(after, ' ' + posts.map(assertion).join('') + 'return lab_contract_result;');
     }
+    for (const statement of statements) instrumentStatement(statement, instrumentReturn);
   }
 
   for (const algorithm of algorithmsFor(name)) instrumentAlgorithm(algorithm);
@@ -151,9 +169,11 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     if (call?.kind !== 'CallExpr' || call.inner.length !== 4) {
       throw new Error('The pilot expects run() to assign the three-argument search to result.');
     }
-    insert(semicolon(selected), example.result === 'boolean'
-      ? ' ::lab::result_boolean(result);'
-      : ' ::lab::result_at(result.position);');
+    const resultProbe = {
+      boolean: ' ::lab::result_boolean(result);',
+      integer: ' ::lab::integer_variable("result", result);',
+    };
+    insert(semicolon(selected), resultProbe[example.result] ?? ' ::lab::result_at(result.position);');
     if (example.predicate) {
       insert(begin(call.inner[3]), '::lab::observe(');
       insert(end(call.inner[3]), ')');
