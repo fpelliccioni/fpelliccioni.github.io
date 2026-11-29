@@ -92,6 +92,11 @@ void scoped_checkpoint(int start, int end, Snapshot snapshot) {
     checkpoint(start, end);
 }
 
+#ifdef __wasi__
+template<typename T>
+void snapshot_captured_sequences(T const& value);
+#endif
+
 template<typename T>
 void snapshot_variable(char const* name, T const& value) {
     if constexpr (__is_same(T, bool)) {
@@ -102,6 +107,10 @@ void snapshot_variable(char const* name, T const& value) {
         scope_iterator(name, nullptr, value.first, value.last, value.position);
     } else if constexpr (IntSequence<T>) {
         scope_array(name, value.data(), value.size());
+#ifdef __wasi__
+    } else {
+        snapshot_captured_sequences(value);
+#endif
     }
 }
 

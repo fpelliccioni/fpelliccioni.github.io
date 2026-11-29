@@ -90,12 +90,14 @@ export async function instantiateCpp(binary) {
       });
     }),
     scope_begin() {
-      if (!contractDepth) scope = { values: [], storage: new Map() };
+      if (!contractDepth) scope = { values: [], storage: new Map(), reachable: new Set() };
     },
     scope_array(pointer, base, size) {
       if (contractDepth) return;
       const name = nameAt(pointer);
-      scope.values.push([name, 'array', snapshotStorage(base, size, name)]);
+      const key = snapshotStorage(base, size, name);
+      if (name) scope.values.push([name, 'array', key]);
+      else scope.reachable.add(key);
     },
     scope_iterator(pointer, member, base, last, current) {
       if (contractDepth) return;
@@ -113,7 +115,8 @@ export async function instantiateCpp(binary) {
       }
       if (pointer) {
         scope.storage.set(key, values);
-        scope.values.push([name, index < 0 ? 'array' : 'iterator', key, index]);
+        if (name) scope.values.push([name, index < 0 ? 'array' : 'iterator', key, index]);
+        else scope.reachable.add(key);
       } else {
         effect('linkedValues', key, values);
       }

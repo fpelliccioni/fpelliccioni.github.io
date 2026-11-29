@@ -76,7 +76,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
       return route.abort();
     });
 
-    async function run(lab) {
+    async function run(lab, linkValues) {
       const step = lab.locator('#stepButton');
       const error = lab.locator('#loadError');
       const mark = lab.locator('#codeHighlight mark');
@@ -86,7 +86,19 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
       for (let i = 0; i < 40 && !await error.isVisible() && await step.isEnabled(); ++i) {
         await step.click();
         await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
-        if (await mark.count()) stops.push(await mark.textContent());
+        if (await mark.count()) {
+          const instruction = await mark.textContent();
+          stops.push(instruction);
+          if (instruction === 'if (!p(x))' || instruction.startsWith('while (fast != slow)')) {
+            const links = lab.locator('svg [data-copy-value="links"]');
+            assert.equal(await links.count(), 1, `Expected links at ${instruction}`);
+            for (const value of linkValues) {
+              assert.ok(await links.getByText(String(value), { exact: true }).count());
+            }
+            assert.equal(await lab.locator('svg [data-copy-value="unrelated"]').count(), 0);
+            assert.deepEqual(await links.evaluate(() => Object.keys(iterators_int)), []);
+          }
+        }
       }
       assert.equal(await error.isVisible(), false, await error.textContent());
       assert.equal(await step.isEnabled(), false);
@@ -98,7 +110,8 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
     assert.match(source, /Transformation<T> F, UnaryPredicate<T const&> P/);
-    const stops = await run(bookLab);
+    const stops = await run(bookLab, [1, 2, 3]);
+    assert.ok(stops.includes('if (!p(x))'));
     assert.ok(stops.includes('slow = f(slow);'));
     assert.ok(stops.some(line => line.startsWith('while (fast != slow)')));
     await bookLab.locator('svg [data-copy-value="result"]').getByText('3', { exact: true }).waitFor();
@@ -110,10 +123,14 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     await page.locator('#startButton:enabled').waitFor();
     const editor = page.locator('#codeArea');
     assert.equal(await editor.inputValue(), source);
-    await editor.fill(source.replace('{1, 2, 3}', '{1, 2, 0}')
+    await editor.fill(source.replace('int const links[] = {1, 2, 3};',
+      'int const links[] = {1, 2, 0};\n    int const unrelated[] = {10, 20};')
+      .replace('[&](int x) { return source', '[first](int x) { return source')
+      .replace('[&](int x) { return 0 <= x && x < size(links); }',
+        '[](int x) { return 0 <= x && x < 3; }')
       .replace('auto const result = collision_point(0, next, hasNext);',
         'auto const result = collision_point(0, next, hasNext);\n    auto const terminal = collision_point(3, next, hasNext);'));
-    await run(page);
+    await run(page, [1, 2, 0]);
     await page.locator('svg [data-copy-value="result"]').getByText('2', { exact: true }).waitFor();
     await page.locator('svg [data-copy-value="terminal"]').getByText('3', { exact: true }).waitFor();
   } finally {
