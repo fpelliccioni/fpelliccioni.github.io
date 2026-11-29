@@ -8,7 +8,7 @@ export const cppExamples = {
   not_all: { predicate: true, returnType: 'bool', dependencies: ['find_if_not', 'all'] },
   some: { predicate: true, returnType: 'bool', dependencies: ['find_if', 'none'] },
   for_each: { returnType: 'Proc' },
-  count_if: { predicate: true, returnType: 'DistanceType<I>' },
+  count_if: { predicate: true, returnTypes: ['J', 'DistanceType<I>'] },
   count_if_not: { predicate: true, returnType: 'DistanceType<I>' },
   count_if_for_each: { predicate: true, returnType: 'DistanceType<I>', dependencies: ['for_each'] },
   count_if_n: { predicate: true, returnType: 'DistanceType<I>' },
@@ -27,6 +27,13 @@ export function algorithmsFor(name) {
   return [...(cppExamples[name].dependencies ?? []), name];
 }
 
-export function returnTypeFor(name) {
-  return cppExamples[name].returnType ?? 'I';
+export function returnTypesFor(name) {
+  const example = cppExamples[name];
+  return example.returnTypes ?? [example.returnType ?? 'I'];
+}
+
+export function declarationsFor(name) {
+  return algorithmsFor(name).flatMap(algorithm =>
+    returnTypesFor(algorithm).map(returnType => ({ algorithm, returnType })),
+  );
 }

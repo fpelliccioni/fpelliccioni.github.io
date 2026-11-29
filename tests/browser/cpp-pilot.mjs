@@ -109,12 +109,17 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
 
     await page.getByRole('button', { name: 'Página siguiente' }).click();
-    await examples.getByRole('button', { name: 'count_if_basis', exact: true }).click();
-    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if_basis$/ }).waitFor({ state: 'attached' });
+    await examples.getByRole('button', { name: 'count_if', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if$/ }).waitFor({ state: 'attached' });
+    await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    assert.match(await lab.locator('#codeArea').inputValue(), /J count_if\(I f, I l, P p, J j\)/);
+    assert.equal(await examples.getByRole('button', { name: 'count_if_basis', exact: true }).count(), 0);
+    await examples.getByRole('button', { name: 'count_if_not_basis', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if_not_basis$/ }).waitFor({ state: 'attached' });
     const fallback = languages.getByRole('button', { name: 'C++', exact: true });
     await fallback.waitFor();
     assert.equal(await fallback.isDisabled(), true);
-    assert.match(await lab.locator('#codeArea').inputValue(), /function count_if_basis</);
+    assert.match(await lab.locator('#codeArea').inputValue(), /function count_if_not_basis</);
     await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I f, I l, P const p\)/);
@@ -400,7 +405,7 @@ test('C++ counts execute once per input value and enforce range and result bound
       await start.click();
       await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
       const highlights = [];
-      for (let i = 0; i < 45 && await step.isVisible() && await step.isEnabled(); ++i) {
+      for (let i = 0; i < 65 && await step.isVisible() && await step.isEnabled(); ++i) {
         await step.click();
         await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
         if (await markedCode.count()) highlights.push(await markedCode.textContent());
@@ -410,7 +415,7 @@ test('C++ counts execute once per input value and enforce range and result bound
     const result = page.locator('svg [data-copy-value="result"]');
 
     const counts = [
-      ['count_if', 3, 5],
+      ['count_if', 3, 10],
       ['count_if_not', 2, 5],
       ['count_if_for_each', 3, 5],
       ['count_if_n', 2, 4],
@@ -424,8 +429,14 @@ test('C++ counts execute once per input value and enforce range and result bound
       await result.getByText(String(expected), { exact: true }).waitFor();
       assert.equal((await log.inputValue()).match(/even\(/g)?.length, evaluations, name);
       if (name === 'count_if') {
-        assert.equal(highlights.filter(text => text === 'if (p(source(f)))').length, 5);
-        assert.equal(highlights.filter(text => text === '++count;').length, 3);
+        assert.equal(highlights.filter(text => text === 'return count_if(f, l, p, DistanceType<I>{0});').length, 1);
+        assert.equal(highlights.filter(text => text === 'if (p(source(f)))').length, 10);
+        assert.equal(highlights.filter(text => text === 'j = successor(j);').length, 6);
+        const iter = await page.evaluate(() => ({
+          index: iterators_int.advanced?.index,
+          sequence: iterators_int.advanced?.data.name,
+        }));
+        assert.deepEqual(iter, { index: 3, sequence: 'positions' });
       }
     }
 
@@ -436,7 +447,8 @@ test('C++ counts execute once per input value and enforce range and result bound
     assert.doesNotMatch(boundedSource, /I f =/);
     await editor.fill(boundedSource
       .replace('count_if(f, l, even)', 'count_if(successor(f), l, even)')
-      .replace('return count;', 'return 5;'));
+      .replace('return count_if(f, l, p, DistanceType<I>{0});',
+        'return count_if(f, l, p, DistanceType<I>{0}) + 3;'));
     await run();
     assert.match(await error.innerText(), /Postcondición incumplida/);
     assert.equal(await markedCode.textContent(), 'post [n = distance(f, l)] (r: 0 <= r && r <= n)');
@@ -555,21 +567,24 @@ test('C++ drawing follows the current frame, initialized declarations, and block
     await start.waitFor();
     const original = await editor.inputValue();
     await editor.fill(original
-      .replace('if (p(source(f))) ++count;', `if (p(source(f))) {
+      .replace('if (p(source(f))) j = successor(j);', `if (p(source(f))) {
             int const delta = 1;
-            count += delta;
+            j = successor(j);
             {
-                int const count = 42;
-                int const copied = count;
+                int const j = 42;
+                int const copied = j;
             }
         }`)
       .replace('int const data[]', 'int const S[]')
       .replace('auto const [f, l] = rng(data);', 'int const unrelated[] = {10, 20};\n    auto const [F, l] = rng(S);')
       .replace('auto const result = count_if(f, l, even);',
-        'int marker;\n    marker = 99;\n    auto const matches = count_if(F, l, even);'));
+        'int marker;\n    marker = 99;\n    auto const matches = count_if(F, l, even);')
+      .replace('count_if(f, l, even, j)', 'count_if(F, l, even, j)'));
 
     await start.click();
-    await next.waitFor({ timeout: 90000 });
+    const error = page.locator('#loadError');
+    await next.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+    if (await error.isVisible()) assert.fail(await error.innerText());
     const mark = page.locator('#codeHighlight mark');
     const drawn = name => page.locator(`svg [data-copy-value="${name}"]`);
     const scoped = async (name, value) =>
@@ -597,9 +612,9 @@ test('C++ drawing follows the current frame, initialized declarations, and block
     await scoped('unrelated', 10);
     assert.deepEqual(await iterators(), ['F', 'l']);
     assert.equal(await drawn('matches').count(), 0);
-    await stepTo('DistanceType<I> count = 0;');
+    await stepTo('return count_if(f, l, p, DistanceType<I>{0});');
     assert.deepEqual(await iterators(), ['f', 'l']);
-    assert.equal(await drawn('count').count(), 0);
+    assert.equal(await drawn('j').count(), 0);
     assert.equal(await drawn('marker').count(), 0);
     assert.equal(await drawn('unrelated').count(), 0);
     await scoped('S', 8);
@@ -608,25 +623,25 @@ test('C++ drawing follows the current frame, initialized declarations, and block
     assert.equal(await page.evaluate(() => iterators_int.f.data.name), 'S');
     assert.equal(await drawn('n').count(), 0);
 
-    await stepTo('count += delta;');
-    await scoped('count', 0);
+    await stepTo('j = successor(j);');
+    await scoped('j', 0);
     await scoped('delta', 1);
-    await stepTo('int const copied = count;');
-    await scoped('count', 42);
+    await stepTo('int const copied = j;');
+    await scoped('j', 42);
     assert.equal(await drawn('copied').count(), 0);
     await stepTo('f = successor(f);');
-    await scoped('count', 1);
+    await scoped('j', 1);
     assert.equal(await drawn('delta').count(), 0);
     assert.equal(await drawn('copied').count(), 0);
 
-    for (let i = 0; i < 50 && await next.isVisible() && await next.isEnabled(); ++i) {
+    for (let i = 0; i < 65 && await next.isVisible() && await next.isEnabled(); ++i) {
       await next.click();
       await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
     }
     await scoped('matches', 3);
     await scoped('marker', 99);
     await scoped('S', 8);
-    assert.equal(await drawn('count').count(), 0);
+    assert.equal(await drawn('delta').count(), 0);
     assert.equal(await page.locator('#loadError').isVisible(), false);
   } finally {
     await browser.close();

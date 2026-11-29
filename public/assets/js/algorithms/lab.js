@@ -41,6 +41,11 @@ var user = LabLibrary.user;
 var repo = LabLibrary.repo;
 
 (function () {
+  if (user === 'fpelliccioni' && repo === 'tao-js') {
+    for (const key of ['snippet', 'function']) {
+      if (params.get(key) === 'count_if_basis') params.set(key, 'count_if');
+    }
+  }
   var es = document.documentElement.lang === 'es';
   var legacyCppPilot = params.get('pilot') === 'cpp';
   var preferredImplementation = params.get('impl') === 'cpp' || legacyCppPilot ? 'cpp' : 'ts';

@@ -127,6 +127,12 @@ using ValueType = decltype(source(lab::declval<I>()));
 template<typename I>
 using DistanceType = decltype(distance(lab::declval<I>(), lab::declval<I>()));
 
+template<typename N>
+    requires __is_integral(N) && (!__is_same(N, bool))
+constexpr N successor(N n) {
+    return ++n;
+}
+
 template<typename I>
 concept Readable = requires(I i) { source(i); };
 
