@@ -13,6 +13,7 @@ extern "C" {
     int const* position0, int const* first1, int const* last1, int const* position1);
 [[clang::import_name("read")]] void read(int const* first, int const* last, int const* position);
 [[clang::import_name("advance")]] void advance(int const* first, int const* last, int const* position);
+[[clang::import_name("retreat")]] void retreat(int const* first, int const* last, int const* position);
 [[clang::import_name("predicate")]] void predicate(char const* name, int value, bool result);
 [[clang::import_name("contract_begin")]] void contract_begin();
 [[clang::import_name("contract_end")]] void contract_end();
@@ -53,6 +54,11 @@ struct Position {
     friend Position successor(Position f) {
         advance(f.first, f.last, f.position);
         return {f.position + 1, f.first, f.last};
+    }
+
+    friend Position predecessor(Position l) {
+        retreat(l.first, l.last, l.position);
+        return {l.position - 1, l.first, l.last};
     }
 
     friend auto distance(Position f, Position l) {
@@ -144,6 +150,9 @@ concept EqualityComparable = requires(T const& a, T const& b) {
 
 template<typename I>
 concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
+
+template<typename I>
+concept BidirectionalIterator = Iterator<I> && requires(I i) { i = predecessor(i); };
 
 template<typename P, typename T>
 concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };

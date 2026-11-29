@@ -17,6 +17,38 @@ constexpr bool even(int value) {
     return value % 2 == 0;
 }
 
+inline double sqrt(double value) {
+    return __builtin_sqrt(value);
+}
+
+template<typename T>
+concept Integer = __is_integral(T) && (!__is_same(T, bool));
+
+template<Integer T>
+constexpr T half(T n) {
+    return n / 2;
+}
+
+template<Integer T>
+using QuotientType = T;
+
+template<typename T>
+concept CancellableMonoid = requires(T a, T b) {
+    T{0};
+    a = a + b;
+    a = a - b;
+    (a <= b) ? 0 : 1;
+};
+
+template<typename T>
+concept ArchimedeanMonoid = CancellableMonoid<T> && requires { typename QuotientType<T>; };
+
+template<typename T>
+concept HalvableMonoid = ArchimedeanMonoid<T> && requires(T n) { n = half(n); };
+
+template<typename T>
+concept EuclideanMonoid = ArchimedeanMonoid<T>;
+
 template<Iterator I>
 struct CountedSearchResult {
     I iterator;

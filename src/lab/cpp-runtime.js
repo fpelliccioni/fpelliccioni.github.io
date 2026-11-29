@@ -86,6 +86,9 @@ export async function instantiateCpp(binary) {
     advance(base, last, current) {
       if (!contractDepth) effect('advance', position(base, last, current));
     },
+    retreat(base, last, current) {
+      if (!contractDepth) effect('retreat', position(base, last, current));
+    },
     predicate(pointer, value, result) {
       if (!contractDepth) effect('predicate', value, result, nameAt(pointer));
     },

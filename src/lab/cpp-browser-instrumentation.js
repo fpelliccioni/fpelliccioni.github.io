@@ -31,13 +31,26 @@ export function extractContracts(source, name) {
     const equals = tokens[open + 2];
     return { name, expression: source.slice(equals.index + 1, tokens[close].index) };
   }
+  function arityOf(open, close) {
+    if (open + 1 === close) return 0;
+    let arity = 1;
+    let depth = 0;
+    for (let index = open + 1; index < close; ++index) {
+      const part = token(index);
+      if (part === ',' && depth === 0) ++arity;
+      if (['<', '(', '['].includes(part)) ++depth;
+      if (['>', ')', ']'].includes(part)) --depth;
+    }
+    return arity;
+  }
   const contracts = [];
   let code = source;
-  for (const { algorithm, returnType } of declarationsFor(name)) {
+  for (const { algorithm, returnType, arity } of declarationsFor(name)) {
     const returnTokens = Array.from(returnType.matchAll(cppTokens), part => part[0]);
     const declaration = tokens.findIndex((entry, index) =>
       entry[0] === algorithm && token(index + 1) === '(' &&
-      returnTokens.every((part, i) => token(index - returnTokens.length + i) === part),
+      returnTokens.every((part, i) => token(index - returnTokens.length + i) === part) &&
+      (arity === undefined || arity === arityOf(index + 1, closeDelimiter(index + 1, ')'))),
     );
     if (declaration < 0) continue;
 
@@ -64,7 +77,7 @@ export function extractContracts(source, name) {
         binding = token(open + 1);
         expressionStart = tokens[open + 2].index + 1;
       }
-      contracts.push({ algorithm, returnType, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
+      contracts.push({ algorithm, returnType, arity, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
       code = code.slice(0, start) + source.slice(start, stop).replace(/[^\r\n]/g, ' ') + code.slice(stop);
       index = end + 1;
     }
@@ -149,6 +162,11 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       instrumentReturn(statement, visible);
     } else if (statement.kind === 'CompoundStmt') {
       instrumentBranch(statement, visible, instrumentReturn);
+    } else if (statement.kind === 'DoStmt') {
+      const [branch, condition] = statement.inner;
+      instrumentBranch(branch, visible, instrumentReturn);
+      insert(begin(condition), `(${probe(begin(condition), end(condition), visible)}, (`);
+      insert(end(condition), '))');
     } else if (statement.kind === 'WhileStmt' || statement.kind === 'IfStmt') {
       if (statement.hasInit || statement.hasVar || statement.isConstexpr || statement.isConsteval) {
         throw new Error('The pilot expects a runtime expression as the control-flow condition.');
@@ -164,18 +182,17 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     }
   }
 
-  function instrumentAlgorithm({ algorithm: name, returnType }) {
+  function instrumentAlgorithm({ algorithm: name, returnType, arity }) {
     const overloads = tree.inner
-      .filter(node => node.name === name && node.kind === 'FunctionTemplateDecl' && userDeclaration(node))
-      .map(node => node.inner.find(child => child.kind === 'FunctionDecl'));
-    const algorithm = overloads.length === 1
+      .filter(node => node.name === name && userDeclaration(node))
+      .map(node => node.kind === 'FunctionTemplateDecl' ? node.inner.find(child => child.kind === 'FunctionDecl') : node)
+      .filter(node => node?.kind === 'FunctionDecl' && body(node));
+    const algorithm = overloads.length === 1 && arity === undefined
       ? overloads[0]
-      : overloads.find(node => node?.type.qualType.startsWith(returnType + ' ('));
+      : overloads.find(node => node.type.qualType.startsWith(returnType + ' (') &&
+        (arity === undefined || node.inner.filter(child => child.kind === 'ParmVarDecl').length === arity));
     const statements = body(algorithm)?.inner ?? [];
-    const result = statements.at(-1);
-    if (result?.kind !== 'ReturnStmt') {
-      throw new Error(`The pilot expects a return at the end of ${name}.`);
-    }
+    if (!statements.length) throw new Error(`No statements found in ${name}.`);
 
     const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl' && node.name).map(node => node.name);
     const visible = new Map(parameters.map(name => [name, true]));
@@ -201,7 +218,8 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
         `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
     }
 
-    const clauses = contracts.filter(clause => clause.algorithm === name && clause.returnType === returnType);
+    const clauses = contracts.filter(clause =>
+      clause.algorithm === name && clause.returnType === returnType && clause.arity === arity);
     const entry = begin(statements[0]);
     if (clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
@@ -238,12 +256,14 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
   });
   insert(end(demo) - 1, updateScope(demoScope));
 
+  const predicate = cppExamples[name].predicate;
+  const predicateArgument = typeof predicate === 'number' ? predicate + 1 : 3;
   function observePredicates(node) {
-    if (node.kind === 'CallExpr' && node.inner.length >= 4) {
+    if (node.kind === 'CallExpr' && node.inner.length > predicateArgument) {
       let callee = node.inner[0];
       while (callee.kind === 'ImplicitCastExpr' || callee.kind === 'ParenExpr') callee = callee.inner[0];
       if (callee.referencedDecl?.name === name) {
-        const argument = node.inner[3];
+        const argument = node.inner[predicateArgument];
         const expression = source.slice(begin(argument), end(argument));
         const label = /^\w+$/.test(expression) ? expression : 'p';
         insert(begin(argument), `::lab::observe(${JSON.stringify(label)}, `);
@@ -252,7 +272,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     }
     for (const child of node.inner ?? []) observePredicates(child);
   }
-  if (cppExamples[name].predicate) observePredicates(demo);
+  if (predicate !== undefined) observePredicates(demo);
 
   // Apply same-position insertions in declaration order.
   let generated = '';

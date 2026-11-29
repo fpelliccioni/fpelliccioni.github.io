@@ -32,7 +32,7 @@ async function compile(name, source) {
   );
   const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts);
   const { output } = await clang([
-    '-O0', '-g', '-nostdlib', '-fno-exceptions', '-include', 'stdlib.hpp',
+    '-O0', '-g', '-nostdlib', '-fno-exceptions', '-fno-math-errno', '-include', 'stdlib.hpp',
     '-Wl,--no-entry,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
   ], {
     ...headers,

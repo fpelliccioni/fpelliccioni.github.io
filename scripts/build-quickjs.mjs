@@ -1,7 +1,9 @@
 import { copyFile, cp, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { cppExamples } from '../src/lab/cpp-examples.js';
 
 const output = (process.argv.includes('--dev') ? 'public' : 'dist') + '/assets/js/algorithms';
 const require = createRequire(import.meta.url);
@@ -28,6 +30,28 @@ await build({
   target: 'es2020',
   loader: { '.cpp': 'text', '.wasm': 'binary' },
   minify: true,
+  plugins: [{
+    name: 'cpp-example-assets',
+    setup(builder) {
+      builder.onResolve({ filter: /^cpp-example-assets$/ }, () => ({
+        path: 'cpp-example-assets', namespace: 'lab',
+      }));
+      builder.onLoad({ filter: /.*/, namespace: 'lab' }, () => {
+        const files = Object.keys(cppExamples);
+        const imports = files.flatMap((name, index) => [
+          `import source${index} from './cpp/${name}.cpp';`,
+          `import demo${index} from './cpp/${name}_demo.cpp';`,
+          `import wasm${index} from './cpp/${name}.wasm';`,
+        ]);
+        const entries = files.map((name, index) =>
+          `${JSON.stringify(name)}: { algorithm: source${index}, demo: demo${index}, binary: wasm${index} }`);
+        return {
+          resolveDir: fileURLToPath(new URL('../src/lab/', import.meta.url)),
+          contents: imports.join('\n') + '\nexport default {' + entries.join(',') + '};',
+        };
+      });
+    },
+  }],
 });
 
 await cp(

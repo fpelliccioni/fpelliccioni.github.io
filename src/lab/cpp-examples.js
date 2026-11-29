@@ -1,3 +1,5 @@
+import imported from './cpp/imported.json' with { type: 'json' };
+
 export const cppExamples = {
   find: {},
   find_not: {},
@@ -21,6 +23,7 @@ export const cppExamples = {
   none_n: { predicate: true, returnType: 'bool', dependencies: ['find_if_n'] },
   some_n: { predicate: true, returnType: 'bool', dependencies: ['find_if_n', 'none_n'] },
   not_all_n: { predicate: true, returnType: 'bool', dependencies: ['find_if_n', 'find_if_not_n', 'all_n'] },
+  ...imported,
 };
 
 export function algorithmsFor(name) {
@@ -29,11 +32,13 @@ export function algorithmsFor(name) {
 
 export function returnTypesFor(name) {
   const example = cppExamples[name];
-  return example.returnTypes ?? [example.returnType ?? 'I'];
+  return example.overloads?.map(overload => overload.returnType) ??
+    example.returnTypes ?? [example.returnType ?? 'I'];
 }
 
 export function declarationsFor(name) {
   return algorithmsFor(name).flatMap(algorithm =>
-    returnTypesFor(algorithm).map(returnType => ({ algorithm, returnType })),
+    (cppExamples[algorithm].overloads ?? returnTypesFor(algorithm).map(returnType => ({ returnType })))
+      .map(signature => ({ algorithm: cppExamples[algorithm].algorithmName ?? algorithm, ...signature })),
   );
 }

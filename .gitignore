@@ -31,3 +31,6 @@ dist/
 /public/assets/js/algorithms/typecheck-worker.js
 /public/assets/js/algorithms/cpp-toolchain/
 /public/assets/js/algorithms/cpp-browser-worker.js
+
+# Candidate sources from the official EoP importer
+/.eop-import/

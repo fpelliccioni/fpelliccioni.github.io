@@ -1,0 +1,102 @@
+{
+  "euclidean_norm": {
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "double"
+      },
+      {
+        "arity": 3,
+        "returnType": "double"
+      }
+    ]
+  },
+  "euclidean_norm_3": {
+    "algorithmName": "euclidean_norm",
+    "overloads": [
+      {
+        "arity": 3,
+        "returnType": "double"
+      }
+    ]
+  },
+  "slow_remainder": {
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "T"
+      }
+    ]
+  },
+  "slow_quotient": {
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "QuotientType<T>"
+      }
+    ]
+  },
+  "largest_doubling": {
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "T"
+      }
+    ]
+  },
+  "remainder_nonnegative_iterative": {
+    "dependencies": [
+      "largest_doubling"
+    ],
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "T"
+      }
+    ]
+  },
+  "subtractive_gcd": {
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "T"
+      }
+    ]
+  },
+  "find_if_unguarded": {
+    "predicate": 1,
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "I"
+      }
+    ]
+  },
+  "find_if_not_unguarded": {
+    "predicate": 1,
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "I"
+      }
+    ]
+  },
+  "find_backward_if": {
+    "predicate": 2,
+    "overloads": [
+      {
+        "arity": 3,
+        "returnType": "I"
+      }
+    ]
+  },
+  "find_backward_if_not_unguarded": {
+    "predicate": 1,
+    "overloads": [
+      {
+        "arity": 2,
+        "returnType": "I"
+      }
+    ]
+  }
+}
