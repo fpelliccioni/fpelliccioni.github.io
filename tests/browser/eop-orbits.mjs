@@ -34,6 +34,7 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
 
     for (const [name, expected] of [
       ['collision_point', /Terminal state: 3/],
+      ['terminating', /Terminates from 0: true[^]*Terminates from 2: false/],
       ['collision_point_nonterminating_orbit', /Collision point: 2/],
       ['convergent_point', /Convergent point: 2/],
       ['connection_point', /Connection point: 1/],
@@ -60,6 +61,61 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
     assert.match(output, /Terminal states: 2, 2/);
     assert.match(output, /Fixed point: 4/);
     assert.match(await page.locator('#loadErrorMessage').innerText(), /Precondition failed[^]*same number of steps/i);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ terminating shares collision_point in both dependency views', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const compilerRequests = [];
+    await page.route('**/cpp-toolchain/**', route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+
+    async function run(lab, debugDependencies) {
+      const step = lab.locator('#stepButton');
+      const error = lab.locator('#loadError');
+      const mark = lab.locator('#codeHighlight mark');
+      let steppedIntoCollisionPoint = false;
+      await lab.locator('#startButton:enabled').click();
+      await step.or(error).filter({ visible: true }).first().waitFor();
+      for (let i = 0; i < 100 && !await error.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+        if (await mark.count() && (await mark.textContent()).startsWith('while (fast != slow)')) {
+          steppedIntoCollisionPoint = true;
+        }
+      }
+      assert.equal(await error.isVisible(), false, await error.textContent());
+      assert.equal(await step.isEnabled(), false);
+      assert.equal(steppedIntoCollisionPoint, debugDependencies);
+      await lab.locator('svg [data-copy-value="from0"]').getByText('true', { exact: true }).waitFor();
+      await lab.locator('svg [data-copy-value="from2"]').getByText('false', { exact: true }).waitFor();
+    }
+
+    await page.goto(new URL('/eop-interactivo/?page=22&snippet=terminating&impl=cpp', base).href);
+    const bookLab = page.frameLocator('#book-lab');
+    await bookLab.locator('#startButton:enabled').waitFor();
+    const source = await bookLab.locator('#codeArea').inputValue();
+    assert.match(source, /template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
+    assert.match(source, /p\(x\) ⇔ f\(x\) is defined/);
+    assert.doesNotMatch(source, /@include|T collision_point\(/);
+    await run(bookLab, false);
+
+    await page.goto(new URL('/algoritmos/?snippet=terminating&impl=cpp', base).href);
+    await page.locator('#startButton:enabled').waitFor();
+    assert.equal(await page.locator('#codeArea').inputValue(), source);
+    await page.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
+    await page.locator('#codeHighlightPre[aria-label="Código con dependencias"]').waitFor();
+    const expanded = await page.locator('#codeHighlight').textContent();
+    assert.equal((expanded.match(/T collision_point\(/g) ?? []).length, 1);
+    assert.doesNotMatch(expanded, /@include/);
+    await run(page, true);
+    assert.deepEqual(compilerRequests, []);
   } finally {
     await browser.close();
   }
