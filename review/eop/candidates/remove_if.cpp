@@ -1,0 +1,15 @@
+// Copyright (c) 2009 Alexander Stepanov and Paul McJones
+
+template<typename I, typename P>
+    requires Mutable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
+I remove_if(I f, I l, P p) {
+    // Precondition: $\property{mutable\_bounded\_range}(f, l)$
+    I i = find_if(f, l, p);
+    if (i == l) return i;
+    I j = successor(i);
+    while (true) {
+        j = find_if_not(j, l, p);
+        if (j == l) return i;
+        copy_step(j, i);
+    }
+}

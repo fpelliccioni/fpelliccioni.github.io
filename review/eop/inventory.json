@@ -1,0 +1,4600 @@
+{
+  "source": "https://elementsofprogramming.com/code/eop.h",
+  "sha256": "daba33927caa5ca14264c668d1e98b3972dbc68f6203a86e6701af1475d9fc99",
+  "exercises": [
+    "2.3",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4",
+    "4.5",
+    "4.6",
+    "4.7",
+    "4.8",
+    "5.3",
+    "6.1",
+    "6.2",
+    "6.3",
+    "6.6",
+    "6.7",
+    "6.8",
+    "6.9",
+    "7.3",
+    "7.6",
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4",
+    "8.5",
+    "10.3",
+    "10.4",
+    "10.5",
+    "11.1",
+    "11.2",
+    "11.3",
+    "11.4",
+    "11.5",
+    "11.6",
+    "11.7",
+    "11.8",
+    "11.9",
+    "11.10",
+    "12.1",
+    "12.2",
+    "12.9"
+  ],
+  "algorithms": [
+    {
+      "name": "plus_0",
+      "source": "candidates/plus_0.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 1,
+          "arity": 2,
+          "line": 39
+        }
+      ]
+    },
+    {
+      "name": "plus_1",
+      "source": "candidates/plus_1.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 1,
+          "arity": 2,
+          "line": 44
+        }
+      ]
+    },
+    {
+      "name": "plus_2",
+      "source": "candidates/plus_2.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 1,
+          "arity": 3,
+          "line": 49
+        }
+      ]
+    },
+    {
+      "name": "square",
+      "source": "candidates/square.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 1,
+          "arity": 1,
+          "line": 54
+        },
+        {
+          "chapter": 1,
+          "arity": 2,
+          "line": 56
+        }
+      ]
+    },
+    {
+      "name": "euclidean_norm",
+      "source": "candidates/euclidean_norm.cpp",
+      "pages": [
+        16
+      ],
+      "labExamples": [
+        "euclidean_norm",
+        "euclidean_norm_3"
+      ],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 2,
+          "line": 166
+        },
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 170
+        }
+      ]
+    },
+    {
+      "name": "power_unary",
+      "source": "candidates/power_unary.cpp",
+      "pages": [
+        18
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 174
+        }
+      ]
+    },
+    {
+      "name": "distance",
+      "source": "candidates/distance.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 187
+        }
+      ]
+    },
+    {
+      "name": "collision_point",
+      "source": "candidates/collision_point.cpp",
+      "pages": [
+        21
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 201
+        }
+      ]
+    },
+    {
+      "name": "terminating",
+      "source": "candidates/terminating.cpp",
+      "pages": [
+        23
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 223
+        }
+      ]
+    },
+    {
+      "name": "collision_point_nonterminating_orbit",
+      "source": "candidates/collision_point_nonterminating_orbit.cpp",
+      "pages": [
+        23
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 2,
+          "line": 232
+        }
+      ]
+    },
+    {
+      "name": "circular_nonterminating_orbit",
+      "source": "candidates/circular_nonterminating_orbit.cpp",
+      "pages": [
+        24
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 2,
+          "line": 250
+        }
+      ]
+    },
+    {
+      "name": "circular",
+      "source": "candidates/circular.cpp",
+      "pages": [
+        25
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 257
+        }
+      ]
+    },
+    {
+      "name": "convergent_point",
+      "source": "candidates/convergent_point.cpp",
+      "pages": [
+        25
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 267
+        }
+      ]
+    },
+    {
+      "name": "connection_point_nonterminating_orbit",
+      "source": "candidates/connection_point_nonterminating_orbit.cpp",
+      "pages": [
+        25,
+        26
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 2,
+          "line": 279
+        }
+      ]
+    },
+    {
+      "name": "connection_point",
+      "source": "candidates/connection_point.cpp",
+      "pages": [
+        26
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 290
+        }
+      ]
+    },
+    {
+      "name": "convergent_point_guarded",
+      "source": "candidates/convergent_point_guarded.cpp",
+      "pages": [
+        26
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 4,
+          "line": 303
+        }
+      ]
+    },
+    {
+      "name": "orbit_structure_nonterminating_orbit",
+      "source": "candidates/orbit_structure_nonterminating_orbit.cpp",
+      "pages": [
+        27
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 2,
+          "line": 318
+        }
+      ]
+    },
+    {
+      "name": "orbit_structure",
+      "source": "candidates/orbit_structure.cpp",
+      "pages": [
+        27
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 2,
+          "arity": 3,
+          "line": 330
+        }
+      ]
+    },
+    {
+      "name": "power_left_associated",
+      "source": "candidates/power_left_associated.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 353
+        }
+      ]
+    },
+    {
+      "name": "power_right_associated",
+      "source": "candidates/power_right_associated.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 362
+        }
+      ]
+    },
+    {
+      "name": "power_0",
+      "source": "candidates/power_0.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 371
+        }
+      ]
+    },
+    {
+      "name": "power_1",
+      "source": "candidates/power_1.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 382
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_0",
+      "source": "candidates/power_accumulate_0.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 393
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_1",
+      "source": "candidates/power_accumulate_1.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 404
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_2",
+      "source": "candidates/power_accumulate_2.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 416
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_3",
+      "source": "candidates/power_accumulate_3.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 429
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_4",
+      "source": "candidates/power_accumulate_4.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 444
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_positive_0",
+      "source": "candidates/power_accumulate_positive_0.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 460
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_5",
+      "source": "candidates/power_accumulate_5.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 477
+        }
+      ]
+    },
+    {
+      "name": "power_2",
+      "source": "candidates/power_2.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 487
+        }
+      ]
+    },
+    {
+      "name": "power_3",
+      "source": "candidates/power_3.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 495
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate_positive",
+      "source": "candidates/power_accumulate_positive.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 510
+        }
+      ]
+    },
+    {
+      "name": "power_accumulate",
+      "source": "candidates/power_accumulate.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 527
+        }
+      ]
+    },
+    {
+      "name": "power",
+      "source": "candidates/power.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 3,
+          "line": 537
+        },
+        {
+          "chapter": 3,
+          "arity": 4,
+          "line": 551
+        }
+      ]
+    },
+    {
+      "name": "fibonacci_matrix_multiply",
+      "source": "candidates/fibonacci_matrix_multiply.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 2,
+          "line": 560
+        }
+      ]
+    },
+    {
+      "name": "fibonacci",
+      "source": "candidates/fibonacci.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 3,
+          "arity": 1,
+          "line": 570
+        }
+      ]
+    },
+    {
+      "name": "select_0_2",
+      "source": "candidates/select_0_2.cpp",
+      "pages": [
+        51
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 3,
+          "line": 669
+        },
+        {
+          "chapter": 4,
+          "arity": 3,
+          "line": 788
+        }
+      ]
+    },
+    {
+      "name": "select_1_2",
+      "source": "candidates/select_1_2.cpp",
+      "pages": [
+        51
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 3,
+          "line": 679
+        },
+        {
+          "chapter": 4,
+          "arity": 3,
+          "line": 798
+        }
+      ]
+    },
+    {
+      "name": "select_0_3",
+      "source": "candidates/select_0_3.cpp",
+      "pages": [
+        52
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 4,
+          "line": 689
+        }
+      ]
+    },
+    {
+      "name": "select_2_3",
+      "source": "candidates/select_2_3.cpp",
+      "pages": [
+        52
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 4,
+          "line": 698
+        }
+      ]
+    },
+    {
+      "name": "select_1_3_ab",
+      "source": "candidates/select_1_3_ab.cpp",
+      "pages": [
+        52,
+        53
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 4,
+          "line": 707
+        }
+      ]
+    },
+    {
+      "name": "select_1_3",
+      "source": "candidates/select_1_3.cpp",
+      "pages": [
+        52,
+        53
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 4,
+          "line": 717
+        }
+      ]
+    },
+    {
+      "name": "select_1_4_ab_cd",
+      "source": "candidates/select_1_4_ab_cd.cpp",
+      "pages": [
+        56,
+        57
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 727
+        },
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 808
+        }
+      ]
+    },
+    {
+      "name": "select_1_4_ab",
+      "source": "candidates/select_1_4_ab.cpp",
+      "pages": [
+        57
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 737
+        },
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 822
+        }
+      ]
+    },
+    {
+      "name": "select_1_4",
+      "source": "candidates/select_1_4.cpp",
+      "pages": [
+        54,
+        57
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 747
+        },
+        {
+          "chapter": 4,
+          "arity": 5,
+          "line": 836
+        }
+      ]
+    },
+    {
+      "name": "select_2_5_ab_cd",
+      "source": "candidates/select_2_5_ab_cd.cpp",
+      "pages": [
+        57,
+        58
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 6,
+          "line": 850
+        }
+      ]
+    },
+    {
+      "name": "select_2_5_ab",
+      "source": "candidates/select_2_5_ab.cpp",
+      "pages": [
+        58
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 6,
+          "line": 865
+        }
+      ]
+    },
+    {
+      "name": "select_2_5",
+      "source": "candidates/select_2_5.cpp",
+      "pages": [
+        58
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 6,
+          "line": 882
+        }
+      ]
+    },
+    {
+      "name": "median_5",
+      "source": "candidates/median_5.cpp",
+      "pages": [
+        58
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 6,
+          "line": 901
+        }
+      ]
+    },
+    {
+      "name": "min",
+      "source": "candidates/min.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 2,
+          "line": 937
+        }
+      ]
+    },
+    {
+      "name": "max",
+      "source": "candidates/max.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 4,
+          "arity": 2,
+          "line": 944
+        }
+      ]
+    },
+    {
+      "name": "abs",
+      "source": "candidates/abs.cpp",
+      "pages": [
+        16
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 1,
+          "line": 1062
+        }
+      ]
+    },
+    {
+      "name": "slow_remainder",
+      "source": "candidates/slow_remainder.cpp",
+      "pages": [
+        70
+      ],
+      "labExamples": [
+        "slow_remainder"
+      ],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1070
+        }
+      ]
+    },
+    {
+      "name": "slow_quotient",
+      "source": "candidates/slow_quotient.cpp",
+      "pages": [
+        71
+      ],
+      "labExamples": [
+        "slow_quotient"
+      ],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1079
+        }
+      ]
+    },
+    {
+      "name": "remainder_recursive",
+      "source": "candidates/remainder_recursive.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1092
+        }
+      ]
+    },
+    {
+      "name": "remainder_nonnegative",
+      "source": "candidates/remainder_nonnegative.cpp",
+      "pages": [
+        72
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1104
+        }
+      ]
+    },
+    {
+      "name": "remainder_nonnegative_fibonacci",
+      "source": "candidates/remainder_nonnegative_fibonacci.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1120
+        }
+      ]
+    },
+    {
+      "name": "largest_doubling",
+      "source": "candidates/largest_doubling.cpp",
+      "pages": [
+        73
+      ],
+      "labExamples": [
+        "largest_doubling"
+      ],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1141
+        }
+      ]
+    },
+    {
+      "name": "remainder_nonnegative_iterative",
+      "source": "candidates/remainder_nonnegative_iterative.cpp",
+      "pages": [
+        72
+      ],
+      "labExamples": [
+        "remainder_nonnegative_iterative"
+      ],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1150
+        }
+      ]
+    },
+    {
+      "name": "remainder_nonnegative_with_largest_doubling",
+      "source": "candidates/remainder_nonnegative_with_largest_doubling.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1167
+        }
+      ]
+    },
+    {
+      "name": "subtractive_gcd_nonzero",
+      "source": "candidates/subtractive_gcd_nonzero.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1177
+        }
+      ]
+    },
+    {
+      "name": "subtractive_gcd",
+      "source": "candidates/subtractive_gcd.cpp",
+      "pages": [
+        75,
+        76
+      ],
+      "labExamples": [
+        "subtractive_gcd"
+      ],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1189
+        }
+      ]
+    },
+    {
+      "name": "fast_subtractive_gcd",
+      "source": "candidates/fast_subtractive_gcd.cpp",
+      "pages": [
+        76
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1202
+        }
+      ]
+    },
+    {
+      "name": "gcd",
+      "source": "candidates/gcd.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1215
+        },
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1228
+        }
+      ]
+    },
+    {
+      "name": "stein_gcd_nonnegative",
+      "source": "candidates/stein_gcd_nonnegative.cpp",
+      "pages": [
+        79
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1244
+        }
+      ]
+    },
+    {
+      "name": "quotient_remainder_nonnegative",
+      "source": "candidates/quotient_remainder_nonnegative.cpp",
+      "pages": [
+        79,
+        80
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1269
+        }
+      ]
+    },
+    {
+      "name": "quotient_remainder_nonnegative_iterative",
+      "source": "candidates/quotient_remainder_nonnegative_iterative.cpp",
+      "pages": [
+        80
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 2,
+          "line": 1285
+        }
+      ]
+    },
+    {
+      "name": "remainder",
+      "source": "candidates/remainder.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 3,
+          "line": 1307
+        }
+      ]
+    },
+    {
+      "name": "quotient_remainder",
+      "source": "candidates/quotient_remainder.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 5,
+          "arity": 3,
+          "line": 1330
+        }
+      ]
+    },
+    {
+      "name": "increment",
+      "source": "candidates/increment.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 1,
+          "line": 1371
+        }
+      ]
+    },
+    {
+      "name": "for_each",
+      "source": "candidates/for_each.cpp",
+      "pages": [
+        94
+      ],
+      "labExamples": [
+        "for_each"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1406
+        }
+      ]
+    },
+    {
+      "name": "find",
+      "source": "candidates/find.cpp",
+      "pages": [
+        94
+      ],
+      "labExamples": [
+        "find"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1420
+        }
+      ]
+    },
+    {
+      "name": "find_not",
+      "source": "candidates/find_not.cpp",
+      "pages": [
+        94
+      ],
+      "labExamples": [
+        "find_not"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1429
+        }
+      ]
+    },
+    {
+      "name": "find_if",
+      "source": "candidates/find_if.cpp",
+      "pages": [
+        94,
+        95
+      ],
+      "labExamples": [
+        "find_if"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1438
+        }
+      ]
+    },
+    {
+      "name": "find_if_not",
+      "source": "candidates/find_if_not.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "find_if_not"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1448
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "source": "candidates/all.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "all"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1461
+        }
+      ]
+    },
+    {
+      "name": "none",
+      "source": "candidates/none.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "none"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1470
+        }
+      ]
+    },
+    {
+      "name": "not_all",
+      "source": "candidates/not_all.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "not_all"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1479
+        }
+      ]
+    },
+    {
+      "name": "some",
+      "source": "candidates/some.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "some"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1488
+        }
+      ]
+    },
+    {
+      "name": "count_if",
+      "source": "candidates/count_if.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "count_if"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1497
+        },
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1515
+        }
+      ]
+    },
+    {
+      "name": "count",
+      "source": "candidates/count.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1523
+        },
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1536
+        }
+      ]
+    },
+    {
+      "name": "count_not",
+      "source": "candidates/count_not.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1544
+        },
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1557
+        }
+      ]
+    },
+    {
+      "name": "count_if_not",
+      "source": "candidates/count_if_not.cpp",
+      "pages": [
+        95
+      ],
+      "labExamples": [
+        "count_if_not"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1565
+        },
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1578
+        }
+      ]
+    },
+    {
+      "name": "reduce_nonempty",
+      "source": "candidates/reduce_nonempty.cpp",
+      "pages": [
+        96,
+        97
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1587
+        },
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1605
+        }
+      ]
+    },
+    {
+      "name": "reduce",
+      "source": "candidates/reduce.cpp",
+      "pages": [
+        97
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 5,
+          "line": 1621
+        },
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1634
+        },
+        {
+          "chapter": 6,
+          "arity": 2,
+          "line": 1691
+        }
+      ]
+    },
+    {
+      "name": "reduce_nonzeroes",
+      "source": "candidates/reduce_nonzeroes.cpp",
+      "pages": [
+        97,
+        98
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 5,
+          "line": 1645
+        },
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1669
+        }
+      ]
+    },
+    {
+      "name": "for_each_n",
+      "source": "candidates/for_each_n.cpp",
+      "pages": [
+        98
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1701
+        }
+      ]
+    },
+    {
+      "name": "find_n",
+      "source": "candidates/find_n.cpp",
+      "pages": [
+        98,
+        99
+      ],
+      "labExamples": [
+        "find_n"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1716
+        }
+      ]
+    },
+    {
+      "name": "find_if_unguarded",
+      "source": "candidates/find_if_unguarded.cpp",
+      "pages": [
+        99
+      ],
+      "labExamples": [
+        "find_if_unguarded"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 2,
+          "line": 1734
+        }
+      ]
+    },
+    {
+      "name": "find_if_not_unguarded",
+      "source": "candidates/find_if_not_unguarded.cpp",
+      "pages": [
+        99
+      ],
+      "labExamples": [
+        "find_if_not_unguarded"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 2,
+          "line": 1745
+        }
+      ]
+    },
+    {
+      "name": "find_mismatch",
+      "source": "candidates/find_mismatch.cpp",
+      "pages": [
+        99,
+        100
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 5,
+          "line": 1756
+        }
+      ]
+    },
+    {
+      "name": "find_adjacent_mismatch",
+      "source": "candidates/find_adjacent_mismatch.cpp",
+      "pages": [
+        100
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1772
+        }
+      ]
+    },
+    {
+      "name": "relation_preserving",
+      "source": "candidates/relation_preserving.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1788
+        }
+      ]
+    },
+    {
+      "name": "strictly_increasing_range",
+      "source": "candidates/strictly_increasing_range.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1797
+        }
+      ]
+    },
+    {
+      "name": "increasing_range",
+      "source": "candidates/increasing_range.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1807
+        }
+      ]
+    },
+    {
+      "name": "partitioned",
+      "source": "candidates/partitioned.cpp",
+      "pages": [
+        102
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1819
+        }
+      ]
+    },
+    {
+      "name": "find_adjacent_mismatch_forward",
+      "source": "candidates/find_adjacent_mismatch_forward.cpp",
+      "pages": [
+        103
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1832
+        }
+      ]
+    },
+    {
+      "name": "partition_point_n",
+      "source": "candidates/partition_point_n.cpp",
+      "pages": [
+        104
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1847
+        }
+      ]
+    },
+    {
+      "name": "partition_point",
+      "source": "candidates/partition_point.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1866
+        }
+      ]
+    },
+    {
+      "name": "lower_bound_n",
+      "source": "candidates/lower_bound_n.cpp",
+      "pages": [
+        105,
+        106
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1887
+        }
+      ]
+    },
+    {
+      "name": "upper_bound_n",
+      "source": "candidates/upper_bound_n.cpp",
+      "pages": [
+        106
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 4,
+          "line": 1910
+        }
+      ]
+    },
+    {
+      "name": "find_backward_if",
+      "source": "candidates/find_backward_if.cpp",
+      "pages": [
+        108,
+        109
+      ],
+      "labExamples": [
+        "find_backward_if"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1938
+        }
+      ]
+    },
+    {
+      "name": "find_backward_if_not",
+      "source": "candidates/find_backward_if_not.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 3,
+          "line": 1949
+        }
+      ]
+    },
+    {
+      "name": "find_backward_if_unguarded",
+      "source": "candidates/find_backward_if_unguarded.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 2,
+          "line": 1966
+        }
+      ]
+    },
+    {
+      "name": "find_backward_if_not_unguarded",
+      "source": "candidates/find_backward_if_not_unguarded.cpp",
+      "pages": [
+        192
+      ],
+      "labExamples": [
+        "find_backward_if_not_unguarded"
+      ],
+      "versions": [
+        {
+          "chapter": 6,
+          "arity": 2,
+          "line": 1978
+        }
+      ]
+    },
+    {
+      "name": "weight_recursive",
+      "source": "candidates/weight_recursive.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 1996
+        }
+      ]
+    },
+    {
+      "name": "height_recursive",
+      "source": "candidates/height_recursive.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 2012
+        }
+      ]
+    },
+    {
+      "name": "traverse_nonempty",
+      "source": "candidates/traverse_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2030
+        }
+      ]
+    },
+    {
+      "name": "is_left_successor",
+      "source": "candidates/is_left_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 2048
+        }
+      ]
+    },
+    {
+      "name": "is_right_successor",
+      "source": "candidates/is_right_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 2057
+        }
+      ]
+    },
+    {
+      "name": "traverse_step",
+      "source": "candidates/traverse_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2066
+        }
+      ]
+    },
+    {
+      "name": "reachable",
+      "source": "candidates/reachable.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2087
+        }
+      ]
+    },
+    {
+      "name": "weight",
+      "source": "candidates/weight.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 2102
+        }
+      ]
+    },
+    {
+      "name": "height",
+      "source": "candidates/height.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 1,
+          "line": 2119
+        }
+      ]
+    },
+    {
+      "name": "traverse",
+      "source": "candidates/traverse.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2137
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6107
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6359
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_isomorphic_nonempty",
+      "source": "candidates/bifurcate_isomorphic_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2161
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_isomorphic",
+      "source": "candidates/bifurcate_isomorphic.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2185
+        }
+      ]
+    },
+    {
+      "name": "lexicographical_equivalent",
+      "source": "candidates/lexicographical_equivalent.cpp",
+      "pages": [
+        124
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 5,
+          "line": 2204
+        }
+      ]
+    },
+    {
+      "name": "lexicographical_equal",
+      "source": "candidates/lexicographical_equal.cpp",
+      "pages": [
+        125
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 4,
+          "line": 2218
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_equivalent_nonempty",
+      "source": "candidates/bifurcate_equivalent_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 3,
+          "line": 2251
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_equivalent",
+      "source": "candidates/bifurcate_equivalent.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 3,
+          "line": 2279
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_equal",
+      "source": "candidates/bifurcate_equal.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2305
+        }
+      ]
+    },
+    {
+      "name": "lexicographical_compare",
+      "source": "candidates/lexicographical_compare.cpp",
+      "pages": [
+        127
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 5,
+          "line": 2316
+        }
+      ]
+    },
+    {
+      "name": "lexicographical_less",
+      "source": "candidates/lexicographical_less.cpp",
+      "pages": [
+        128
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 4,
+          "line": 2336
+        }
+      ]
+    },
+    {
+      "name": "lexicographical_compare_3way",
+      "source": "candidates/lexicographical_compare_3way.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 5,
+          "line": 2407
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_compare_nonempty",
+      "source": "candidates/bifurcate_compare_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 3,
+          "line": 2429
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_compare",
+      "source": "candidates/bifurcate_compare.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 3,
+          "line": 2458
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_less",
+      "source": "candidates/bifurcate_less.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2487
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_shape_compare",
+      "source": "candidates/bifurcate_shape_compare.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 7,
+          "arity": 2,
+          "line": 2509
+        }
+      ]
+    },
+    {
+      "name": "advance_tail",
+      "source": "candidates/advance_tail.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 2,
+          "line": 2582
+        }
+      ]
+    },
+    {
+      "name": "find_last",
+      "source": "candidates/find_last.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 2,
+          "line": 2606
+        }
+      ]
+    },
+    {
+      "name": "split_linked",
+      "source": "candidates/split_linked.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 4,
+          "line": 2618
+        }
+      ]
+    },
+    {
+      "name": "combine_linked_nonempty",
+      "source": "candidates/combine_linked_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 6,
+          "line": 2650
+        }
+      ]
+    },
+    {
+      "name": "reverse_append",
+      "source": "candidates/reverse_append.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 4,
+          "line": 2694
+        }
+      ]
+    },
+    {
+      "name": "partition_linked",
+      "source": "candidates/partition_linked.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 4,
+          "line": 2717
+        }
+      ]
+    },
+    {
+      "name": "merge_linked_nonempty",
+      "source": "candidates/merge_linked_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 6,
+          "line": 2742
+        }
+      ]
+    },
+    {
+      "name": "sort_linked_nonempty_n",
+      "source": "candidates/sort_linked_nonempty_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 4,
+          "line": 2759
+        }
+      ]
+    },
+    {
+      "name": "tree_rotate",
+      "source": "candidates/tree_rotate.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 2,
+          "line": 2784
+        }
+      ]
+    },
+    {
+      "name": "traverse_rotating",
+      "source": "candidates/traverse_rotating.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 2,
+          "line": 2797
+        }
+      ]
+    },
+    {
+      "name": "weight_rotating",
+      "source": "candidates/weight_rotating.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 1,
+          "line": 2834
+        }
+      ]
+    },
+    {
+      "name": "traverse_phased_rotating",
+      "source": "candidates/traverse_phased_rotating.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 8,
+          "arity": 3,
+          "line": 2863
+        }
+      ]
+    },
+    {
+      "name": "copy_step",
+      "source": "candidates/copy_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 2880
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "source": "candidates/copy.cpp",
+      "pages": [
+        150
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2892
+        }
+      ]
+    },
+    {
+      "name": "fill_step",
+      "source": "candidates/fill_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 2904
+        }
+      ]
+    },
+    {
+      "name": "fill",
+      "source": "candidates/fill.cpp",
+      "pages": [
+        150,
+        151,
+        152,
+        153,
+        154,
+        155
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2912
+        }
+      ]
+    },
+    {
+      "name": "iota",
+      "source": "candidates/iota.cpp",
+      "pages": [
+        150,
+        151,
+        152,
+        153,
+        154,
+        155
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 2920
+        }
+      ]
+    },
+    {
+      "name": "equal_iota",
+      "source": "candidates/equal_iota.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2930
+        }
+      ]
+    },
+    {
+      "name": "copy_bounded",
+      "source": "candidates/copy_bounded.cpp",
+      "pages": [
+        151
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 4,
+          "line": 2944
+        }
+      ]
+    },
+    {
+      "name": "count_down",
+      "source": "candidates/count_down.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 1,
+          "line": 2955
+        }
+      ]
+    },
+    {
+      "name": "copy_n",
+      "source": "candidates/copy_n.cpp",
+      "pages": [
+        152
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2965
+        }
+      ]
+    },
+    {
+      "name": "fill_n",
+      "source": "candidates/fill_n.cpp",
+      "pages": [
+        150,
+        151,
+        152,
+        153,
+        154,
+        155
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2977
+        }
+      ]
+    },
+    {
+      "name": "copy_backward_step",
+      "source": "candidates/copy_backward_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 2985
+        }
+      ]
+    },
+    {
+      "name": "copy_backward",
+      "source": "candidates/copy_backward.cpp",
+      "pages": [
+        153
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 2999
+        }
+      ]
+    },
+    {
+      "name": "copy_backward_n",
+      "source": "candidates/copy_backward_n.cpp",
+      "pages": [
+        153
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3010
+        }
+      ]
+    },
+    {
+      "name": "reverse_copy_step",
+      "source": "candidates/reverse_copy_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 3020
+        }
+      ]
+    },
+    {
+      "name": "reverse_copy_backward_step",
+      "source": "candidates/reverse_copy_backward_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 3033
+        }
+      ]
+    },
+    {
+      "name": "reverse_copy",
+      "source": "candidates/reverse_copy.cpp",
+      "pages": [
+        154
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3046
+        }
+      ]
+    },
+    {
+      "name": "reverse_copy_backward",
+      "source": "candidates/reverse_copy_backward.cpp",
+      "pages": [
+        154
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3057
+        }
+      ]
+    },
+    {
+      "name": "copy_select",
+      "source": "candidates/copy_select.cpp",
+      "pages": [
+        155,
+        156
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 4,
+          "line": 3068
+        }
+      ]
+    },
+    {
+      "name": "copy_if",
+      "source": "candidates/copy_if.cpp",
+      "pages": [
+        156
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 4,
+          "line": 3083
+        }
+      ]
+    },
+    {
+      "name": "split_copy",
+      "source": "candidates/split_copy.cpp",
+      "pages": [
+        156,
+        157
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 5,
+          "line": 3095
+        }
+      ]
+    },
+    {
+      "name": "split_copy_n",
+      "source": "candidates/split_copy_n.cpp",
+      "pages": [
+        156,
+        157
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 5,
+          "line": 3112
+        }
+      ]
+    },
+    {
+      "name": "partition_copy",
+      "source": "candidates/partition_copy.cpp",
+      "pages": [
+        158
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 5,
+          "line": 3128
+        }
+      ]
+    },
+    {
+      "name": "partition_copy_n",
+      "source": "candidates/partition_copy_n.cpp",
+      "pages": [
+        158
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 5,
+          "line": 3143
+        }
+      ]
+    },
+    {
+      "name": "combine_copy",
+      "source": "candidates/combine_copy.cpp",
+      "pages": [
+        158,
+        159
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3159
+        }
+      ]
+    },
+    {
+      "name": "combine_copy_n",
+      "source": "candidates/combine_copy_n.cpp",
+      "pages": [
+        161
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3176
+        }
+      ]
+    },
+    {
+      "name": "combine_copy_backward",
+      "source": "candidates/combine_copy_backward.cpp",
+      "pages": [
+        160
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3208
+        }
+      ]
+    },
+    {
+      "name": "combine_copy_backward_n",
+      "source": "candidates/combine_copy_backward_n.cpp",
+      "pages": [
+        161
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3230
+        }
+      ]
+    },
+    {
+      "name": "merge_copy",
+      "source": "candidates/merge_copy.cpp",
+      "pages": [
+        161
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3260
+        }
+      ]
+    },
+    {
+      "name": "merge_copy_n",
+      "source": "candidates/merge_copy_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3278
+        }
+      ]
+    },
+    {
+      "name": "merge_copy_backward",
+      "source": "candidates/merge_copy_backward.cpp",
+      "pages": [
+        161
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3295
+        }
+      ]
+    },
+    {
+      "name": "merge_copy_backward_n",
+      "source": "candidates/merge_copy_backward_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 6,
+          "line": 3315
+        }
+      ]
+    },
+    {
+      "name": "exchange_values",
+      "source": "candidates/exchange_values.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 3329
+        }
+      ]
+    },
+    {
+      "name": "swap_step",
+      "source": "candidates/swap_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 3340
+        }
+      ]
+    },
+    {
+      "name": "swap_ranges",
+      "source": "candidates/swap_ranges.cpp",
+      "pages": [
+        163
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3352
+        }
+      ]
+    },
+    {
+      "name": "swap_ranges_bounded",
+      "source": "candidates/swap_ranges_bounded.cpp",
+      "pages": [
+        163
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 4,
+          "line": 3364
+        }
+      ]
+    },
+    {
+      "name": "swap_ranges_n",
+      "source": "candidates/swap_ranges_n.cpp",
+      "pages": [
+        164
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3376
+        }
+      ]
+    },
+    {
+      "name": "reverse_swap_step",
+      "source": "candidates/reverse_swap_step.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 2,
+          "line": 3389
+        }
+      ]
+    },
+    {
+      "name": "reverse_swap_ranges",
+      "source": "candidates/reverse_swap_ranges.cpp",
+      "pages": [
+        165
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3402
+        }
+      ]
+    },
+    {
+      "name": "reverse_swap_ranges_bounded",
+      "source": "candidates/reverse_swap_ranges_bounded.cpp",
+      "pages": [
+        165
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 4,
+          "line": 3414
+        }
+      ]
+    },
+    {
+      "name": "reverse_swap_ranges_n",
+      "source": "candidates/reverse_swap_ranges_n.cpp",
+      "pages": [
+        165
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 9,
+          "arity": 3,
+          "line": 3428
+        }
+      ]
+    },
+    {
+      "name": "cycle_to",
+      "source": "candidates/cycle_to.cpp",
+      "pages": [
+        170
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3447
+        }
+      ]
+    },
+    {
+      "name": "cycle_from",
+      "source": "candidates/cycle_from.cpp",
+      "pages": [
+        171
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3463
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_indexed",
+      "source": "candidates/reverse_n_indexed.cpp",
+      "pages": [
+        172
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3485
+        }
+      ]
+    },
+    {
+      "name": "reverse_bidirectional",
+      "source": "candidates/reverse_bidirectional.cpp",
+      "pages": [
+        173
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3500
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_bidirectional",
+      "source": "candidates/reverse_n_bidirectional.cpp",
+      "pages": [
+        173
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3514
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_with_buffer",
+      "source": "candidates/reverse_n_with_buffer.cpp",
+      "pages": [
+        174
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3522
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_forward",
+      "source": "candidates/reverse_n_forward.cpp",
+      "pages": [
+        174
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3533
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_adaptive",
+      "source": "candidates/reverse_n_adaptive.cpp",
+      "pages": [
+        175
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3548
+        }
+      ]
+    },
+    {
+      "name": "rotate_cycles",
+      "source": "candidates/rotate_cycles.cpp",
+      "pages": [
+        178,
+        179
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3611
+        }
+      ]
+    },
+    {
+      "name": "rotate_indexed_nontrivial",
+      "source": "candidates/rotate_indexed_nontrivial.cpp",
+      "pages": [
+        178
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3624
+        }
+      ]
+    },
+    {
+      "name": "rotate_random_access_nontrivial",
+      "source": "candidates/rotate_random_access_nontrivial.cpp",
+      "pages": [
+        179
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3633
+        }
+      ]
+    },
+    {
+      "name": "rotate_bidirectional_nontrivial",
+      "source": "candidates/rotate_bidirectional_nontrivial.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3643
+        }
+      ]
+    },
+    {
+      "name": "rotate_forward_annotated",
+      "source": "candidates/rotate_forward_annotated.cpp",
+      "pages": [
+        180
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3656
+        }
+      ]
+    },
+    {
+      "name": "rotate_forward_step",
+      "source": "candidates/rotate_forward_step.cpp",
+      "pages": [
+        181
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3677
+        }
+      ]
+    },
+    {
+      "name": "rotate_forward_nontrivial",
+      "source": "candidates/rotate_forward_nontrivial.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3689
+        }
+      ]
+    },
+    {
+      "name": "rotate_partial_nontrivial",
+      "source": "candidates/rotate_partial_nontrivial.cpp",
+      "pages": [
+        182
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3700
+        }
+      ]
+    },
+    {
+      "name": "rotate_with_buffer_nontrivial",
+      "source": "candidates/rotate_with_buffer_nontrivial.cpp",
+      "pages": [
+        182
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3711
+        }
+      ]
+    },
+    {
+      "name": "rotate_with_buffer_backward_nontrivial",
+      "source": "candidates/rotate_with_buffer_backward_nontrivial.cpp",
+      "pages": [
+        183
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3724
+        }
+      ]
+    },
+    {
+      "name": "reverse_indexed",
+      "source": "candidates/reverse_indexed.cpp",
+      "pages": [
+        183
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3740
+        }
+      ]
+    },
+    {
+      "name": "construct_all",
+      "source": "candidates/construct_all.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3751
+        },
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3763
+        },
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3778
+        }
+      ]
+    },
+    {
+      "name": "destroy_all",
+      "source": "candidates/destroy_all.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3789
+        },
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3801
+        },
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3814
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "source": "candidates/size.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 1,
+          "line": 3857
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4573
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4617
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4749
+        }
+      ]
+    },
+    {
+      "name": "begin",
+      "source": "candidates/begin.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 1,
+          "line": 3864
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4529
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4536
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4670
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4741
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4868
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4934
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4998
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5062
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5128
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5402
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5704
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6078
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6331
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6480
+        }
+      ]
+    },
+    {
+      "name": "reverse_n_with_temporary_buffer",
+      "source": "candidates/reverse_n_with_temporary_buffer.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 2,
+          "line": 3871
+        }
+      ]
+    },
+    {
+      "name": "rotate",
+      "source": "candidates/rotate.cpp",
+      "pages": [
+        184,
+        185
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 3,
+          "line": 3880
+        }
+      ]
+    },
+    {
+      "name": "rotate_nontrivial",
+      "source": "candidates/rotate_nontrivial.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3890
+        },
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3898
+        },
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3906
+        },
+        {
+          "chapter": 10,
+          "arity": 4,
+          "line": 3914
+        }
+      ]
+    },
+    {
+      "name": "partitioned_at_point",
+      "source": "candidates/partitioned_at_point.cpp",
+      "pages": [
+        189
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 4,
+          "line": 3930
+        }
+      ]
+    },
+    {
+      "name": "potential_partition_point",
+      "source": "candidates/potential_partition_point.cpp",
+      "pages": [
+        189
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 3942
+        }
+      ]
+    },
+    {
+      "name": "partition_semistable",
+      "source": "candidates/partition_semistable.cpp",
+      "pages": [
+        191
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 3951
+        }
+      ]
+    },
+    {
+      "name": "remove_if",
+      "source": "candidates/remove_if.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 3973
+        }
+      ]
+    },
+    {
+      "name": "partition_bidirectional",
+      "source": "candidates/partition_bidirectional.cpp",
+      "pages": [
+        191,
+        192
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4001
+        }
+      ]
+    },
+    {
+      "name": "partition_forward",
+      "source": "candidates/partition_forward.cpp",
+      "pages": [
+        192
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4017
+        }
+      ]
+    },
+    {
+      "name": "partition_single_cycle",
+      "source": "candidates/partition_single_cycle.cpp",
+      "pages": [
+        192
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4035
+        }
+      ]
+    },
+    {
+      "name": "partition_bidirectional_unguarded",
+      "source": "candidates/partition_bidirectional_unguarded.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4061
+        }
+      ]
+    },
+    {
+      "name": "partition_sentinel",
+      "source": "candidates/partition_sentinel.cpp",
+      "pages": [
+        192
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4078
+        }
+      ]
+    },
+    {
+      "name": "partition_indexed",
+      "source": "candidates/partition_indexed.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4097
+        }
+      ]
+    },
+    {
+      "name": "partition_stable_with_buffer",
+      "source": "candidates/partition_stable_with_buffer.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 4,
+          "line": 4122
+        }
+      ]
+    },
+    {
+      "name": "partition_stable_singleton",
+      "source": "candidates/partition_stable_singleton.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 2,
+          "line": 4136
+        }
+      ]
+    },
+    {
+      "name": "combine_ranges",
+      "source": "candidates/combine_ranges.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 2,
+          "line": 4147
+        }
+      ]
+    },
+    {
+      "name": "partition_stable_n_nonempty",
+      "source": "candidates/partition_stable_n_nonempty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4157
+        }
+      ]
+    },
+    {
+      "name": "partition_stable_n",
+      "source": "candidates/partition_stable_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4171
+        }
+      ]
+    },
+    {
+      "name": "partition_stable",
+      "source": "candidates/partition_stable.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4185
+        }
+      ]
+    },
+    {
+      "name": "add_to_counter",
+      "source": "candidates/add_to_counter.cpp",
+      "pages": [
+        196
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 5,
+          "line": 4214
+        }
+      ]
+    },
+    {
+      "name": "reduce_balanced",
+      "source": "candidates/reduce_balanced.cpp",
+      "pages": [
+        198
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 5,
+          "line": 4275
+        },
+        {
+          "chapter": 11,
+          "arity": 4,
+          "line": 4294
+        }
+      ]
+    },
+    {
+      "name": "partition_stable_iterative",
+      "source": "candidates/partition_stable_iterative.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4311
+        }
+      ]
+    },
+    {
+      "name": "merge_n_with_buffer",
+      "source": "candidates/merge_n_with_buffer.cpp",
+      "pages": [
+        200
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 6,
+          "line": 4325
+        }
+      ]
+    },
+    {
+      "name": "sort_n_with_buffer",
+      "source": "candidates/sort_n_with_buffer.cpp",
+      "pages": [
+        201
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 4,
+          "line": 4339
+        }
+      ]
+    },
+    {
+      "name": "merge_n_step_0",
+      "source": "candidates/merge_n_step_0.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 13,
+          "line": 4356
+        }
+      ]
+    },
+    {
+      "name": "merge_n_step_1",
+      "source": "candidates/merge_n_step_1.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 13,
+          "line": 4378
+        }
+      ]
+    },
+    {
+      "name": "merge_n_adaptive",
+      "source": "candidates/merge_n_adaptive.cpp",
+      "pages": [
+        201,
+        202,
+        203,
+        204
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 7,
+          "line": 4400
+        }
+      ]
+    },
+    {
+      "name": "sort_n_adaptive",
+      "source": "candidates/sort_n_adaptive.cpp",
+      "pages": [
+        204
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 5,
+          "line": 4431
+        }
+      ]
+    },
+    {
+      "name": "sort_n",
+      "source": "candidates/sort_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 11,
+          "arity": 3,
+          "line": 4449
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "source": "candidates/end.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4543
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4550
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4674
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4745
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4875
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4941
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5005
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5069
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5135
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5409
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5711
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6490
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "source": "candidates/empty.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4580
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4624
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4753
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5863
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6082
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6162
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6338
+        }
+      ]
+    },
+    {
+      "name": "linearizable_equal",
+      "source": "candidates/linearizable_equal.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 4603
+        }
+      ]
+    },
+    {
+      "name": "linearizable_ordering",
+      "source": "candidates/linearizable_ordering.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 4610
+        }
+      ]
+    },
+    {
+      "name": "base",
+      "source": "candidates/base.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4854
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4920
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4984
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5048
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5114
+        }
+      ]
+    },
+    {
+      "name": "current",
+      "source": "candidates/current.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4861
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4927
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 4991
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5055
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5121
+        }
+      ]
+    },
+    {
+      "name": "sink",
+      "source": "candidates/sink.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5170
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5294
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5606
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5927
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6248
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6707
+        }
+      ]
+    },
+    {
+      "name": "successor",
+      "source": "candidates/successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5177
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5255
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5553
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6651
+        }
+      ]
+    },
+    {
+      "name": "insert_range",
+      "source": "candidates/insert_range.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5184
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5191
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6551
+        }
+      ]
+    },
+    {
+      "name": "dynamic_sequence_construction",
+      "source": "candidates/dynamic_sequence_construction.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5200
+        }
+      ]
+    },
+    {
+      "name": "set_link_forward",
+      "source": "candidates/set_link_forward.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5262
+        }
+      ]
+    },
+    {
+      "name": "source",
+      "source": "candidates/source.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5287
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5599
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5920
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6241
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6700
+        }
+      ]
+    },
+    {
+      "name": "deref",
+      "source": "candidates/deref.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5301
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5613
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6714
+        }
+      ]
+    },
+    {
+      "name": "erase_first",
+      "source": "candidates/erase_first.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5308
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5319
+        }
+      ]
+    },
+    {
+      "name": "erase_after",
+      "source": "candidates/erase_after.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5330
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5337
+        }
+      ]
+    },
+    {
+      "name": "erase_all",
+      "source": "candidates/erase_all.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5418
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5720
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6579
+        }
+      ]
+    },
+    {
+      "name": "insert",
+      "source": "candidates/insert.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5439
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5741
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5753
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6538
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "source": "candidates/reverse.cpp",
+      "pages": [
+        173
+      ],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5456
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5760
+        }
+      ]
+    },
+    {
+      "name": "partition",
+      "source": "candidates/partition.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 5464
+        },
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 5769
+        }
+      ]
+    },
+    {
+      "name": "merge",
+      "source": "candidates/merge.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 5480
+        },
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 5785
+        }
+      ]
+    },
+    {
+      "name": "sort",
+      "source": "candidates/sort.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5494
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5802
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6831
+        }
+      ]
+    },
+    {
+      "name": "predecessor",
+      "source": "candidates/predecessor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5560
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6197
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6658
+        }
+      ]
+    },
+    {
+      "name": "set_link_backward",
+      "source": "candidates/set_link_backward.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5567
+        }
+      ]
+    },
+    {
+      "name": "set_link_bidirectional",
+      "source": "candidates/set_link_bidirectional.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5574
+        }
+      ]
+    },
+    {
+      "name": "erase",
+      "source": "candidates/erase.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5620
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5630
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6566
+        }
+      ]
+    },
+    {
+      "name": "left_successor",
+      "source": "candidates/left_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5871
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6169
+        }
+      ]
+    },
+    {
+      "name": "right_successor",
+      "source": "candidates/right_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5878
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6176
+        }
+      ]
+    },
+    {
+      "name": "has_left_successor",
+      "source": "candidates/has_left_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5885
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6183
+        }
+      ]
+    },
+    {
+      "name": "has_right_successor",
+      "source": "candidates/has_right_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 5892
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6190
+        }
+      ]
+    },
+    {
+      "name": "set_left_successor",
+      "source": "candidates/set_left_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5899
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6218
+        }
+      ]
+    },
+    {
+      "name": "set_right_successor",
+      "source": "candidates/set_right_successor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5906
+        },
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6226
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_erase",
+      "source": "candidates/bifurcate_erase.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 5964
+        }
+      ]
+    },
+    {
+      "name": "bifurcate_copy",
+      "source": "candidates/bifurcate_copy.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6003
+        }
+      ]
+    },
+    {
+      "name": "has_predecessor",
+      "source": "candidates/has_predecessor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6204
+        }
+      ]
+    },
+    {
+      "name": "set_predecessor",
+      "source": "candidates/set_predecessor.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6211
+        }
+      ]
+    },
+    {
+      "name": "allocate_array",
+      "source": "candidates/allocate_array.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6384
+        }
+      ]
+    },
+    {
+      "name": "deallocate_array",
+      "source": "candidates/deallocate_array.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6398
+        }
+      ]
+    },
+    {
+      "name": "end_of_storage",
+      "source": "candidates/end_of_storage.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6500
+        }
+      ]
+    },
+    {
+      "name": "capacity",
+      "source": "candidates/capacity.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6510
+        }
+      ]
+    },
+    {
+      "name": "full",
+      "source": "candidates/full.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6517
+        }
+      ]
+    },
+    {
+      "name": "swap_basic",
+      "source": "candidates/swap_basic.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6586
+        }
+      ]
+    },
+    {
+      "name": "underlying_ref",
+      "source": "candidates/underlying_ref.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6595
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6602
+        }
+      ]
+    },
+    {
+      "name": "swap",
+      "source": "candidates/swap.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6609
+        }
+      ]
+    },
+    {
+      "name": "original",
+      "source": "candidates/original.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6721
+        }
+      ]
+    },
+    {
+      "name": "reserve_basic",
+      "source": "candidates/reserve_basic.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6731
+        }
+      ]
+    },
+    {
+      "name": "reserve",
+      "source": "candidates/reserve.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 2,
+          "line": 6742
+        }
+      ]
+    },
+    {
+      "name": "original_ref",
+      "source": "candidates/original_ref.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6754
+        },
+        {
+          "chapter": 12,
+          "arity": 1,
+          "line": 6761
+        }
+      ]
+    },
+    {
+      "name": "advanced_partition_stable_n",
+      "source": "candidates/advanced_partition_stable_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 6808
+        }
+      ]
+    },
+    {
+      "name": "advanced_sort_n",
+      "source": "candidates/advanced_sort_n.cpp",
+      "pages": [],
+      "labExamples": [],
+      "versions": [
+        {
+          "chapter": 12,
+          "arity": 3,
+          "line": 6819
+        }
+      ]
+    }
+  ]
+}
