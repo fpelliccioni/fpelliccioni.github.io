@@ -8,3 +8,5 @@ I rotate(I f, I m, I l) {
     if (m == l) return f;
     return rotate_nontrivial(f, m, l, IteratorConcept(I)());
 }
+
+void run() {}

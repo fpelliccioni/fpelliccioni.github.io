@@ -15,3 +15,5 @@ Domain<R> const& select_2_5_ab(Domain<R> const& a,
         select_2_5_ab_cd<ia,ib,ic,id,ie>(
                           a, b, c, d, e, r);
 }
+
+void run() {}

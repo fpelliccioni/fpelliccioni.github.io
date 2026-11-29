@@ -7,3 +7,5 @@ Domain<R> const& select_0_3(Domain<R> const& a,
                             Domain<R> const& c, R r) {
     return select_0_2(select_0_2(a, b, r), c, r);
 }
+
+void run() {}

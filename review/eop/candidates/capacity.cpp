@@ -5,3 +5,5 @@ template<typename T>
 DistanceType<IteratorType<array<T>>> capacity(array<T> const& x) {
     return end_of_storage(x) - begin(x);
 }
+
+void run() {}

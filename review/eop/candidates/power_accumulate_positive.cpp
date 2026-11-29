@@ -15,3 +15,5 @@ Domain<Op> power_accumulate_positive(Domain<Op> r,
       n = half_nonnegative(n);
     }
 }
+
+void run() {}

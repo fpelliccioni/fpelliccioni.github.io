@@ -11,3 +11,5 @@ bool equal_iota(I f, I l, ValueType<I> n = 0)
     }
     return true;
 }
+
+void run() {}

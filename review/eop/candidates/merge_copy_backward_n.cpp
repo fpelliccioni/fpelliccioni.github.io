@@ -8,3 +8,5 @@ triple<I0, I1, O> merge_copy_backward_n(I0 l_i0, DistanceType<I0> n_i0,
     relation_source<I1, I0, R> rs(r);
     return combine_copy_backward_n(l_i0, n_i0, l_i1, n_i1, l_o, rs);
 }
+
+void run() {}

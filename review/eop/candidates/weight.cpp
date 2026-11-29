@@ -15,3 +15,5 @@ WeightType<C> weight(C c) {
     } while (c != root || v != post);
     return n;
 }
+
+void run() {}

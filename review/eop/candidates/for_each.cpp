@@ -10,3 +10,5 @@ Proc for_each(I f, I l, Proc proc)
     }
     return proc;
 }
+
+void run() {}

@@ -8,3 +8,5 @@ I find_backward_if(I f, I l, P p)
         l = predecessor(l);
     return l;
 }
+
+void run() {}

@@ -31,3 +31,5 @@ void destroy_all(I /*f*/, I /*l*/, false_type) {
     // Postcondition:
     // $(\forall i \in [f, l)) \func{sink}(i) \text{is in a partially-formed state}$
 }
+
+void run() {}

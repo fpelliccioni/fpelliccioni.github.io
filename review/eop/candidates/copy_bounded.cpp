@@ -7,3 +7,5 @@ pair<I, O> copy_bounded(I f_i, I l_i, O f_o, O l_o) {
     while (f_i != l_i && f_o != l_o) copy_step(f_i, f_o);
     return pair<I, O>(f_i, f_o);
 }
+
+void run() {}

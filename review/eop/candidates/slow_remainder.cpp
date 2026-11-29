@@ -7,3 +7,5 @@ T slow_remainder(T a, T b)
     while (b <= a) a = a - b;
     return a;
 }
+
+void run() {}

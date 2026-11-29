@@ -34,3 +34,4 @@ dist/
 
 # Candidate sources from the official EoP importer
 /.eop-import/
+/public/assets/books/eop-drafts/

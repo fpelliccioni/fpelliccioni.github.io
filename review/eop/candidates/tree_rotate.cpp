@@ -11,3 +11,5 @@ void tree_rotate(C& curr, C& prev) {
     prev = curr;
     curr = tmp;
 }
+
+void run() {}

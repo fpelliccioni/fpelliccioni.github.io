@@ -23,3 +23,5 @@ before< array<T> > insert_range(before< array<T> > p, W const& w) {
     insert_range(back< array<T> >(base(p)), w);
     return before< array<T> >(base(p), rotate(begin(p) + o_f, begin(p) + o_m, end(p)));
 }
+
+void run() {}

@@ -10,3 +10,5 @@ T subtractive_gcd_nonzero(T a, T b) {
         else            return a;
     }
 }
+
+void run() {}

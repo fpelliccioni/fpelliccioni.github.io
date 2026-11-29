@@ -9,3 +9,5 @@ pair<O_f, O_t> split_copy_n(I f_i, DistanceType<I> n_i, O_f f_f, O_t f_t, P p) {
         else        copy_step(f_i, f_f);
     return pair<O_f, O_t>(f_f, f_t);
 }
+
+void run() {}

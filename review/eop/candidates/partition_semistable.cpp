@@ -13,3 +13,5 @@ I partition_semistable(I f, I l, P p) {
         swap_step(i, j);
     }
 }
+
+void run() {}

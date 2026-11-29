@@ -14,3 +14,5 @@ quotient_remainder_nonnegative(T a, T b)
     if (a < b) return pair<N, T>(m, a);
     else       return pair<N, T>(successor(m), a - b);
 }
+
+void run() {}

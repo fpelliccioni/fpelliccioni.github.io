@@ -16,6 +16,12 @@ To publish another batch, add demo inputs and expected results to [eop-lab-examp
 
 The standalone lab and the interactive reader use the same C++ registry. References to EoP open the corresponding page in the reader. References to [From Mathematics to Generic Programming](https://www.fm2gp.com/downloads.html) point to the official chapter source. The FM2GP chapter headers and accompanying `.cpp` examples provide the source for a future batch.
 
+### Reviewing the drafts in the reader
+
+With the authors' edition of the PDF and `pypdf`, run `python scripts/index-eop-drafts.py path/to/eop.pdf` to update the draft page index. The script uses curated citations and looks for function declarations within the source chapter. A name found only at a call site is labeled as a mention. A draft without a page match opens at its chapter.
+
+Turn on **Show C++ drafts** in the reader's algorithm search to browse the generated sources. Each draft from [review/eop](../review/eop) has an empty `void run() {}`, which can be edited in the lab. Start compiles the source as displayed and reports compiler errors for drafts that still need adaptation. Save reviewed changes in the repository to publish them.
+
 ## Follow-up for exercises and lemmas
 
 Implement examples, exercises and lemmas that can be exercised with concrete inputs. Use the lab to inspect predicate applications, iterator operations and other counters. For timing exercises, build and run the benchmarks natively. Publish the hardware, OS, compiler and flags, input sizes, commands and measurement results with the written solutions so the runs can be reproduced.

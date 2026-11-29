@@ -11,3 +11,5 @@ template<typename T>
 bool has_left_successor(tree_coordinate<T> c) {
     return !empty(left_successor(c));
 }
+
+void run() {}

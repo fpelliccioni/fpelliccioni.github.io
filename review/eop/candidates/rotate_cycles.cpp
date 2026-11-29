@@ -10,3 +10,5 @@ I rotate_cycles(I f, I m, I l, F from) {
     while (count_down(d)) cycle_from(f + d, from);
     return f + (l - m);
 }
+
+void run() {}

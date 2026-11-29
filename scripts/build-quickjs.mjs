@@ -5,8 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { cppExamples } from '../src/lab/cpp-examples.js';
 
-const output = (process.argv.includes('--dev') ? 'public' : 'dist') + '/assets/js/algorithms';
+const siteRoot = process.argv.includes('--dev') ? 'public' : 'dist';
+const output = siteRoot + '/assets/js/algorithms';
 const require = createRequire(import.meta.url);
+
+await cp('review/eop/candidates', siteRoot + '/assets/books/eop-drafts', { recursive: true });
+await copyFile('review/eop/NOTICE.txt', siteRoot + '/assets/books/eop-drafts/NOTICE.txt');
 
 await build({
   entryPoints: ['src/lab/quickjs.js'],

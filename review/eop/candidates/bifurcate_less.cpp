@@ -7,3 +7,5 @@ bool bifurcate_less(C0 c0, C1 c1) {
     //                \property{readable\_tree}(c1)
     return bifurcate_compare(c0, c1, less<ValueType<C0>>());
 }
+
+void run() {}

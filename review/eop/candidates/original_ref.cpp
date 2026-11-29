@@ -11,3 +11,5 @@ template<typename T>
 T const& original_ref(UnderlyingType<T> const& x) {
     return reinterpret_cast<const T&>(x);
 }
+
+void run() {}

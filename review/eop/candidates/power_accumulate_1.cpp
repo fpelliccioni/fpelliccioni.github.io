@@ -10,3 +10,5 @@ Domain<Op> power_accumulate_1(Domain<Op> r, Domain<Op> a, I n,
     if (n % I(2) != I(0)) r = op(r, a);
     return power_accumulate_1(r, op(a, a), n / I(2), op);
 }
+
+void run() {}

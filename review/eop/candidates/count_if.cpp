@@ -17,3 +17,5 @@ DistanceType<I> count_if(I f, I l, P p)
     pre(readable_bounded_range(f, l)) {
     return count_if(f, l, p, DistanceType<I>(0));
 }
+
+void run() {}

@@ -23,3 +23,5 @@ T gcd(T a, T b) {
         b = remainder(b, a);
     }
 }
+
+void run() {}

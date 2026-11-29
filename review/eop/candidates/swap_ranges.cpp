@@ -8,3 +8,5 @@ I1 swap_ranges(I0 f0, I0 l0, I1 f1) {
     while (f0 != l0) swap_step(f0, f1);
     return f1;
 }
+
+void run() {}

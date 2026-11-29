@@ -13,3 +13,5 @@ pair<I, I> merge_linked_nonempty(I f0, I l0, I f1, I l1,
     set_link(find_last(t.m1, t.m2), l1);
     return pair<I, I>(t.m0, l1);
 }
+
+void run() {}

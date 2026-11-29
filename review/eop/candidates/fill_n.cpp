@@ -6,3 +6,5 @@ I fill_n(I f, DistanceType<I> n, ValueType<I> const& x) {
     while (count_down(n)) fill_step(f, x);
     return f;
 }
+
+void run() {}

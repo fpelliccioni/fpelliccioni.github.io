@@ -20,3 +20,5 @@ quotient_remainder_nonnegative_iterative(T a, T b)
     }
     return pair<N, T>(n, a);
 }
+
+void run() {}

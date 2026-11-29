@@ -15,3 +15,5 @@ void cycle_from(I i, F f) {
     }
     sink(j) = tmp;
 }
+
+void run() {}

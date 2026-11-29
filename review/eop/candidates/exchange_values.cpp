@@ -8,3 +8,5 @@ void exchange_values(I0 x, I1 y) {
             sink(x) = source(y);
             sink(y) = t;
 }
+
+void run() {}

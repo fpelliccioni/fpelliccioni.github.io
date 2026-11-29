@@ -10,3 +10,5 @@ void rotate_forward_step(I& f, I& m, I l) {
         if (f == m) m = c;
     } while (c != l);
 }
+
+void run() {}

@@ -9,3 +9,5 @@ triple<I0, I1, O> merge_copy_n(I0 f_i0, DistanceType<I0> n_i0,
     relation_source<I1, I0, R> rs(r);
     return combine_copy_n(f_i0, n_i0, f_i1, n_i1, o, rs);
 }
+
+void run() {}

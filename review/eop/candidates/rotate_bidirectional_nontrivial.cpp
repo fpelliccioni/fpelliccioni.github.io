@@ -11,3 +11,5 @@ I rotate_bidirectional_nontrivial(I f, I m, I l) {
     if (m == p.m0) return p.m1;
     else           return p.m0;
 }
+
+void run() {}

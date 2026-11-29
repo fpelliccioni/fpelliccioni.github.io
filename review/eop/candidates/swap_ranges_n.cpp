@@ -8,3 +8,5 @@ pair<I0, I1> swap_ranges_n(I0 f0, I1 f1, N n) {
     while (count_down(n)) swap_step(f0, f1);
     return pair<I0, I1>(f0, f1);
 }
+
+void run() {}

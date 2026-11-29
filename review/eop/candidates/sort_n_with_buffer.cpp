@@ -12,3 +12,5 @@ I sort_n_with_buffer(I f, DistanceType<I> n, B f_b, R r) {
           sort_n_with_buffer(m, n - h, f_b, r);
     return merge_n_with_buffer(f, h, m, n - h, f_b, r);
 }
+
+void run() {}

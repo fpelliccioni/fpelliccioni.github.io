@@ -12,3 +12,5 @@ DistanceType<F> distance(Domain<F> x, Domain<F> y, F f) {
     }
     return n;
 }
+
+void run() {}

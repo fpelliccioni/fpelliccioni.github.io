@@ -8,3 +8,5 @@ Domain<Op> power_accumulate(Domain<Op> r, Domain<Op> a, I n,
     if (zero(n)) return r;
     return power_accumulate_positive(r, a, n, op);
 }
+
+void run() {}

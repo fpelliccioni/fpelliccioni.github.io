@@ -8,3 +8,5 @@ pair<I, I> combine_ranges(pair<I, I> const& x,
     // Precondition: $x.m1 \in [x.m0, y.m0]$
     return pair<I, I>(rotate(x.m0, x.m1, y.m0), y.m1);
 }
+
+void run() {}

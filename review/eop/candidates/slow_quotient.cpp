@@ -11,3 +11,5 @@ QuotientType<T> slow_quotient(T a, T b)
     }
     return n;
 }
+
+void run() {}

@@ -9,3 +9,5 @@ bool lexicographical_equivalent(I0 f0, I0 l0, I1 f1, I1 l1, R r)
     pair<I0, I1> p = find_mismatch(f0, l0, f1, l1, r);
     return p.m0 == l0 && p.m1 == l1;
 }
+
+void run() {}

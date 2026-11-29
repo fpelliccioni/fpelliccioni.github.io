@@ -19,3 +19,5 @@ int traverse_step(visit& v, C& c) {
                      c = predecessor(c);     return -1;
     }
 }
+
+void run() {}

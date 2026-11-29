@@ -29,3 +29,5 @@ template<typename S>
 IteratorType<S> current(at<S>& p) {
     return p.i;
 }
+
+void run() {}

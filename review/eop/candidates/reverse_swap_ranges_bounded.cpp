@@ -10,3 +10,5 @@ pair<I0, I1>reverse_swap_ranges_bounded(I0 f0, I0 l0,
         reverse_swap_step(l0, f1);
     return pair<I0, I1>(l0, f1);
 }
+
+void run() {}

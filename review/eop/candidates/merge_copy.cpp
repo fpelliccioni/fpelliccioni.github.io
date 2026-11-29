@@ -10,3 +10,5 @@ O merge_copy(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O f_o, R r) {
     relation_source<I1, I0, R> rs(r);
     return combine_copy(f_i0, l_i0, f_i1, l_i1, f_o, rs);
 }
+
+void run() {}

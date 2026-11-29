@@ -16,3 +16,5 @@ collision_point_nonterminating_orbit(Domain<F> const& x, F f) {
     return fast;               // $slow = f^n(x) \wedge fast = f^{2 n + 1}(x)$
     // Postcondition: return value is collision point
 }
+
+void run() {}

@@ -12,3 +12,5 @@ void reverse_bidirectional(I f, I l) {
         f = successor(f);
     }
 }
+
+void run() {}

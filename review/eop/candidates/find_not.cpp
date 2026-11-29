@@ -7,3 +7,5 @@ I find_not(I f, I l, ValueType<I> const& x)
     while (f != l && source(f) == x) f = successor(f);
     return f;
 }
+
+void run() {}

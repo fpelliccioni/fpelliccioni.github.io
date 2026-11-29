@@ -7,3 +7,5 @@ bool is_right_successor(T j) {
     T i = predecessor(j);
     return has_right_successor(i) && right_successor(i) == j;
 }
+
+void run() {}

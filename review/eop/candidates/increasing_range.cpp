@@ -9,3 +9,5 @@ bool increasing_range(I f, I l, R r) {
         f, l,
         complement_of_converse<R>(r));
 }
+
+void run() {}

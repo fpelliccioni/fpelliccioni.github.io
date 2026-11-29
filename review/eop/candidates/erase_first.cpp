@@ -19,3 +19,5 @@ slist_iterator<T> erase_first(slist_iterator<T> i, U& u) {
     slist_node_count = predecessor(slist_node_count);
     return j;
 }
+
+void run() {}

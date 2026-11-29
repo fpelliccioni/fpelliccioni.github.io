@@ -7,3 +7,5 @@ I rotate_indexed_nontrivial(I f, I m, I l) {
     k_rotate_from_permutation_indexed<I> p(f, m, l);
     return rotate_cycles(f, m, l, p);
 }
+
+void run() {}

@@ -69,7 +69,7 @@ function sourceFor(versions) {
 await writeFile(join(out, 'NOTICE.txt'), license.replace(/^\/\/ ?/gm, ''));
 await Promise.all(
   [...definitions].map(([name, versions]) =>
-    writeFile(join(candidates, name + '.cpp'), sourceFor(versions)),
+    writeFile(join(candidates, name + '.cpp'), sourceFor(versions) + '\nvoid run() {}\n'),
   ),
 );
 const imported = options.install ? await install() : existing;

@@ -8,3 +8,5 @@ pair<I, I> advanced_partition_stable_n(I f, DistanceType<I> n, P p) {
                                         underlying_predicate<P>(p));
     return pair<I, I>(original(tmp.m0), original(tmp.m1));
 }
+
+void run() {}

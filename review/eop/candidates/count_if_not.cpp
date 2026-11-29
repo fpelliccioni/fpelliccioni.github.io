@@ -17,3 +17,5 @@ DistanceType<I> count_if_not(I f, I l, P p)
     pre(readable_bounded_range(f, l)) {
     return count_if_not(f, l, p, DistanceType<I>(0));
 }
+
+void run() {}
