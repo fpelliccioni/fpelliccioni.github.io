@@ -16,11 +16,11 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
   let drawing;
   const operations = {
     sequence_internal(data) { return data.properties; },
-    begin() { return 0; },
-    end(data) { return data.length; },
-    equal(a, b) { trace.push(['compare', a, b]); },
-    source(index) { trace.push(['read', index]); },
-    successor(index) { trace.push(['advance', index]); return index + 1; },
+    begin() { return { index: 0 }; },
+    end(data) { return { index: data.length }; },
+    equal(a, b) { trace.push(['compare', a.index, b.index]); },
+    source(it) { trace.push(['read', it.index]); },
+    successor(it) { trace.push(['advance', it.index]); return { index: it.index + 1 }; },
     log_predicate_call_internal(...args) { trace.push(args); },
   };
   const open = () => createSession(
@@ -52,28 +52,29 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     assert.equal(beforeRange.data.length, 5);
     assert.equal(beforeRange.f, undefined);
     const beforeCall = await step('auto const result = find_if(f, l, even);');
-    assert.equal(beforeCall.f, 0);
-    assert.equal(beforeCall.l, 5);
+    assert.equal(beforeCall.f.index, 0);
+    assert.equal(beforeCall.l.index, 5);
     const condition = 'while (f != l && !p(source(f)))';
     const advance = 'f = successor(f);';
 
+    await step('I f = first;');
     await step(condition);
     assert.deepEqual(trace, []);
     const first = await step(advance);
     assert.deepEqual(trace, [['compare', 0, 5], ['read', 0], ['even', 1, false]]);
-    assert.equal(first.f, 0);
+    assert.equal(first.f.index, 0);
 
-    assert.equal((await step(condition)).f, 1);
+    assert.equal((await step(condition)).f.index, 1);
     assert.deepEqual(trace.at(-1), ['advance', 0]);
     await step(advance);
     await step(condition);
-    assert.equal((await step('return f;')).f, 2);
+    assert.equal((await step('return f;')).f.index, 2);
 
     const finished = await session.next();
     assert.ifError(finished.error);
     assert.equal(finished.done, true);
-    assert.equal(drawing.f, 0);
-    assert.equal(drawing.result, 2);
+    assert.equal(drawing.f.index, 0);
+    assert.equal(drawing.result.index, 2);
     assert.deepEqual(trace.slice(4), [
       ['compare', 1, 5], ['read', 1], ['even', 3, false], ['advance', 1],
       ['compare', 2, 5], ['read', 2], ['even', 8, true],

@@ -450,7 +450,7 @@ var repo = LabLibrary.repo;
               currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es,
             );
           } else {
-            quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope);
+            quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope, es);
           }
         } else {
           var prefix = invisibleCode();
@@ -592,6 +592,12 @@ var repo = LabLibrary.repo;
     editor.addEventListener(name, updateEditor);
   });
   var functionHelp = {
+    Iterator: ['Concept que requiere comparar posiciones y actualizar un iterador con successor.', 'Concept requiring position comparison and iterator assignment from successor.'],
+    Readable: ['Concept que requiere leer el valor de una posición con source.', 'Concept requiring the value at a position to be readable with source.'],
+    EqualityComparable: ['Concept que requiere que == y != produzcan resultados comprobables como condiciones.', 'Concept requiring == and != to yield results usable as conditions.'],
+    ValueType: ['ValueType<I> obtiene el tipo del valor leído a través de I.', 'ValueType<I> extracts the type read through I.'],
+    readable_bounded_range: ['Comprueba que los extremos pertenezcan a la misma secuencia y delimiten un rango válido [f, l). Admite un rango vacío.', 'Checks that both iterators belong to the same sequence and delimit a valid [f, l) range. An empty range is valid.'],
+    all_of: ['Comprueba que el predicado se cumpla para todos los valores de [f, l).', 'Checks that every value in [f, l) satisfies the predicate.'],
     Iter: ['Iter<T> representa una posición en una secuencia de elementos T. El iterador de fin delimita el rango y no se puede leer.', 'Iter<T> represents a position in a sequence of T values. The end iterator delimits the range and cannot be read.'],
     Seq: ['Seq<T> es una secuencia visualizable de elementos T.', 'Seq<T> is a visualizable sequence of T values.'],
     ForwardIterator: ['Iterador que avanza y permite recorrer de nuevo el mismo rango.', 'An iterator that advances and supports repeated traversal of the same range.'],
@@ -736,7 +742,7 @@ var repo = LabLibrary.repo;
     var definition = Object.hasOwn(functionSources, name) ? functionSources[name].trim() : '';
     if (!description && !definition) return;
 
-    var signature = docs?.[2] || definition.split('\n')[0].replace(/\s*\{\s*$/, '');
+    var signature = (cppPilot && LabCppPilot.signatureFor(name)) || docs?.[2] || definition.split('\n')[0].replace(/\s*\{\s*$/, '');
     var references = bookReferences[name] || [];
     helpText.textContent = [signature || name, description, ...references].filter(Boolean).join('\n');
     helpExample.hidden = !exampleNames.includes(name);
@@ -744,7 +750,7 @@ var repo = LabLibrary.repo;
     else helpExample.href = exampleUrl(name).href;
     helpOrigin = area;
     tooltip.hidden = false;
-    closeHelp.focus({ preventScroll: true });
+    if (!cppPilot || area !== editor) closeHelp.focus({ preventScroll: true });
     tooltip.style.left = Math.max(8, Math.min(event.clientX + 12, innerWidth - tooltip.offsetWidth - 8)) + 'px';
     tooltip.style.top = (event.clientY + tooltip.offsetHeight + 20 < innerHeight
       ? event.clientY + 16

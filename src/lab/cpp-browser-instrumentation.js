@@ -65,9 +65,12 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     node.name === name && node.kind === 'FunctionTemplateDecl' && userDeclaration(node),
   )?.inner.find(node => node.kind === 'FunctionDecl');
   const run = tree.inner.find(node => node.name === 'run' && node.kind === 'FunctionDecl' && userDeclaration(node));
-  const [loop, result, ...extra] = body(algorithm)?.inner ?? [];
-  if (loop?.kind !== 'WhileStmt' || loop.inner.length !== 2 || result?.kind !== 'ReturnStmt' || extra.length) {
-    throw new Error('The pilot expects the search algorithm to have a while loop followed by a return.');
+  const statements = body(algorithm)?.inner ?? [];
+  const [loop, result] = statements.slice(-2);
+  const initializers = statements.slice(0, -2);
+  if (loop?.kind !== 'WhileStmt' || loop.inner.length !== 2 || result?.kind !== 'ReturnStmt' ||
+      initializers.some(node => node.kind !== 'DeclStmt')) {
+    throw new Error('The pilot expects declarations, a while loop, and a return in the search algorithm.');
   }
   const [condition, advance] = loop.inner;
   insert(begin(condition), `(::lab::checkpoint(${begin(loop)}, ${source.slice(0, begin(advance)).trimEnd().length}), (`);
@@ -92,7 +95,10 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
   }
   for (const contract of contracts.filter(clause => clause.kind === 'pre')) {
-    insert(begin(loop), assertion(contract));
+    insert(begin(statements[0]), assertion(contract));
+  }
+  for (const initializer of initializers) {
+    insert(begin(initializer), probe(begin(initializer), semicolon(initializer)));
   }
   insert(begin(result), probe(begin(result), semicolon(result)));
   const posts = contracts.filter(clause => clause.kind === 'post');
@@ -102,21 +108,24 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     insert(after, ' ' + posts.map(assertion).join('') + 'return lab_contract_result;');
   }
 
-  const statements = body(run)?.inner ?? [];
-  const data = statements.find(node => node.inner?.[0]?.name === 'data');
-  const selected = statements.find(node => node.inner?.[0]?.name === 'result');
+  const demoStatements = body(run)?.inner ?? [];
+  const data = demoStatements.find(node => node.inner?.[0]?.name === 'data');
+  const selected = demoStatements.find(node => node.inner?.[0]?.name === 'result');
   let call = selected?.inner[0]?.inner[0];
-  while (call?.kind === 'ImplicitCastExpr') call = call.inner[0];
+  while (call?.kind === 'ImplicitCastExpr' || call?.kind === 'ExprWithCleanups') call = call.inner[0];
   if (!data || call?.kind !== 'CallExpr' || call.inner.length !== 4) {
     throw new Error('The pilot expects run() to declare data and assign the three-argument search to result.');
   }
-  for (const statement of statements) {
+  for (const statement of demoStatements) {
     insert(begin(statement), probe(begin(statement), semicolon(statement)));
   }
   insert(semicolon(data), ' ::lab::register_sequence(data);');
   insert(semicolon(selected), ' ::lab::result_at(result.position);');
-  insert(begin(call.inner[3]), '::lab::observe(');
-  insert(end(call.inner[3]), ')');
+  const usesPredicate = name === 'find_if' || name === 'find_if_not';
+  if (usesPredicate) {
+    insert(begin(call.inner[3]), '::lab::observe(');
+    insert(end(call.inner[3]), ')');
+  }
 
   // Apply same-position insertions in declaration order.
   let generated = '';

@@ -1,4 +1,11 @@
 /*! EoP search examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
+import { instantiateSearch } from './cpp-runtime.js';
+import find from './cpp/find.cpp';
+import findExample from './cpp/find_demo.cpp';
+import findBinary from './cpp/find.wasm';
+import findNot from './cpp/find_not.cpp';
+import findNotExample from './cpp/find_not_demo.cpp';
+import findNotBinary from './cpp/find_not.wasm';
 import findIf from './cpp/find_if.cpp';
 import findIfExample from './cpp/find_if_demo.cpp';
 import findIfBinary from './cpp/find_if.wasm';
@@ -8,12 +15,15 @@ import findIfNotBinary from './cpp/find_if_not.wasm';
 
 function searchExample(algorithm, example, binary) {
   return {
+    algorithm,
     source: algorithm + '\n' + example,
-    open: (initialize, draw) => createSearchSession(binary, initialize, draw),
+    binary,
   };
 }
 
 const examples = new Map([
+  ['find', searchExample(find, findExample, findBinary)],
+  ['find_not', searchExample(findNot, findNotExample, findNotBinary)],
   ['find_if', searchExample(findIf, findIfExample, findIfBinary)],
   ['find_if_not', searchExample(findIfNot, findIfNotExample, findIfNotBinary)],
 ]);
@@ -22,10 +32,15 @@ export function sourceFor(name) {
   return examples.get(name)?.source;
 }
 
-export function createSession(name, initialize, draw) {
+export function signatureFor(name) {
+  return examples.get(name)?.algorithm.split('\n')
+    .find(line => line.startsWith(`I ${name}(`))?.replace(/\s*\{\s*$/, '');
+}
+
+export async function createSession(name, initialize, draw, es) {
   const example = examples.get(name);
   if (!example) throw new Error('Unknown C++ example: ' + name);
-  return example.open(initialize, draw);
+  return visualizeSession(await instantiateSearch(example.binary, 'even'), initialize, draw, es);
 }
 
 export function supported() {
@@ -43,6 +58,10 @@ function searchVisualization(initialize) {
   });
 
   let start;
+  function iteratorAt(index) {
+    return Object.assign(Object.create(Object.getPrototypeOf(start)), start, { index });
+  }
+
   const effects = {
     sequence(values) {
       properties.data = operations.sequence_internal(
@@ -55,13 +74,12 @@ function searchVisualization(initialize) {
     },
     end_position() { properties.l = operations.end(properties.data, 'l'); },
     result_ready(index) {
-      properties.result = index === undefined ? properties.f
-        : Object.assign(Object.create(Object.getPrototypeOf(start)), start, { index });
+      properties.result = iteratorAt(index);
       properties.f = start;
     },
-    compare() { operations.equal(properties.f, properties.l); },
-    read() { operations.source(properties.f); },
-    advance() { properties.f = operations.successor(properties.f); },
+    compare(first, last) { operations.equal(iteratorAt(first), iteratorAt(last)); },
+    read(index) { operations.source(iteratorAt(index)); },
+    advance(index) { properties.f = operations.successor(iteratorAt(index)); },
     predicate(value, result, name = 'even') {
       operations.log_predicate_call_internal(name, value, Boolean(result));
     },
@@ -71,7 +89,6 @@ function searchVisualization(initialize) {
 
 export async function createBrowserSession(name, source, initialize, draw, workerUrl, es) {
   const worker = new Worker(workerUrl, { type: 'module' });
-  let done = false;
   function request(message, timeout) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -92,90 +109,51 @@ export async function createBrowserSession(name, source, initialize, draw, worke
     throw error;
   }
 
+  return visualizeSession({
+    async next() {
+      const event = await request({ type: 'next' }, 4000);
+      if (event.done) worker.terminate();
+      return event;
+    },
+    async close() {
+      worker.terminate();
+    },
+  }, initialize, draw, es);
+}
+
+function visualizeSession(runtime, initialize, draw, es) {
   const { effects, scope } = searchVisualization(initialize);
+  let done = false;
+
   return {
     async next() {
       if (done) return { done: true };
       try {
-        const event = await request({ type: 'next' }, 4000);
+        const event = await runtime.next();
         for (const [name, ...args] of event.effects) effects[name](...args);
         draw(scope);
-        if (event.done) {
-          done = true;
-          worker.terminate();
-        }
+        done = Boolean(event.done);
         if (!event.error) return { done: event.done, point: event.point, scope };
         const { name, message, post, line, point } = event.error;
         if (name === 'LabContractError') {
           const label = es ? (post ? 'Postcondición incumplida' : 'Precondición incumplida')
             : (post ? 'Postcondition failed' : 'Precondition failed');
-          return { done: true, point, error: Object.assign(
-            new Error(label + (es ? ' · línea ' : ' · line ') + line), { name },
-          ) };
+          return {
+            done: true,
+            point,
+            error: Object.assign(new Error(label + (es ? ' · línea ' : ' · line ') + line), { name }),
+          };
         }
         return { done: true, error: new Error(message) };
       } catch (error) {
         done = true;
-        worker.terminate();
+        await runtime.close();
         return { done: true, error };
       }
     },
     async close() {
       done = true;
-      worker.terminate();
-    },
-  };
-}
-
-async function createSearchSession(binary, initialize, draw) {
-  const { effects, scope } = searchVisualization(initialize);
-  let publish;
-  let pause;
-  let running;
-  let done = false;
-  let closed = false;
-  const imports = {
-    checkpoint: new WebAssembly.Suspending((start, end) => {
-      draw(scope);
-      return new Promise((resolve, reject) => {
-        pause = { resolve, reject };
-        publish({ point: { start, end }, scope });
-      });
-    }),
-    ...effects,
-    sequence(pointer, size) {
-      effects.sequence(new Int32Array(instance.exports.memory.buffer, pointer, size));
-    },
-  };
-  const { instance } = await WebAssembly.instantiate(binary, { env: imports });
-  const run = WebAssembly.promising(instance.exports.run_pilot);
-
-  async function execute() {
-    let error;
-    try {
-      await run();
-      if (!closed) draw(scope);
-    } catch (cause) {
-      if (!closed) error = cause;
-    } finally {
-      done = true;
-      pause = undefined;
-      publish({ done, error });
-    }
-  }
-
-  return {
-    next() {
-      if (done || closed) return Promise.resolve({ done: true });
-      const event = new Promise((resolve) => { publish = resolve; });
-      if (!running) running = execute();
-      else pause.resolve();
-      return event;
-    },
-    async close() {
-      closed = true;
-      pause?.reject(new Error('Session closed'));
-      await running;
+      await runtime.close();
     },
   };
 }

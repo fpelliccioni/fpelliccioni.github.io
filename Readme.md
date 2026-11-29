@@ -203,8 +203,8 @@ the website: their definitions and examples continue to load from GitHub.
 
 Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
 the TypeScript and C++ buttons. The same buttons work in the EoP reader on
-pages 94 and 95. The first C++ examples are `find_if` and `find_if_not`; their
-implementations follow the
+pages 94 and 95. The C++ examples `find`, `find_not`, `find_if`, and
+`find_if_not` follow the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
 with standard concepts and a separate `void run()` example. C++ execution
 requires WebAssembly JSPI. The lab keeps the C++ preference when you open an
@@ -216,9 +216,9 @@ a structured binding, and `even`, which the lab counts as a predicate. The
 resulting iterator stays visible after `run()` finishes.
 
 Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
-The build uses C++26 when supported and C++23 otherwise. It reads the Clang AST and inserts probes into generated headers for the
-algorithm and the example. The probes carry spans from the original
-source. Use `CXX` and `WASM_LD` to select the tools. The regular site build
+The build uses C++26 when supported and C++23 otherwise. It transforms the code
+and adds probes using the same Clang AST instrumentation as the browser worker.
+The probes carry spans from the original source. Use `CXX` and `WASM_LD` to select the tools. The regular site build
 bundles the resulting WebAssembly module without requiring a C++ toolchain.
 
 #### Browser compilation experiment
