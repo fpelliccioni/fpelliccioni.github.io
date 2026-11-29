@@ -2,6 +2,7 @@ import { runClang } from './cpp-toolchain/bundle.js';
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
 import stdlib from './cpp/stdlib.hpp';
 import visualizer from './cpp/visualizer.hpp';
+import { instantiateSearch } from './cpp-runtime.js';
 
 const flags = ['clang++', '--target=wasm32-unknown-unknown', '-std=c++26'];
 
@@ -40,62 +41,17 @@ async function compile(name, source) {
   return { binary: output['output.wasm'], predicate: generated.predicate };
 }
 
-let effects = [];
-let advance;
-let run;
-let contractDepth = 0;
-function publish(event) {
-  self.postMessage({ ...event, effects });
-  effects = [];
-}
-
-async function prepare({ binary, predicate }) {
-  let sequencePointer;
-  const effect = (name, ...args) => { if (contractDepth === 0) effects.push([name, ...args]); };
-  const { instance } = await WebAssembly.instantiate(binary, { env: {
-    checkpoint: new WebAssembly.Suspending((start, end) => {
-      if (contractDepth) return;
-      return new Promise(resolve => {
-        advance = resolve;
-        publish({ type: 'step', point: { start, end } });
-      });
-    }),
-    sequence(pointer, size) {
-      if (contractDepth === 0) sequencePointer = pointer;
-      effect('sequence', Array.from(new Int32Array(instance.exports.memory.buffer, pointer, size)));
-    },
-    begin_position: () => effect('begin_position'),
-    end_position: () => effect('end_position'),
-    result_at: pointer => effect('result_ready', (pointer - sequencePointer) / Int32Array.BYTES_PER_ELEMENT),
-    compare: () => effect('compare'),
-    read: () => effect('read'),
-    advance: () => effect('advance'),
-    predicate: (value, result) => effect('predicate', value, result, predicate),
-    contract_begin: () => { ++contractDepth; },
-    contract_end: () => { --contractDepth; },
-    contract_failure(post, line, start, end) {
-      throw Object.assign(new Error(), { name: 'LabContractError', post, line, point: { start, end } });
-    },
-  } });
-  run = WebAssembly.promising(instance.exports.run_pilot);
-}
-
+let session;
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      await prepare(await compile(data.name, data.source));
-      publish({ type: 'ready' });
-    } else if (advance) {
-      const resume = advance;
-      advance = undefined;
-      resume();
+      const { binary, predicate } = await compile(data.name, data.source);
+      session = await instantiateSearch(binary, predicate);
+      self.postMessage({ type: 'ready' });
     } else {
-      await run();
-      publish({ type: 'step', done: true });
+      self.postMessage({ type: 'step', ...await session.next() });
     }
   } catch (error) {
-    const { name, message, post, line, point } = error;
-    publish({ type: data.type === 'compile' ? 'compileError' : 'step', done: true,
-      error: { name, message, post, line, point } });
+    self.postMessage({ done: true, effects: [], error: { message: error.message } });
   }
 };

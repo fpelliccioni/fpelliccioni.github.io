@@ -6,11 +6,10 @@ extern "C" {
 [[clang::import_name("sequence")]] void sequence(int const* data, int size);
 [[clang::import_name("begin_position")]] void begin_position();
 [[clang::import_name("end_position")]] void end_position();
-[[clang::import_name("result_ready")]] void result_ready();
 [[clang::import_name("result_at")]] void result_at(int const* position);
-[[clang::import_name("compare")]] void compare();
-[[clang::import_name("read")]] void read();
-[[clang::import_name("advance")]] void advance();
+[[clang::import_name("compare")]] void compare(int const* f, int const* l);
+[[clang::import_name("read")]] void read(int const* position);
+[[clang::import_name("advance")]] void advance(int const* position);
 [[clang::import_name("predicate")]] void predicate(int value, bool result);
 [[clang::import_name("contract_begin")]] void contract_begin();
 [[clang::import_name("contract_end")]] void contract_end();
@@ -27,20 +26,27 @@ void check_contract(Condition condition, bool post, int line, int start, int end
 
 struct Position {
     int const* position;
+    int const* first;
+    int const* last;
 
-    friend bool operator!=(Position f, Position l) {
-        compare();
-        return f.position != l.position;
+    friend bool operator==(Position f, Position l) {
+        compare(f.position, l.position);
+        return f.position == l.position;
     }
 
     friend int source(Position f) {
-        read();
+        read(f.position);
         return *f.position;
     }
 
     friend Position successor(Position f) {
-        advance();
-        return {f.position + 1};
+        advance(f.position);
+        return {f.position + 1, f.first, f.last};
+    }
+
+    friend bool readable_bounded_range(Position f, Position l) {
+        return f.first == l.first && f.last == l.last
+            && f.first <= f.position && f.position <= l.position && l.position <= f.last;
     }
 };
 
@@ -65,13 +71,13 @@ T&& declval();
 template<unsigned long N>
 lab::Position begin(int const (&data)[N]) {
     lab::begin_position();
-    return {data};
+    return {data, data, data + N};
 }
 
 template<unsigned long N>
 lab::Position end(int const (&data)[N]) {
     lab::end_position();
-    return {data + N};
+    return {data + N, data, data + N};
 }
 
 template<typename I>
@@ -80,8 +86,14 @@ using ValueType = decltype(source(lab::declval<I>()));
 template<typename I>
 concept Readable = requires(I i) { source(i); };
 
+template<typename T>
+concept EqualityComparable = requires(T const& a, T const& b) {
+    (a == b) ? 0 : 1;
+    (a != b) ? 0 : 1;
+};
+
 template<typename I>
-concept Iterator = requires(I i) { i != i; successor(i); };
+concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
 
 template<typename P, typename T>
 concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };

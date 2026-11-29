@@ -26,6 +26,7 @@ test('C++ find_if steps through the example and algorithm using standard lab hel
     await next('auto const [f, l] = rng(data);');
     await page.locator('svg [data-copy-value="data"]').getByText('8', { exact: true }).waitFor();
     await next('auto const result = find_if(f, l, even);');
+    await next('I f = first;');
     await next('while (f != l && !p(source(f)))');
     await next('f = successor(f);');
     assert.match(await page.locator('#hg-right-b-b-data').inputValue(), /even\(1\)/);
@@ -93,12 +94,19 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
 
     const examples = page.locator('#book-examples');
-    await examples.getByRole('button', { name: 'find', exact: true }).click();
-    await lab.locator('#currentAlgorithm').filter({ hasText: /^find$/ }).waitFor({ state: 'attached' });
+    for (const name of ['find', 'find_not']) {
+      await examples.getByRole('button', { name, exact: true }).click();
+      await lab.locator('#currentAlgorithm').filter({ hasText: new RegExp('^' + name + '$') }).waitFor({ state: 'attached' });
+      await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+      assert.match(await lab.locator('#codeArea').inputValue(), new RegExp('I ' + name + '\\('));
+      assert.match(await lab.locator('#codeArea').inputValue(), /pre\(readable_bounded_range/);
+    }
+    await examples.getByRole('button', { name: 'for_each', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^for_each$/ }).waitFor({ state: 'attached' });
     const fallback = languages.getByRole('button', { name: 'C++', exact: true });
     await fallback.waitFor();
     assert.equal(await fallback.isDisabled(), true);
-    assert.match(await lab.locator('#codeArea').inputValue(), /function find</);
+    assert.match(await lab.locator('#codeArea').inputValue(), /function for_each</);
     await examples.getByRole('button', { name: 'find_if', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.equal(await page.locator('#book-page').inputValue(), '94');
@@ -110,7 +118,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     await page.getByRole('button', { name: 'Página siguiente' }).click();
     await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
-    assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I f, I l, P p\)/);
+    assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I const first, I const l, P const p\)/);
     await lab.locator('#startButton:enabled').click();
     const step = lab.locator('#stepButton');
     await step.waitFor();
@@ -167,8 +175,8 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     const caret = await editor.evaluate(node => node.selectionStart);
     await editor.pressSequentially('// ');
     assert.equal(await editor.inputValue(), initial.slice(0, caret) + '// ' + initial.slice(caret));
-    const original = initial.replace('1, 3, 8', '1, 4, 8');
-    const withContracts = (clauses) => original.replace('P p) {', 'P p)\n    ' + clauses + ' {');
+    const original = initial.replace(/^    (pre|post)\(.*\)\n/gm, '').replace('1, 3, 8', '1, 4, 8');
+    const withContracts = (clauses) => original.replace('P const p)\n{', 'P const p)\n    ' + clauses + '\n{');
     async function run(source) {
       if (await page.locator('#editButton').isEnabled()) await page.locator('#editButton').click();
       await editor.fill(source);
@@ -192,15 +200,15 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     assert.match(normal, /even\(4\) = true/);
     assert.doesNotMatch(normal, /even\(8\)/);
 
-    await run(withContracts('pre(f != l && !p(source(f)))\n    post(r: !(r != l) || p(source(r)))'));
+    await run(withContracts('pre(first != l && !p(source(first)))\n    post(r: !(r != l) || p(source(r)))'));
     assert.equal(await error.isVisible(), false);
     assert.equal(await log.inputValue(), normal);
     assert.equal(await page.locator('#hg-right-x-b').innerText(), counters);
     assert.equal(await page.locator('#hg-right-y').innerText(), '');
 
-    await run(withContracts('pre(p(source(f)))'));
+    await run(withContracts('pre(p(source(first)))'));
     assert.match(await error.innerText(), /Precondición incumplida · línea 4/);
-    assert.equal(await highlighted.textContent(), 'pre(p(source(f)))');
+    assert.equal(await highlighted.textContent(), 'pre(p(source(first)))');
     assert.doesNotMatch(await log.inputValue(), /even\(/);
 
     await run(withContracts('post(r: !p(source(r)))'));
@@ -215,6 +223,69 @@ test('the editable C++ pilot compiles in the browser and evaluates contracts qui
     assert.match(await error.innerText(), /use of undeclared identifier 'does_not_exist'/i);
     assert.equal(await step.isVisible(), false);
     assert.equal(await editor.getAttribute('readonly'), null);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('value searches check the range and first matching position in the C++ lab', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const error = page.locator('#loadError');
+    const step = page.locator('#stepButton');
+    const mark = page.locator('#codeHighlight mark');
+
+    async function run() {
+      await start.click();
+      await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+      for (let i = 0; i < 24 && await step.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+      }
+    }
+
+    for (const [name, requestedIndex] of [['find', 1], ['find_not', 2]]) {
+      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp', base).href);
+      await start.waitFor();
+      const source = await editor.inputValue();
+      assert.match(source, /requires Readable<I> && EqualityComparable<ValueType<I>>/);
+      assert.match(source, /pre\(readable_bounded_range\(first, l\)\)/);
+      assert.match(source, /post\(r: contracts::all_of\(first, r,/);
+      await run();
+      assert.equal(await error.isVisible(), false);
+      await page.locator('#sequence').getByText('result', { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => iterators_int.result.index), requestedIndex);
+      assert.equal(await page.locator('#hg-right-y').innerText(), '');
+      const operations = await page.locator('#hg-right-b-b-data').inputValue();
+      assert.equal(operations.match(/source\(/g)?.length, requestedIndex + 1);
+    }
+
+    await page.goto(new URL('/algoritmos/?snippet=find&impl=cpp', base).href);
+    await start.waitFor();
+    const original = await editor.inputValue();
+
+    for (const [call, expectedIndex] of [['find(f, l, 10)', 4], ['find(f, f, 9)', 0]]) {
+      await editor.fill(original.replace('find(f, l, 9)', call));
+      await run();
+      assert.equal(await error.isVisible(), false);
+      assert.equal(await page.evaluate(() => iterators_int.result.index), expectedIndex);
+      await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    }
+
+    await editor.fill(original.replace('find(f, l, 9)', 'find(l, f, 9)'));
+    await run();
+    assert.match(await error.innerText(), /Precondición incumplida/);
+    assert.equal(await mark.textContent(), 'pre(readable_bounded_range(first, l))');
+    assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /source\(/);
+
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await editor.fill(original.replace('return f;', 'return successor(f);').replace('{3, 9, 5, 9}', '{3, 9, 9, 5}'));
+    await run();
+    assert.match(await error.innerText(), /Postcondición incumplida/);
+    assert.match(await mark.textContent(), /^post\(r: contracts::all_of/);
   } finally {
     await browser.close();
   }
