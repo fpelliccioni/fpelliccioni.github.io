@@ -21,8 +21,8 @@ test('mobile EoP keeps C++ syntax colors while stepping', async () => {
     await start.waitFor();
     const functionColor = await color(token(editor, 'function', 'find_if_not'));
     const colors = await Promise.all([
-      color(token(editor, 'keyword', 'requires')),
-      color(token(editor, 'type-name', 'Readable')),
+      color(token(editor, 'keyword', 'template')),
+      color(token(editor, 'type-name', 'ReadableIterator')),
       color(token(editor, 'contract', 'pre')),
     ]);
     assert.equal(new Set([...colors, functionColor]).size, 4);

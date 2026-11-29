@@ -1,5 +1,4 @@
-template<typename I>
-    requires Iterator<I>
+template<Iterator I>
 void increment(I& x) {
     // Precondition: $\func{successor}(x)$ is defined
     x = successor(x);

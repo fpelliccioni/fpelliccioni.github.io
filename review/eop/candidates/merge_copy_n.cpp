@@ -1,5 +1,5 @@
-template<typename I0, typename I1, typename O, typename R>
-    requires Readable<I0> && Iterator<I0> && Readable<I1> && Iterator<I1> && Writable<O> && Iterator<O> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>>
+template<ReadableIterator I0, ReadableIterator I1, typename O, typename R>
+    requires Writable<O> && Iterator<O> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>>
 triple<I0, I1, O> merge_copy_n(I0 f_i0, DistanceType<I0> n_i0,
                                I1 f_i1, DistanceType<I1> n_i1,
                                O o, R r) {

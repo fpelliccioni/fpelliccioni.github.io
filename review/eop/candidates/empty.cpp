@@ -11,8 +11,7 @@ bool empty(W const& x) {
     return begin(x) == end(x);
 }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 bool empty(counted_range<I>& x) { return size(x) == 0; }
 
 template<typename T>

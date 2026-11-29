@@ -160,6 +160,12 @@ concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
 template<typename I>
 concept BidirectionalIterator = Iterator<I> && requires(I i) { i = predecessor(i); };
 
+template<typename I>
+concept ReadableIterator = Readable<I> && Iterator<I>;
+
+template<typename I>
+concept ReadableBidirectionalIterator = Readable<I> && BidirectionalIterator<I>;
+
 template<typename P, typename T>
 concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };
 

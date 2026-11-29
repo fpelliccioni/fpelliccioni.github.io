@@ -16,12 +16,10 @@ const pointer(T) begin(array_k<k, T> const& x) {
     return addressof(x.a[0]);
 }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 I begin(bounded_range<I> const& x) { return x.f; }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 I begin(counted_range<I> const& x) { return x.f; }
 
 template<typename S>

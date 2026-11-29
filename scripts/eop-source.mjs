@@ -140,6 +140,36 @@ function constraints(requirements) {
     .join(' && ');
 }
 
+export function constrainIteratorTemplates(source) {
+  return source.replace(
+    /^template<(typename \w+(?:, typename \w+)*)>\n([ \t]+)requires ([^\n]+)\n/gm,
+    (header, parameters, indent, clause) => {
+      if (clause.includes('||')) return header;
+      const terms = clause.split(' && ');
+      const declared = new Set();
+      const constrained = parameters.split(', ').map(parameter => {
+        const name = parameter.slice('typename '.length);
+        const readable = terms[0] === `Readable<${name}>`;
+        const iterator = terms[Number(readable)]?.match(/^(Iterator|BidirectionalIterator)<(\w+)>$/);
+        const callable = terms[0]?.match(/^(UnaryPredicate|UnaryProcedure|Relation)<(\w+), ValueType<(\w+)>>$/);
+        let constraint;
+        if (iterator?.[2] === name) {
+          constraint = (readable ? 'Readable' : '') + iterator[1];
+          terms.splice(0, readable ? 2 : 1);
+        } else if (callable?.[2] === name && declared.has(callable[3])) {
+          constraint = `${callable[1]}<ValueType<${callable[3]}>>`;
+          terms.shift();
+        }
+        declared.add(name);
+        return constraint ? `${constraint} ${name}` : parameter;
+      });
+      if (constrained.join(', ') === parameters) return header;
+      return `template<${constrained.join(', ')}>\n` +
+        (terms.length ? `${indent}requires ${terms.join(' && ')}\n` : '');
+    },
+  );
+}
+
 function upgradeHeader(header) {
   const requires = /\brequires\s*\(/.exec(header);
   if (requires) {
@@ -157,10 +187,11 @@ function upgradeHeader(header) {
       constraints(header.slice(start, end - 1)) +
       header.slice(end);
   }
-  return typeCalls(header)
+  const modern = typeCalls(header)
     .replace(/\bconst ((?:[\w:]+)(?:<[^<>]+>)?)\s*([&*])/g, '$1 const$2')
     .replace(/\n(\w+)\n(\w+\()/g, '\n$1 $2')
     .replace(/,\s+typename/g, ', typename');
+  return constrainIteratorTemplates(modern);
 }
 
 function contractExpression(value) {

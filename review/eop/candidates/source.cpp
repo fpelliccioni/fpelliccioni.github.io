@@ -22,8 +22,7 @@ T const& source(tree_coordinate<T> c) {
     return source(c.ptr).value;
 }
 
-template<typename I>
-    requires Iterator<I>
+template<Iterator I>
 const UnderlyingType<ValueType<I>>& source(underlying_iterator<I> const& x) {
   return underlying_ref(source(x.i));
 }

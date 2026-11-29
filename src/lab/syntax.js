@@ -9,9 +9,10 @@ Prism.manual = true;
 
 const contract = /\b(?:pre|post|contract_assert)(?=\s*[([])/;
 const genericType = /\b[A-Z][A-Za-z_\d]*(?=\s*<)/;
+const iteratorConcept = /\b(?:Iterator|BidirectionalIterator|ReadableIterator|ReadableBidirectionalIterator)\b/;
 Prism.languages.insertBefore('cpp', 'class-name', {
   'template-parameter': {
-    pattern: /(\b(?:class|typename)\s+)[A-Z]\w*(?=\s*[,=>])/,
+    pattern: new RegExp(`((?:\\b(?:class|typename)|${iteratorConcept.source}|\\b(?:UnaryPredicate|UnaryProcedure|Relation)<ValueType<\\w+>>)\\s+)[A-Z]\\w*(?=\\s*[,=>])`),
     lookbehind: true,
   },
 });
@@ -20,6 +21,7 @@ Prism.languages.insertBefore('cpp', 'keyword', {
   'type-name': [
     /\b(?:auto|bool|char(?:8_t|16_t|32_t)?|double|float|int|long|short|signed|unsigned|void|wchar_t|size_t|ptrdiff_t|u?int(?:8|16|32|64)_t)\b/,
     /\b(?:array|vector|pair|tuple|optional|span|variant)(?=\s*<)/,
+    iteratorConcept,
     genericType,
   ],
 });

@@ -1,5 +1,5 @@
-template<typename I, typename Op, typename F>
-    requires Iterator<I> && BinaryOperation<Op> && UnaryFunction<F> && SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
+template<Iterator I, typename Op, typename F>
+    requires BinaryOperation<Op> && UnaryFunction<F> && SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
 Domain<Op> reduce(I f, I l, Op op, F fun, Domain<Op> const& z) {
     // Precondition: $\property{bounded\_range}(f, l)$
     // Precondition: $\property{partially\_associative}(op)$
@@ -17,8 +17,8 @@ Domain<Op> reduce(I f, I l, Op op, Domain<Op> const& z)
     return reduce_nonempty(f, l, op);
 }
 
-template<typename I>
-    requires Readable<I> && Iterator<I> && AdditiveMonoid<ValueType<I>>
+template<ReadableIterator I>
+    requires AdditiveMonoid<ValueType<I>>
 ValueType<I> reduce(I f, I l)
     pre(readable_bounded_range(f, l)) {
     typedef ValueType<I> T;
