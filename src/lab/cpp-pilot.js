@@ -1,36 +1,27 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
 import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
-import { cppDebuggerSource, expandCppIncludes, hasCppIncludes } from './cpp-includes.js';
+import { cppDebuggerSource, splitCppSource } from './cpp-includes.js';
 import draftIndex from './eop-drafts.json' with { type: 'json' };
 import examples from 'cpp-example-assets';
 
 export const draftNames = Object.keys(draftIndex);
-export { hasCppIncludes };
+export { splitCppSource };
 
 export function draftNameFor(name) {
   const candidate = Object.hasOwn(examples, name) ? cppExamples[name].algorithmName ?? name : name;
   return Object.hasOwn(draftIndex, candidate) ? candidate : undefined;
 }
 
-async function readDraft(filename, signal) {
-  const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + __EOP_DRAFT_ASSET_VERSION__, { signal });
+async function readDraft(filename) {
+  const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + __EOP_DRAFT_ASSET_VERSION__);
   if (!response.ok) throw new Error('Could not load ' + filename);
   return response.text();
 }
 
 export async function draftSourceFor(name, example = name) {
   const parts = await Promise.all([readDraft(name + '.cpp'), readDraft(example + '__run.cpp')]);
-  return parts.map(part => part.trimEnd()).join('\n\n') + '\n';
-}
-
-export function expandDraftSource(name, source, signal) {
-  return expandCppIncludes(source, filename => {
-    if (!Object.hasOwn(draftIndex, filename.slice(0, -4))) {
-      throw new Error('Unknown @include file: ' + filename);
-    }
-    return readDraft(filename, signal);
-  }, name + '.cpp');
+  return splitCppSource(parts.map(part => part.trimEnd()).join('\n\n') + '\n');
 }
 
 export function sourceFor(name) {
@@ -159,11 +150,17 @@ async function browserCache(workerUrl, input) {
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     const cache = await caches.open('lab-cpp-programs-v1');
     const key = '/assets/js/algorithms/cpp-cache/' + hash + '.wasm';
+    const saved = await cache.match(key);
+    const bytes = saved && new Uint8Array(await saved.arrayBuffer());
+    const separator = bytes?.indexOf(10) ?? -1;
     return {
-      binary: await (await cache.match(key))?.arrayBuffer(),
-      async save(binary) {
+      program: separator >= 0 ? {
+        binary: bytes.slice(separator + 1),
+        debugSource: JSON.parse(new TextDecoder().decode(bytes.subarray(0, separator))),
+      } : undefined,
+      async save({ binary, debugSource }) {
         try {
-          await cache.put(key, new Response(binary));
+          await cache.put(key, new Response(new Blob([JSON.stringify(debugSource), '\n', binary])));
           const entries = await cache.keys();
           await Promise.all(entries.slice(0, Math.max(0, entries.length - 24)).map(entry => cache.delete(entry)));
         } catch {
@@ -176,33 +173,29 @@ async function browserCache(workerUrl, input) {
   }
 }
 
-export async function compileBrowserProgram({ name, source, draft }, workerUrl, es, signal) {
-  const sourceView = draft && hasCppIncludes(source) ? await expandDraftSource(name, source, signal) : undefined;
-  const input = {
-    type: 'compile', name, source: sourceView?.expanded ?? source, draft,
-    sourceView: sourceView && { original: sourceView.original, includes: sourceView.includes },
-  };
-  const debugView = sourceView && cppDebuggerSource(sourceView);
+export async function compileBrowserProgram(options, workerUrl, es, signal) {
+  const input = { type: 'compile', ...options, draftVersion: __EOP_DRAFT_ASSET_VERSION__ };
   signal.throwIfAborted();
   const cache = await browserCache(workerUrl, input);
   signal.throwIfAborted();
-  if (cache?.binary) return { binary: cache.binary, debugView };
+  if (cache?.program) return cache.program;
 
   const worker = openBrowserWorker(workerUrl, es);
-  let binary;
+  let program;
   try {
-    const response = await worker.request(input, 120000, signal);
-    if (response.error) throw new Error(response.error.message);
-    binary = response.binary;
+    program = await worker.request(input, 120000, signal);
+    if (program.error) throw new Error(program.error.message);
   } finally {
     worker.close();
   }
   signal.throwIfAborted();
-  await cache?.save(binary);
-  return { binary, debugView };
+  await cache?.save(program);
+  return program;
 }
 
-export async function createBrowserSession({ binary, debugView }, initialize, draw, workerUrl, es) {
+export async function createBrowserSession({ binary, debugSource }, initialize, draw, workerUrl, es) {
+  const { source, includes } = debugSource;
+  const debugView = includes?.length ? cppDebuggerSource({ original: source, includes }) : { source };
   const worker = openBrowserWorker(workerUrl, es);
   try {
     const response = await worker.request({ type: 'start', binary }, 4000);
@@ -238,14 +231,14 @@ function visualizeSession(runtime, initialize, draw, es, debugView) {
         draw(scope);
         done = Boolean(event.done);
         if (!event.error) {
-          const point = event.point && (debugView?.project(event.point) ?? event.point);
+          const point = event.point && (debugView?.project?.(event.point) ?? event.point);
           return { done: event.done, point, scope };
         }
         const { name, message, post } = event.error;
         if (name === 'LabContractError') {
           const label = es ? (post ? 'Postcondición incumplida' : 'Precondición incumplida')
             : (post ? 'Postcondition failed' : 'Precondition failed');
-          const location = debugView?.project(event.error.point) ?? event.error.point;
+          const location = debugView?.project?.(event.error.point) ?? event.error.point;
           const line = debugView && !location.filename
             ? debugView.source.slice(0, location.start).split('\n').length
             : event.error.line;

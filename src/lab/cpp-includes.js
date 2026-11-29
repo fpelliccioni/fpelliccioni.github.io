@@ -12,6 +12,23 @@ export function hasCppIncludes(source) {
   return directives(source).length !== 0;
 }
 
+function includeFilename(text) {
+  const filename = /^[ \t]*@include[ \t]+([A-Za-z_]\w*\.cpp)[ \t]*$/.exec(text)?.[1];
+  if (!filename || filename.endsWith('__run.cpp')) {
+    throw new Error('Invalid directive: ' + text.trim() + '. Use @include name.cpp.');
+  }
+  return filename;
+}
+
+export function splitCppSource(original) {
+  const includes = directives(original).map(token => ({
+    originalStart: token.index,
+    originalEnd: token.index + token[0].length,
+    filename: includeFilename(token[0]),
+  }));
+  return { source: cppDebuggerSource({ original, includes }).source, files: includes.map(entry => entry.filename) };
+}
+
 export async function expandCppIncludes(original, read, entry) {
   const emitted = new Set();
   const includes = [];
@@ -20,10 +37,7 @@ export async function expandCppIncludes(original, read, entry) {
     let result = '';
     let cursor = 0;
     for (const token of directives(source)) {
-      const filename = /^[ \t]*@include[ \t]+([A-Za-z_]\w*\.cpp)[ \t]*$/.exec(token[0])?.[1];
-      if (!filename || filename.endsWith('__run.cpp')) {
-        throw new Error('Invalid directive: ' + token[0].trim() + '. Use @include name.cpp.');
-      }
+      const filename = includeFilename(token[0]);
       if (chain.includes(filename)) {
         throw new Error('Circular @include: ' + [...chain, filename].join(' → '));
       }
@@ -78,6 +92,8 @@ export function cppDebuggerSource({ original, includes }) {
 }
 
 export function projectCppRange(view, start, end) {
+  start = plainCppOffset(view, start);
+  end = plainCppOffset(view, end);
   let difference = 0;
   for (const include of view?.includes ?? []) {
     if (start < include.start) break;
@@ -92,4 +108,13 @@ export function projectCppRange(view, start, end) {
     difference = include.end - include.originalEnd;
   }
   return { start: start - difference, end: end - difference, hidden: false };
+}
+
+export function plainCppOffset(view, offset) {
+  let added = 0;
+  for (const insertion of view?.insertions ?? []) {
+    if (offset < insertion) break;
+    added += Math.min(2, offset - insertion);
+  }
+  return offset - added;
 }
