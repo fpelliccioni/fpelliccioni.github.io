@@ -63,10 +63,17 @@ function pagesFor(name) {
 
 const format = (value) => JSON.stringify(value, null, 2) + '\n';
 function sourceFor(versions) {
-  return copyright + '\n\n' + versions.map((version) => version.code).join('\n\n') + '\n';
+  return versions.map((version) => version.code).join('\n\n') + '\n';
 }
 
-await writeFile(join(out, 'NOTICE.txt'), license.replace(/^\/\/ ?/gm, ''));
+const notice = license.replace(/^\/\/ ?/gm, '');
+await writeFile(join(out, 'NOTICE.txt'), notice);
+await writeFile(
+  join(candidates, 'NOTICE.md'),
+  '# Aviso de copyright\n\n' +
+    `Estos borradores se basan en el [código oficial de Elements of Programming](${official}).\n\n` +
+    notice,
+);
 await Promise.all(
   [...definitions].map(([name, versions]) =>
     writeFile(join(candidates, name + '.cpp'), sourceFor(versions) + '\nvoid run() {}\n'),
@@ -118,7 +125,7 @@ async function install() {
       };
       staged.push(name);
       const lines = typeof example.demo === 'function' ? example.demo(name) : example.demo;
-      await writeFile(join(stage, name + '.cpp'), sourceFor(versions));
+      await writeFile(join(stage, name + '.cpp'), copyright + '\n\n' + sourceFor(versions));
       await writeFile(
         join(stage, name + '_demo.cpp'),
         'void run() {\n    ' + lines.join('\n    ') + '\n}\n',

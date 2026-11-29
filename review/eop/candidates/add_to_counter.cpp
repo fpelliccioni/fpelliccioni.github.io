@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename Op>
     requires Mutable<I> && ForwardIterator<I> && BinaryOperation<Op> && SameAs<ValueType<I>, Domain<Op>>
 Domain<Op> add_to_counter(I f, I l, Op op, Domain<Op> x,

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename P, typename W>
     requires InsertPosition<P> && Linearizable<W>
 P insert_range(P p, W const& w) {

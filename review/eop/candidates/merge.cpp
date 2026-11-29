@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T, typename R>
     requires Regular<T> && Regular<R> && SameAs<Domain<R>, T>
 void merge(slist<T>& x, slist<T>& y, R r) {

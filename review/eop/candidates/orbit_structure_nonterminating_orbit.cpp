@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename F>
     requires Transformation<F>
 triple<DistanceType<F>, DistanceType<F>, Domain<F>>

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires ArchimedeanMonoid<T>
 T largest_doubling(T a, T b)
@@ -7,8 +5,6 @@ T largest_doubling(T a, T b)
     while (b <= a - b) b = b + b;
     return b;
 }
-
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 template<typename T>
     requires HalvableMonoid<T>

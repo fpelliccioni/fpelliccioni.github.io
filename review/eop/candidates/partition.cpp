@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T, typename P>
     requires Regular<T> && UnaryPredicate<P, T>
 void partition(slist<T>& x, slist<T>& y, P p) {

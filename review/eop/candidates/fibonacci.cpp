@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Integer<I>
 I fibonacci(I n) {

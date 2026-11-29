@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename S>
     requires DynamicSequence<S>
 IteratorType<S> current(before<S>& p) {

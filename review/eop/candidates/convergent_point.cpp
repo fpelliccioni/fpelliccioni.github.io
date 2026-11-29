@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename F>
     requires Transformation<F>
 Domain<F> convergent_point(Domain<F> x0, Domain<F> x1, F f) {

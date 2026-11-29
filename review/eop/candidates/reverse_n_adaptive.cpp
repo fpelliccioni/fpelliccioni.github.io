@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename B>
     requires Mutable<I> && ForwardIterator<I> && Mutable<B> && BidirectionalIterator<B> && SameAs<ValueType<I>, ValueType<B>>
 I reverse_n_adaptive(I f_i, DistanceType<I> n_i,

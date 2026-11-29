@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T, typename R>
     requires Regular<T> && Relation<R, T>
 void sort(slist<T>& x, R r) {

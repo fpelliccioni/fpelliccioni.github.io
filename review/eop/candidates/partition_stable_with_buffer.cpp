@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename B, typename P>
     requires Mutable<I> && ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && UnaryPredicate<P, ValueType<I>>
 I partition_stable_with_buffer(I f, I l, B f_b, P p) {

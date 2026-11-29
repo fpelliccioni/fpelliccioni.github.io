@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires Regular<T>
 pointer(array_prefix<T>) allocate_array(DistanceType<T*> n) {

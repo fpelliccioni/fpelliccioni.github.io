@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename B>
     requires Mutable<I> && BidirectionalIterator<I> && Mutable<B> && ForwardIterator<B>
 I rotate_with_buffer_backward_nontrivial(I f, I m, I l, B f_b) {

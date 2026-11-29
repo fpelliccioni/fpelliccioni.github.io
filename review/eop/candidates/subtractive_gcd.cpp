@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires EuclideanMonoid<T>
 T subtractive_gcd(T a, T b)

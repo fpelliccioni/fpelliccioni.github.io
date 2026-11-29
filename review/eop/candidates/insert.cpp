@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T, typename U>
     requires Regular<T> && Constructible<T, U>
 after< slist<T> > insert(after< slist<T> > p, U const& u) {

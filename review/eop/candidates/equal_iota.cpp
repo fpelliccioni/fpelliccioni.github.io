@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Readable<I> && Iterator<I> && Integer<ValueType<I>>
 bool equal_iota(I f, I l, ValueType<I> n = 0)

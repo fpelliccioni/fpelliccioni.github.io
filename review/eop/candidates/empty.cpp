@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<int k, typename T>
     requires Regular<T>
 bool empty(array_k<k, T> const&) // unused parameter name dropped to avoid warning

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Mutable<I> && BidirectionalIterator<I>
 I rotate_bidirectional_nontrivial(I f, I m, I l) {

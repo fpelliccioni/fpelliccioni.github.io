@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C>
     requires BifurcateCoordinate<C>
 WeightType<C> height_recursive(C c) {

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires Regular<T>
 T& deref(slist_iterator<T> i) {

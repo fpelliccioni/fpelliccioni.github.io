@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename R>
     requires Readable<I> && ForwardIterator<I> && Relation<R, ValueType<I>>
 I find_adjacent_mismatch_forward(I f, I l, R r)

@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P>
     requires Readable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 I potential_partition_point(I f, I l, P p)

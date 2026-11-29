@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires Regular<T>
 void set_right_successor(stree_coordinate<T> c, stree_coordinate<T> r) {

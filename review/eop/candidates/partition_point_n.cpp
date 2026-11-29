@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P>
     requires Readable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_point_n(I f, DistanceType<I> n, P p) {

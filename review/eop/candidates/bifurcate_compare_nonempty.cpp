@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C0, typename C1, typename F>
     requires Readable<C0> && BifurcateCoordinate<C0> && Readable<C1> && BifurcateCoordinate<C1> && SameAs<ValueType<C0>, ValueType<C1>> && Comparator3Way<F> && SameAs<ValueType<I0>, Domain<F>>
 int bifurcate_compare_nonempty(C0 c0, C1 c1, F comp) {

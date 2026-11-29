@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires Regular<T>
 T& original_ref(UnderlyingType<T>& x) {

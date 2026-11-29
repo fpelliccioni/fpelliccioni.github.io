@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename F, typename P>
     requires Transformation<F> && UnaryPredicate<P> && SameAs<Domain<F>, Domain<P>>
 triple<DistanceType<F>, DistanceType<F>, Domain<F>>

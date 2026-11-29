@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename F>
     requires HomogeneousFunction<F> && (Arity<F> == 2) && ArchimedeanGroup<Domain<F>> && SameAs<Codomain<F>, pair<QuotientType<Domain<F>>,
                             Domain<F>>>

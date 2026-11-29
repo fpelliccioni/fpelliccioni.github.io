@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Mutable<I> && BidirectionalIterator<I>
 void reverse_bidirectional(I f, I l) {

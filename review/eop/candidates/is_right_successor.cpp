@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires BidirectionalBifurcateCoordinate<T>
 bool is_right_successor(T j) {

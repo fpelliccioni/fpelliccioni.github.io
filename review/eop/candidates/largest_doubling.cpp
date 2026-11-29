@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires ArchimedeanMonoid<T>
 T largest_doubling(T a, T b)

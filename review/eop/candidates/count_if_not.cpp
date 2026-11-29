@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I, typename P, typename J>
     requires Readable<I> && Iterator<I> && UnaryPredicate<P, ValueType<I>> && Iterator<J>
 J count_if_not(I f, I l, P p, J j)

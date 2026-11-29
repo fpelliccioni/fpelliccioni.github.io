@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename R>
     requires Relation<R>
 Domain<R> const& select_1_3_ab(Domain<R> const& a,

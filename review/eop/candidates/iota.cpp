@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename O>
     requires Writable<O> && Iterator<O> && Integer<ValueType<O>>
 O iota(ValueType<O> n, O o) // like APL $\iota$

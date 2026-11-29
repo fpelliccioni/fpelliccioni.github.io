@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C0, typename C1>
     requires BidirectionalBifurcateCoordinate<C0> && BidirectionalBifurcateCoordinate<C1>
 bool bifurcate_isomorphic(C0 c0, C1 c1) {

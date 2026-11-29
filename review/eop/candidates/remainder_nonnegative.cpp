@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename T>
     requires ArchimedeanMonoid<T>
 T remainder_recursive(T a, T b)
@@ -10,8 +8,6 @@ T remainder_recursive(T a, T b)
     }
     return a - b;
 }
-
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 template<typename T>
     requires ArchimedeanMonoid<T>

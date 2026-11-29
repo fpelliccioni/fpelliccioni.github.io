@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<int ia, int ib, int ic, int id, int ie, typename R>
     requires Relation<R>
 Domain<R> const& select_2_5_ab(Domain<R> const& a,

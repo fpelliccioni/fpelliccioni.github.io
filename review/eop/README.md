@@ -6,7 +6,7 @@ Son los borradores que generó `npm run import:eop` para revisión. La compilaci
 
 Los ejemplos que pudieron generarse y verificarse desde TypeScript incluyen su `run()`. Los demás conservan un `void run() {}` para completar. Podés abrirlos desde **Mostrar borradores C++** en el buscador del [EoP interactivo](https://componentsprogramming.com/eop-interactivo/?drafts=1).
 
-[Inventario con las líneas del original](inventory.json) · [Licencia del código fuente](NOTICE.txt)
+[Inventario con las líneas del original](inventory.json) · [Aviso de copyright y licencia](candidates/NOTICE.md)
 
 ## Capítulos
 

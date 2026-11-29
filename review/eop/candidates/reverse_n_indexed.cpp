@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename I>
     requires Mutable<I> && IndexedIterator<I>
 void reverse_n_indexed(I f, DistanceType<I> n) {

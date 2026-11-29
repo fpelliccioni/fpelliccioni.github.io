@@ -1,5 +1,3 @@
-// Copyright (c) 2009 Alexander Stepanov and Paul McJones
-
 template<typename C>
     requires BidirectionalBifurcateCoordinate<C>
 bool reachable(C x, C y) {
