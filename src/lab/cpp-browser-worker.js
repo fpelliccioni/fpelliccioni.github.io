@@ -38,15 +38,14 @@ async function compile(name, source) {
     ...headers,
     'editor.cpp': generated.code + '\nextern "C" void run_pilot() { run(); }\n',
   });
-  return { binary: output['output.wasm'], predicate: generated.predicate };
+  return output['output.wasm'];
 }
 
 let session;
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      const { binary, predicate } = await compile(data.name, data.source);
-      session = await instantiateCpp(binary, predicate);
+      session = await instantiateCpp(await compile(data.name, data.source));
       self.postMessage({ type: 'ready' });
     } else {
       self.postMessage({ type: 'step', ...await session.next() });

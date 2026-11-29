@@ -23,6 +23,16 @@ struct CountedSearchResult {
     DistanceType<I> remaining;
 };
 
+namespace lab {
+template<Iterator I>
+void snapshot_variable(char const* name, CountedSearchResult<I> const& value) {
+    if constexpr (__is_same(I, Position)) {
+        scope_iterator(name, ".iterator", value.iterator.first, value.iterator.last, value.iterator.position);
+    }
+    scope_number(name, ".remaining", value.remaining);
+}
+}
+
 namespace contracts {
 template<Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P, ValueType<I>>

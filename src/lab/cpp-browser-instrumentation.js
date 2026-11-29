@@ -84,7 +84,16 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     if (!delimiter) throw new Error('Expected a semicolon after ' + node.kind);
     return stop + delimiter[0].length;
   }
-  const probe = (start, stop) => `::lab::checkpoint(${start}, ${stop}); `;
+  function scopeSnapshot(visible) {
+    const reads = [];
+    for (const [name, initialized] of visible) {
+      if (initialized) reads.push(`::lab::snapshot_variable(${JSON.stringify(name)}, ${name});`);
+    }
+    return '[&] { ' + reads.join(' ') + ' }';
+  }
+  const probe = (start, stop, visible) =>
+    `::lab::scoped_checkpoint(${start}, ${stop}, ${scopeSnapshot(visible)})`;
+  const updateScope = visible => `::lab::snapshot_scope(${scopeSnapshot(visible)}); `;
   const edits = [];
   const insert = (at, text) => edits.push({ at, to: at, text });
   const body = declaration => declaration?.inner?.find(node => node.kind === 'CompoundStmt');
@@ -99,31 +108,59 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     return semicolon(statement);
   }
 
-  function instrumentBranch(branch, instrumentReturn) {
+  function trackBindings(statement, visible) {
+    if (statement.kind === 'BinaryOperator' && statement.opcode === '=') {
+      const [target] = statement.inner;
+      const name = target.kind === 'DeclRefExpr' ? target.referencedDecl?.name : undefined;
+      if (visible.has(name)) visible.set(name, true);
+    }
+    if (statement.kind !== 'DeclStmt') return;
+    for (const declaration of statement.inner) {
+      if (declaration.kind === 'VarDecl' && declaration.name) {
+        visible.set(declaration.name, Boolean(declaration.init));
+      } else if (declaration.kind === 'DecompositionDecl') {
+        for (const binding of declaration.inner) {
+          if (binding.kind === 'BindingDecl') visible.set(binding.name, true);
+        }
+      }
+    }
+  }
+
+  function instrumentBlock(statements, visible, instrumentReturn) {
+    for (const statement of statements) {
+      instrumentStatement(statement, visible, instrumentReturn);
+      trackBindings(statement, visible);
+    }
+  }
+
+  function instrumentBranch(branch, visible, instrumentReturn) {
+    const innerScope = new Map(visible);
     if (branch.kind === 'CompoundStmt') {
-      for (const statement of branch.inner ?? []) instrumentStatement(statement, instrumentReturn);
+      instrumentBlock(branch.inner ?? [], innerScope, instrumentReturn);
     } else {
       insert(begin(branch), '{ ');
-      instrumentStatement(branch, instrumentReturn);
+      instrumentStatement(branch, innerScope, instrumentReturn);
       insert(statementEnd(branch), ' }');
     }
   }
 
-  function instrumentStatement(statement, instrumentReturn) {
+  function instrumentStatement(statement, visible, instrumentReturn) {
     if (statement.kind === 'ReturnStmt') {
-      instrumentReturn(statement);
+      instrumentReturn(statement, visible);
+    } else if (statement.kind === 'CompoundStmt') {
+      instrumentBranch(statement, visible, instrumentReturn);
     } else if (statement.kind === 'WhileStmt' || statement.kind === 'IfStmt') {
       if (statement.hasInit || statement.hasVar || statement.isConstexpr || statement.isConsteval) {
         throw new Error('The pilot expects a runtime expression as the control-flow condition.');
       }
       const [condition, firstBranch, ...elseBranches] = statement.inner;
       const headerEnd = source.slice(0, begin(firstBranch)).trimEnd().length;
-      insert(begin(condition), `(::lab::checkpoint(${begin(statement)}, ${headerEnd}), (`);
+      insert(begin(condition), `(${probe(begin(statement), headerEnd, visible)}, (`);
       insert(end(condition), '))');
-      instrumentBranch(firstBranch, instrumentReturn);
-      for (const branch of elseBranches) instrumentBranch(branch, instrumentReturn);
+      instrumentBranch(firstBranch, visible, instrumentReturn);
+      for (const branch of elseBranches) instrumentBranch(branch, visible, instrumentReturn);
     } else {
-      insert(begin(statement), probe(begin(statement), semicolon(statement)));
+      insert(begin(statement), probe(begin(statement), semicolon(statement), visible) + '; ');
     }
   }
 
@@ -137,7 +174,8 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       throw new Error(`The pilot expects a return at the end of ${name}.`);
     }
 
-    const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl').map(node => node.name);
+    const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl' && node.name).map(node => node.name);
+    const visible = new Map(parameters.map(name => [name, true]));
     function evaluate(expression, names, values = names) {
       return `[&] { return [](${names.map(name => 'auto const& ' + name).join(', ')}) ` +
         `{ return (${expression}); }(${values.join(', ')}); }`;
@@ -162,6 +200,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
 
     const clauses = contracts.filter(clause => clause.algorithm === name);
     const entry = begin(statements[0]);
+    if (clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
       insert(entry, assertion(contract));
     }
@@ -170,9 +209,9 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       insert(entry, `auto const ${captureVariable(clause)} = ` +
         `::lab::capture_contract(${evaluate(clause.capture.expression, parameters)}); `);
     }
-    function instrumentReturn(statement) {
+    function instrumentReturn(statement, visible) {
       const after = semicolon(statement);
-      insert(begin(statement), probe(begin(statement), after));
+      insert(begin(statement), probe(begin(statement), after, visible) + '; ');
       if (!posts.length) return;
 
       edits.push({
@@ -180,49 +219,37 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
         to: begin(statement) + 'return'.length,
         text: `${returnTypeFor(name)} lab_contract_result =`,
       });
-      insert(after, ' ' + posts.map(assertion).join('') + 'return lab_contract_result;');
+      insert(after, ' ' + updateScope(visible) + posts.map(assertion).join('') + 'return lab_contract_result;');
     }
-    for (const statement of statements) instrumentStatement(statement, instrumentReturn);
+    instrumentBlock(statements, visible, instrumentReturn);
   }
 
   for (const algorithm of algorithmsFor(name)) instrumentAlgorithm(algorithm);
   const run = tree.inner.find(node => node.name === 'run' && node.kind === 'FunctionDecl' && userDeclaration(node));
-  const demoStatements = body(run)?.inner ?? [];
-  const data = demoStatements.find(node => node.inner?.[0]?.name === 'data');
-  if (!data) throw new Error('The pilot expects run() to declare an array named data.');
-  for (const statement of demoStatements) {
-    insert(begin(statement), probe(begin(statement), semicolon(statement)));
-  }
-  insert(semicolon(data), ' ::lab::register_sequence(data);');
+  const demo = body(run);
+  if (!demo) throw new Error('The pilot expects an example in run().');
+  const demoStatements = demo.inner ?? [];
+  const demoScope = new Map();
+  instrumentBlock(demoStatements, demoScope, (statement, visible) => {
+    insert(begin(statement), probe(begin(statement), semicolon(statement), visible) + '; ');
+  });
+  insert(end(demo) - 1, updateScope(demoScope));
 
-  const example = cppExamples[name];
-  let predicate;
-  if (example.result === 'variables') {
-    for (const statement of demoStatements) {
-      const variable = statement.kind === 'DeclStmt' && statement.inner[0];
-      if (variable?.kind === 'VarDecl' && /^(const )?int$/.test(variable.type.qualType) && variable.init) {
-        insert(semicolon(statement), ` ::lab::integer_variable(${JSON.stringify(variable.name)}, ${variable.name});`);
+  function observePredicates(node) {
+    if (node.kind === 'CallExpr' && node.inner.length === 4) {
+      let callee = node.inner[0];
+      while (callee.kind === 'ImplicitCastExpr' || callee.kind === 'ParenExpr') callee = callee.inner[0];
+      if (callee.referencedDecl?.name === name) {
+        const argument = node.inner[3];
+        const expression = source.slice(begin(argument), end(argument));
+        const label = /^\w+$/.test(expression) ? expression : 'p';
+        insert(begin(argument), `::lab::observe(${JSON.stringify(label)}, `);
+        insert(end(argument), ')');
       }
     }
-  } else {
-    const selected = demoStatements.find(node => node.inner?.[0]?.name === 'result');
-    let call = selected?.inner[0]?.inner[0];
-    while (call?.kind === 'ImplicitCastExpr' || call?.kind === 'ExprWithCleanups') call = call.inner[0];
-    if (call?.kind !== 'CallExpr' || call.inner.length !== 4) {
-      throw new Error('The pilot expects run() to assign the three-argument search to result.');
-    }
-    const resultProbe = {
-      boolean: ' ::lab::result_boolean(result);',
-      integer: ' ::lab::integer_variable("result", result);',
-      countedSearch: ' ::lab::result_at(result.iterator.position); ::lab::integer_variable("remaining", result.remaining);',
-    };
-    insert(semicolon(selected), resultProbe[example.result] ?? ' ::lab::result_at(result.position);');
-    if (example.predicate) {
-      insert(begin(call.inner[3]), '::lab::observe(');
-      insert(end(call.inner[3]), ')');
-      predicate = source.slice(begin(call.inner[3]), end(call.inner[3]));
-    }
+    for (const child of node.inner ?? []) observePredicates(child);
   }
+  if (cppExamples[name].predicate) observePredicates(demo);
 
   // Apply same-position insertions in declaration order.
   let generated = '';
@@ -231,5 +258,5 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     generated += source.slice(position, at) + text;
     position = to;
   }
-  return { code: generated + source.slice(position), predicate: /^\w+$/.test(predicate ?? '') ? predicate : 'p' };
+  return { code: generated + source.slice(position) };
 }

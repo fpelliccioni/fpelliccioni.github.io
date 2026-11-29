@@ -2816,11 +2816,16 @@ function drawScope(scope, onValueDrawn) {
     // console.log(prevScopeOrder);
 
 
-    var reserved = getReserved();
+    var lexical = scope.lexical === true;
+    var reserved = lexical ? [] : getReserved();
 
     // console.clear();
     two.clear();
-    variables = [];
+    variables = lexical ? Object.create(null) : [];
+    if (lexical) {
+        iterators_int = Object.create(null);
+        iterators_gui = Object.create(null);
+    }
 
     var ranges = find_ranges(scope);
     // console.log(r);
@@ -2890,7 +2895,7 @@ function drawScope(scope, onValueDrawn) {
         });
 
         if ( ! found) {
-            seq_internal.push({key: value.data.name, value: value.data});
+            seq_internal.push({key: lexical ? "" : value.data.name, value: value.data});
         }
 
     }
@@ -2937,7 +2942,7 @@ function drawScope(scope, onValueDrawn) {
             return;
         }
 
-        if (onValueDrawn) {
+        if (onValueDrawn && (!lexical || key)) {
             var group = two.makeGroup(...two.scene.children.slice(firstShape));
             onValueDrawn(group, key, value.data);
         }
@@ -3072,7 +3077,7 @@ function drawScope(scope, onValueDrawn) {
     for (var i in vars_internal) {
         var key = vars_internal[i].key;
         var value = vars_internal[i].value;
-        if (key.startsWith("_")) continue;
+        if (!lexical && key.startsWith("_")) continue;
         // console.log(key)
         // console.log(value)
         addVariable(key, value, seqn);
