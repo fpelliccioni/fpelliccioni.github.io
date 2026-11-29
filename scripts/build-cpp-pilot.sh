@@ -15,18 +15,13 @@ wasm_linker=$(command -v "${WASM_LD:-wasm-ld}")
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 if [ "$#" -eq 0 ]; then
-  set -- find find_not find_if find_if_not
+  examples=$(node scripts/instrument-cpp-pilot.mjs --list)
+  set -- $examples
 fi
 for name in "$@"; do
-  source="src/lab/cpp/$name.cpp"
-  demo="src/lab/cpp/${name}_demo.cpp"
   generated="$scratch/$name"
   mkdir "$generated"
-  {
-    cat "$source"
-    printf '\n'
-    cat "$demo"
-  } > "$generated/editor.cpp"
+  node scripts/instrument-cpp-pilot.mjs "$name" --source > "$generated/editor.cpp"
   node scripts/instrument-cpp-pilot.mjs "$name" "$generated/editor.cpp" > "$generated/normalized.cpp"
   "$cxx" --target=wasm32 "-std=$standard" -fsyntax-only \
     -include src/lab/cpp/stdlib.hpp \

@@ -597,6 +597,8 @@ var repo = LabLibrary.repo;
     EqualityComparable: ['Concept que requiere que == y != produzcan resultados comprobables como condiciones.', 'Concept requiring == and != to yield results usable as conditions.'],
     ValueType: ['ValueType<I> obtiene el tipo del valor leído a través de I.', 'ValueType<I> extracts the type read through I.'],
     readable_bounded_range: ['Comprueba que los extremos pertenezcan a la misma secuencia y delimiten un rango válido [f, l). Admite un rango vacío.', 'Checks that both iterators belong to the same sequence and delimit a valid [f, l) range. An empty range is valid.'],
+    UnaryProcedure: ['Concept que comprueba que el procedimiento se pueda llamar con un valor del tipo indicado.', 'Concept requiring a procedure callable with a value of the given type.'],
+    none_of: ['Comprueba que ningún valor de [f, l) satisfaga el predicado.', 'Checks that no value in [f, l) satisfies the predicate.'],
     all_of: ['Comprueba que el predicado se cumpla para todos los valores de [f, l).', 'Checks that every value in [f, l) satisfies the predicate.'],
     Iter: ['Iter<T> representa una posición en una secuencia de elementos T. El iterador de fin delimita el rango y no se puede leer.', 'Iter<T> represents a position in a sequence of T values. The end iterator delimits the range and cannot be read.'],
     Seq: ['Seq<T> es una secuencia visualizable de elementos T.', 'Seq<T> is a visualizable sequence of T values.'],
@@ -898,6 +900,13 @@ var repo = LabLibrary.repo;
     setMode('ready');
   }
 
+  function positionEditorAtEntry() {
+    var offset = cppPilot ? LabCppPilot.entryOffset(currentExample) : 0;
+    var line = editor.value.slice(0, offset).split('\n').length - 1;
+    editor.setSelectionRange(offset, offset);
+    editor.scrollTop = line * parseFloat(getComputedStyle(editor).lineHeight);
+  }
+
   async function chooseAlgorithm(name, confirmed, implementation = preferredImplementation) {
     if (commandPending) return false;
     if (sourceDirty && !confirmed) {
@@ -917,8 +926,7 @@ var repo = LabLibrary.repo;
       }
       sourceDirty = false;
       showExample(name, getSnippet(name));
-      editor.setSelectionRange(0, 0);
-      editor.scrollTop = 0;
+      positionEditorAtEntry();
       resizeCanvas();
       resetStatus();
       syncEmptyStates();
@@ -1031,8 +1039,7 @@ var repo = LabLibrary.repo;
         setMode('ready');
       }
       if (!sourceDirty) {
-        editor.setSelectionRange(0, 0);
-        editor.scrollTop = 0;
+        positionEditorAtEntry();
       }
       resizeCanvas();
       updateEditor();

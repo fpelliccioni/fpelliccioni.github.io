@@ -1,53 +1,74 @@
-/*! EoP search examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
-import { instantiateSearch } from './cpp-runtime.js';
+/*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
+import { instantiateCpp } from './cpp-runtime.js';
+import { algorithmsFor, returnTypeFor } from './cpp-examples.js';
 import find from './cpp/find.cpp';
-import findExample from './cpp/find_demo.cpp';
+import findDemo from './cpp/find_demo.cpp';
 import findBinary from './cpp/find.wasm';
 import findNot from './cpp/find_not.cpp';
-import findNotExample from './cpp/find_not_demo.cpp';
+import findNotDemo from './cpp/find_not_demo.cpp';
 import findNotBinary from './cpp/find_not.wasm';
 import findIf from './cpp/find_if.cpp';
-import findIfExample from './cpp/find_if_demo.cpp';
+import findIfDemo from './cpp/find_if_demo.cpp';
 import findIfBinary from './cpp/find_if.wasm';
 import findIfNot from './cpp/find_if_not.cpp';
-import findIfNotExample from './cpp/find_if_not_demo.cpp';
+import findIfNotDemo from './cpp/find_if_not_demo.cpp';
 import findIfNotBinary from './cpp/find_if_not.wasm';
+import all from './cpp/all.cpp';
+import allDemo from './cpp/all_demo.cpp';
+import allBinary from './cpp/all.wasm';
+import none from './cpp/none.cpp';
+import noneDemo from './cpp/none_demo.cpp';
+import noneBinary from './cpp/none.wasm';
+import notAll from './cpp/not_all.cpp';
+import notAllDemo from './cpp/not_all_demo.cpp';
+import notAllBinary from './cpp/not_all.wasm';
+import some from './cpp/some.cpp';
+import someDemo from './cpp/some_demo.cpp';
+import someBinary from './cpp/some.wasm';
+import forEach from './cpp/for_each.cpp';
+import forEachDemo from './cpp/for_each_demo.cpp';
+import forEachBinary from './cpp/for_each.wasm';
 
-function searchExample(algorithm, example, binary) {
-  return {
-    algorithm,
-    source: algorithm + '\n' + example,
-    binary,
-  };
-}
-
-const examples = new Map([
-  ['find', searchExample(find, findExample, findBinary)],
-  ['find_not', searchExample(findNot, findNotExample, findNotBinary)],
-  ['find_if', searchExample(findIf, findIfExample, findIfBinary)],
-  ['find_if_not', searchExample(findIfNot, findIfNotExample, findIfNotBinary)],
-]);
+const examples = {
+  find: { algorithm: find, demo: findDemo, binary: findBinary },
+  find_not: { algorithm: findNot, demo: findNotDemo, binary: findNotBinary },
+  find_if: { algorithm: findIf, demo: findIfDemo, binary: findIfBinary },
+  find_if_not: { algorithm: findIfNot, demo: findIfNotDemo, binary: findIfNotBinary },
+  all: { algorithm: all, demo: allDemo, binary: allBinary },
+  none: { algorithm: none, demo: noneDemo, binary: noneBinary },
+  not_all: { algorithm: notAll, demo: notAllDemo, binary: notAllBinary },
+  some: { algorithm: some, demo: someDemo, binary: someBinary },
+  for_each: { algorithm: forEach, demo: forEachDemo, binary: forEachBinary },
+};
 
 export function sourceFor(name) {
-  return examples.get(name)?.source;
+  if (!Object.hasOwn(examples, name)) return;
+  return [...algorithmsFor(name).map(algorithm => examples[algorithm].algorithm), examples[name].demo].join('\n');
+}
+
+export function entryOffset(name) {
+  return algorithmsFor(name).slice(0, -1)
+    .reduce((length, dependency) => length + examples[dependency].algorithm.length + 1, 0);
 }
 
 export function signatureFor(name) {
-  return examples.get(name)?.algorithm.split('\n')
-    .find(line => line.startsWith(`I ${name}(`))?.replace(/\s*\{\s*$/, '');
+  if (!Object.hasOwn(examples, name)) return;
+  const returnType = returnTypeFor(name);
+  return examples[name].algorithm.split('\n')
+    .find(line => line.startsWith(`${returnType} ${name}(`))?.replace(/\s*\{\s*$/, '');
 }
 
 export async function createSession(name, initialize, draw, es) {
-  const example = examples.get(name);
-  if (!example) throw new Error('Unknown C++ example: ' + name);
-  return visualizeSession(await instantiateSearch(example.binary, 'even'), initialize, draw, es);
+  if (!Object.hasOwn(examples, name)) throw new Error('Unknown C++ example: ' + name);
+  const example = examples[name];
+  return visualizeSession(await instantiateCpp(example.binary, 'even'), initialize, draw, es);
 }
 
 export function supported() {
   return typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function';
 }
 
-function searchVisualization(initialize) {
+function cppVisualization(initialize) {
   const scope = { properties: Object.create(null) };
   const { properties } = scope;
   const operations = Object.create(null);
@@ -77,6 +98,11 @@ function searchVisualization(initialize) {
       properties.result = iteratorAt(index);
       properties.f = start;
     },
+    result_boolean(value) {
+      properties.result = value;
+      properties.f = start;
+    },
+    integer_variable(name, value) { properties[name] = value; },
     compare(first, last) { operations.equal(iteratorAt(first), iteratorAt(last)); },
     read(index) { operations.source(iteratorAt(index)); },
     advance(index) { properties.f = operations.successor(iteratorAt(index)); },
@@ -122,7 +148,7 @@ export async function createBrowserSession(name, source, initialize, draw, worke
 }
 
 function visualizeSession(runtime, initialize, draw, es) {
-  const { effects, scope } = searchVisualization(initialize);
+  const { effects, scope } = cppVisualization(initialize);
   let done = false;
 
   return {

@@ -1,4 +1,4 @@
-export async function instantiateSearch(binary, predicateName) {
+export async function instantiateCpp(binary, predicateName) {
   let effects = [];
   let sequencePointer;
   let contractDepth = 0;
@@ -17,6 +17,7 @@ export async function instantiateSearch(binary, predicateName) {
     if (contractDepth === 0) effects.push([name, ...args]);
   }
 
+  const decoder = new TextDecoder();
   const indexOf = pointer => (pointer - sequencePointer) / Int32Array.BYTES_PER_ELEMENT;
 
   const { instance } = await WebAssembly.instantiate(binary, { env: {
@@ -35,6 +36,12 @@ export async function instantiateSearch(binary, predicateName) {
     begin_position: () => effect('begin_position'),
     end_position: () => effect('end_position'),
     result_at: pointer => effect('result_ready', indexOf(pointer)),
+    result_boolean: value => effect('result_boolean', Boolean(value)),
+    integer_variable(pointer, value) {
+      if (contractDepth) return;
+      const bytes = new Uint8Array(instance.exports.memory.buffer, pointer);
+      effect('integer_variable', decoder.decode(bytes.subarray(0, bytes.indexOf(0))), value);
+    },
     compare: (f, l) => effect('compare', indexOf(f), indexOf(l)),
     read: pointer => effect('read', indexOf(pointer)),
     advance: pointer => effect('advance', indexOf(pointer)),

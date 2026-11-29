@@ -203,8 +203,8 @@ the website: their definitions and examples continue to load from GitHub.
 
 Open `/algorithms/?snippet=find_if` or `/algoritmos/?snippet=find_if` and use
 the TypeScript and C++ buttons. The same buttons work in the EoP reader on
-pages 94 and 95. The C++ examples `find`, `find_not`, `find_if`, and
-`find_if_not` follow the
+pages 94 and 95. The C++ searches, `for_each`, and the four range quantifiers
+(`all`, `none`, `not_all`, and `some`) follow the
 [Elements of Programming companion code](https://elementsofprogramming.com/code/eop.h)
 with standard concepts and a separate `void run()` example. C++ execution
 requires WebAssembly JSPI. The lab keeps the C++ preference when you open an
@@ -213,7 +213,7 @@ example whose C++ version is pending. The old `?pilot=cpp` URL opens C++
 
 The lab standard library supplies `rng`, which returns the iterator pair for
 a structured binding, and `even`, which the lab counts as a predicate. The
-resulting iterator stays visible after `run()` finishes.
+resulting iterator or scalar values stay visible after `run()` finishes.
 
 Run `npm run build:cpp-pilot` with a Clang that targets WebAssembly and `wasm-ld`.
 The build uses C++26 when supported and C++23 otherwise. It transforms the code

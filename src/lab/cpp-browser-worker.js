@@ -2,7 +2,7 @@ import { runClang } from './cpp-toolchain/bundle.js';
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
 import stdlib from './cpp/stdlib.hpp';
 import visualizer from './cpp/visualizer.hpp';
-import { instantiateSearch } from './cpp-runtime.js';
+import { instantiateCpp } from './cpp-runtime.js';
 
 const flags = ['clang++', '--target=wasm32-unknown-unknown', '-std=c++26'];
 
@@ -46,7 +46,7 @@ self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
       const { binary, predicate } = await compile(data.name, data.source);
-      session = await instantiateSearch(binary, predicate);
+      session = await instantiateCpp(binary, predicate);
       self.postMessage({ type: 'ready' });
     } else {
       self.postMessage({ type: 'step', ...await session.next() });
