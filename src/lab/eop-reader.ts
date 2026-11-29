@@ -14,6 +14,8 @@ const es = document.documentElement.lang === 'es';
 const pageInput = byId<HTMLInputElement>('book-page');
 const chapterDialog = byId<HTMLDialogElement>('book-chapters');
 const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');
+const pageAlgorithmDialog = byId<HTMLDialogElement>('book-page-algorithms');
+const pageAlgorithmList = byId<HTMLUListElement>('book-page-algorithm-list');
 const textDialog = byId<HTMLDialogElement>('book-text-search');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
 const algorithmSearch = byId<HTMLInputElement>('book-algorithm');
@@ -29,6 +31,7 @@ const useMobilePdf = mobileBrowser || navigator.pdfViewerEnabled === false;
 const pdfPages = Array.from(pdfStage.querySelectorAll<HTMLDivElement>('.book-pdf-page'));
 const pdfLink = byId<HTMLAnchorElement>('book-official');
 const exampleList = byId<HTMLDivElement>('book-examples');
+const moreExamples = byId<HTMLButtonElement>('book-more-examples');
 const lab = byId<HTMLIFrameElement>('book-lab');
 const notice = byId<HTMLParagraphElement>('book-notice');
 
@@ -131,9 +134,10 @@ function isDebugging() {
 
 function markSelected(entry?: BookExample) {
   const key = entryKey(entry) || entry?.label;
-  for (const button of exampleList.querySelectorAll('button')) {
+  for (const button of reader.querySelectorAll<HTMLButtonElement>('#book-examples [data-entry], #book-page-algorithm-list [data-entry]')) {
     button.setAttribute('aria-pressed', String(button.dataset.entry === key));
   }
+  fitExampleButtons();
   const url = new URL(location.href);
   if (entry?.example) url.searchParams.set('snippet', entry.example);
   else url.searchParams.delete('snippet');
@@ -174,25 +178,85 @@ lab.addEventListener('load', () => {
   }
 });
 
+function exampleButton(entry: BookExample, inDialog = false) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.entry = entryKey(entry) || entry.label;
+  const label = document.createElement('span');
+  label.textContent = es ? entry.es ?? entry.label : entry.label;
+  button.append(label);
+  if (entry.draft || !entry.example) {
+    const badge = document.createElement('small');
+    badge.textContent = entry.draft ? draftDetail(entry) : (es ? 'Pendiente' : 'Pending');
+    button.append(badge);
+  }
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    if (inDialog) pageAlgorithmDialog.close();
+    setSelection(entry);
+    if (inDialog) {
+      exampleList.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not([hidden])')?.focus({ preventScroll: true });
+    }
+  });
+  return button;
+}
+
+function fitExampleButtons() {
+  const buttons = Array.from(exampleList.querySelectorAll<HTMLButtonElement>('[data-entry]'));
+  for (const button of buttons) button.hidden = false;
+  moreExamples.hidden = true;
+  delete exampleList.dataset.overflow;
+  if (!mobileLayout.matches || buttons.length < 2) return;
+
+  const style = getComputedStyle(exampleList);
+  const available = exampleList.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  if (available <= 0) return;
+  const gap = parseFloat(style.columnGap);
+  const widths = buttons.map(button => button.getBoundingClientRect().width);
+  if (widths.reduce((total, width) => total + width, gap * (buttons.length - 1)) <= available) return;
+
+  moreExamples.hidden = false;
+  exampleList.dataset.overflow = '';
+  const selected = Math.max(0, buttons.findIndex(button => button.ariaPressed === 'true'));
+  const visible = new Set([selected]);
+  let remaining = available - moreExamples.getBoundingClientRect().width - gap - widths[selected];
+  for (const [index, width] of widths.entries()) {
+    if (index === selected) continue;
+    if (width + gap > remaining) break;
+    visible.add(index);
+    remaining -= width + gap;
+  }
+  for (const [index, button] of buttons.entries()) button.hidden = !visible.has(index);
+}
+
+let exampleWidth = 0;
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.width === exampleWidth) return;
+  exampleWidth = entry.contentRect.width;
+  fitExampleButtons();
+}).observe(exampleList);
+mobileLayout.addEventListener('change', fitExampleButtons);
+document.fonts.addEventListener('loadingdone', fitExampleButtons);
+
+moreExamples.addEventListener('click', event => {
+  event.stopPropagation();
+  const selected = exampleList.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.dataset.entry;
+  pageAlgorithmList.replaceChildren(...pageEntries().map(entry => {
+    const item = document.createElement('li');
+    const button = exampleButton(entry, true);
+    button.ariaPressed = String(button.dataset.entry === selected);
+    item.append(button);
+    return item;
+  }));
+  pageAlgorithmDialog.showModal();
+  (pageAlgorithmList.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+    pageAlgorithmList.querySelector('button'))?.focus();
+});
+
 function renderExamples(selection?: BookExample) {
   const entries = pageEntries();
-  exampleList.replaceChildren();
-  for (const entry of entries) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.entry = entryKey(entry) || entry.label;
-    button.append(es ? entry.es ?? entry.label : entry.label);
-    if (entry.draft || !entry.example) {
-      const badge = document.createElement('small');
-      badge.textContent = entry.draft ? draftDetail(entry) : (es ? 'Pendiente' : 'Pending');
-      button.append(badge);
-    }
-    button.addEventListener('click', event => {
-      event.stopPropagation();
-      setSelection(entry);
-    });
-    exampleList.append(button);
-  }
+  if (pageAlgorithmDialog.open) pageAlgorithmDialog.close();
+  exampleList.replaceChildren(...entries.map(entry => exampleButton(entry)), moreExamples);
   if (!entries.length) {
     const text = document.createElement('p');
     text.textContent = es ? 'Sin algoritmos asociados a esta página.' : 'No algorithms are linked on this page.';
@@ -400,7 +464,7 @@ byId('book-open-algorithms').addEventListener('click', () => {
   searchAlgorithms();
   algorithmDialog.showModal();
 });
-for (const dialog of [chapterDialog, algorithmDialog, textDialog]) {
+for (const dialog of [chapterDialog, algorithmDialog, pageAlgorithmDialog, textDialog]) {
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
