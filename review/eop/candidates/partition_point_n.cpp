@@ -14,5 +14,3 @@ I partition_point_n(I f, DistanceType<I> n, P p) {
     }
     return f;
 }
-
-void run() {}

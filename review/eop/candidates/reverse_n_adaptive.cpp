@@ -16,5 +16,3 @@ I reverse_n_adaptive(I f_i, DistanceType<I> n_i,
     swap_ranges_n(f_i, m_i, h_i);
     return l_i;
 }
-
-void run() {}

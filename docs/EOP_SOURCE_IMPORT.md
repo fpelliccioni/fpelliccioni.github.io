@@ -8,7 +8,7 @@ npm run import:eop -- --source /path/to/eop.h --out /path/to/import
 npm run import:eop -- --install
 ```
 
-The default command writes `.eop-import/candidates/` with one C++ draft per function name and preserves the overloads in source order. `inventory.json` records the original chapter, line number, arity, verified book pages, and lab examples. The inventory covers the free functions the importer recognizes. Class members, operators, commented-out code and exercises supplied only as prose need a separate port.
+The default command writes `.eop-import/candidates/` with one `.cpp` per function name and a separate `__run.cpp`. The algorithm file preserves overloads in source order. `inventory.json` records the original chapter, line number, arity, verified book pages, and lab examples. The inventory covers the free functions the importer recognizes. Class members, operators, commented-out code and exercises supplied only as prose need a separate port.
 
 The transformation converts Appendix B's concept and type-function notation into modern syntax, uses east const for reference parameters, moves the opening brace to the declaration, and translates a small set of contracts whose meaning can be preserved. The generated body follows the original. Unrecognized contracts remain comments. Some drafts still need C++ lab concepts, data structures, type functions or explicit dependencies.
 
@@ -20,13 +20,13 @@ The standalone lab and the interactive reader use the same C++ registry. Referen
 
 With the authors' edition of the PDF and `pypdf`, run `python scripts/index-eop-drafts.py path/to/eop.pdf` to update the draft page index. The script uses curated citations and looks for function declarations within the source chapter. A name found only at a call site is labeled as a mention. A draft without a page match opens at its chapter.
 
-Turn on **Show C++ drafts** in the reader's algorithm search to browse the generated sources. Each draft from [review/eop](../review/eop) has a `run()` that can be edited in the lab. Drafts without a verified example have an empty body. Start compiles the source as displayed and reports compiler errors for drafts that still need adaptation. Save reviewed changes in the repository to publish them.
+The reader includes the candidates by default. The standalone lab opens the same candidates when C++ is selected. Both display the algorithm and its `__run.cpp` together so they can be edited and compiled in the browser. The previous manually written C++ examples live in [src/lab/cpp](../src/lab/cpp) and can be opened with `impl=cpp&cpp=manual`. Save reviewed changes in the repository to publish them.
 
 ### Generating C++ examples from TypeScript
 
-`npm run generate:eop-runs` previews which empty runs can be filled from the corresponding published `tao-js` examples. Pass `--write` after `--` to save the verified runs in `review/eop/candidates`. Use `--only algorithm_name` to try one draft or `--tao-build /path/to/algorithms_extra.js` to use a specific library build.
+`npm run generate:eop-runs` previews which empty runs can be filled from the corresponding published `tao-js` examples. Pass `--write` after `--` to save the attempts in `review/eop/candidates`, or `--check` to audit existing runs again. Use `--only algorithm_name` to try one draft or `--tao-build /path/to/algorithms_extra.js` to use a specific library build.
 
-The translator understands common demo patterns such as integer sequences, `rng`, structured bindings, and calls to the algorithm. It fixes the seed for generated inputs and keeps values available in the drawing. When Clang reports a missing function that exists in the EoP drafts, the generator includes that definition before retrying. It runs the instrumented WebAssembly and saves the example only if execution reaches the algorithm and finishes. Existing runs are preserved. The report at `.eop-import/run-report.json` records unmatched examples and translation, compilation, or execution failures.
+The translator understands common demo patterns such as integer sequences, `rng`, structured bindings, and calls to the algorithm. It fixes the seed for generated inputs and keeps values available in the drawing. When Clang reports a missing function that exists in the EoP drafts, the generator includes that definition before retrying. A run is verified when the instrumented program reaches the algorithm and finishes. Partial translations preserve unsupported statements as comments and add a compiler diagnostic until they are adapted. The report at `.eop-import/run-report.json` records missing examples and translation, compilation, or execution failures.
 
 ## Follow-up for exercises and lemmas
 

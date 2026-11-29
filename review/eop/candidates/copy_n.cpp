@@ -5,5 +5,3 @@ pair<I, O> copy_n(I f_i, N n, O f_o) {
     while (count_down(n)) copy_step(f_i, f_o);
     return pair<I, O>(f_i, f_o);
 }
-
-void run() {}

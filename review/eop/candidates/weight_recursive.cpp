@@ -12,5 +12,3 @@ WeightType<C> weight_recursive(C c) {
         r = weight_recursive(right_successor(c));
     return successor(l + r);
 }
-
-void run() {}

@@ -113,10 +113,6 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
         </div>
         <label class="catalog-search-label" for="book-algorithm">{es ? 'Buscar por nombre' : 'Search by name'}</label>
         <input class="catalog-search" id="book-algorithm" type="search" placeholder="lower_bound" autocomplete="off" autofocus />
-        <label class="book-draft-toggle">
-          <input id="book-show-drafts" type="checkbox" />
-          {es ? 'Mostrar borradores C++' : 'Show C++ drafts'}
-        </label>
         <p class="catalog-count" id="book-nav-count" role="status"></p>
         <ul class="catalog-results" id="book-nav-results"></ul>
       </dialog>
@@ -221,7 +217,6 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #book-examples button { max-width: 100%; overflow-wrap: anywhere; text-align: start; font: 12px/1.55 var(--mono, monospace); }
   #book-examples button[aria-pressed="true"] { border-color: #b1ed80; color: #c4e69f; }
   #book-examples small { display: inline-block; margin-inline-start: 7px; color: #a4b7c9; }
-  .book-draft-toggle { display: flex; align-items: center; gap: 8px; margin-block: 10px; }
   #book-examples p, #book-notice { color: #a4b7c9; margin: 0; }
   #book-notice { padding: 22px 12px; }
   @media (min-width: 831px) {

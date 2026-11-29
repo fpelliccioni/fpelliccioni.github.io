@@ -7,5 +7,3 @@ void reverse_copy_step(I& l_i, O& f_o) {
     sink(f_o) = source(l_i);
     f_o = successor(f_o);
 }
-
-void run() {}

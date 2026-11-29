@@ -5,5 +5,3 @@ void advance_tail(I& t, I& f) {
     t = f;
     f = successor(f);
 }
-
-void run() {}

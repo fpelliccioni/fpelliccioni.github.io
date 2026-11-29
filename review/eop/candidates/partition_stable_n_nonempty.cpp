@@ -9,5 +9,3 @@ pair<I, I> partition_stable_n_nonempty(I f, DistanceType<I> n,
     pair<I, I> y = partition_stable_n_nonempty(x.m1, n - h, p);
     return combine_ranges(x, y);
 }
-
-void run() {}

@@ -10,5 +10,3 @@ O merge_copy_backward(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O l_o,
     return combine_copy_backward(f_i0, l_i0, f_i1, l_i1, l_o,
                                  rs);
 }
-
-void run() {}

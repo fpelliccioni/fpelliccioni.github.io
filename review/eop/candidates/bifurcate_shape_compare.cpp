@@ -5,5 +5,3 @@ bool bifurcate_shape_compare(C0 c0, C1 c1) {
     //                \property{readable\_tree}(c1)
     return bifurcate_compare(c0, c1, always_false<ValueType<C0>>());
 }
-
-void run() {}

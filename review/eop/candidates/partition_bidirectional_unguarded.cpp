@@ -12,5 +12,3 @@ I partition_bidirectional_unguarded(I f, I l, P p) {
         f = successor(f); // $\neg p(\func{source}(f-1)) \wedge p(\func{source}(l))$
     }
 }
-
-void run() {}

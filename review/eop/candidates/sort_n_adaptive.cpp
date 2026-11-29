@@ -11,5 +11,3 @@ I sort_n_adaptive(I f, DistanceType<I> n,
           sort_n_adaptive(m, n - h, f_b, n_b, r);
     return merge_n_adaptive(f, h, m, n - h, f_b, n_b, r);
 }
-
-void run() {}

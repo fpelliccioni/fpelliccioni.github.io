@@ -7,5 +7,3 @@ I lower_bound_n(I f, DistanceType<I> n,
     lower_bound_predicate<R> p(a, r);
     return partition_point_n(f, n, p);
 }
-
-void run() {}

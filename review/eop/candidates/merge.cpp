@@ -26,5 +26,3 @@ void merge(list<T>& x, list<T>& y, R r) {
     set_link(find_last(p.m0, p.m1), x.dummy);
     set_link(y.dummy, y.dummy); // former nodes of y now belong to x
 }
-
-void run() {}

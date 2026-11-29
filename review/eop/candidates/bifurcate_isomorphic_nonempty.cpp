@@ -19,5 +19,3 @@ bool bifurcate_isomorphic_nonempty(C0 c0, C1 c1) {
     else if (has_right_successor(c1)) return false;
     return true;
 }
-
-void run() {}

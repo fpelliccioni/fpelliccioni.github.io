@@ -14,5 +14,3 @@ Domain<Op> add_to_counter(I f, I l, Op op, Domain<Op> x,
     }
     return x;
 }
-
-void run() {}

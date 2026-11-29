@@ -116,7 +116,7 @@ function cppCharacter(code) {
   return code >= 32 && code <= 126 ? "'" + String.fromCharCode(code) + "'" : String(code);
 }
 
-export function translateRun(name, body) {
+export function translateRun(name, body, source, usageName = name) {
   let seed = 42;
   let called = false;
   let displayed = 0;
@@ -170,7 +170,8 @@ export function translateRun(name, body) {
   }
 
   function call(node) {
-    const fn = id(node.callee);
+    const identifier = id(node.callee);
+    const fn = identifier === usageName ? name : identifier;
     if (fn === name) called = true;
     if (fn === 'random_int') {
       const [from, width] = node.arguments.map(integerLiteral);
@@ -324,8 +325,28 @@ export function translateRun(name, body) {
     }
   }
 
-  const lines = body.body.flatMap(statement);
-  if (!called) throw new Error('The example does not call the corresponding C++ algorithm.');
+  let partial = false;
+  const lines = body.body.flatMap((node) => {
+    try {
+      return statement(node);
+    } catch (error) {
+      if (source === undefined) throw error;
+      partial = true;
+      return [
+        '// TODO: adapt from TypeScript.',
+        ...source
+          .slice(node.start, node.end)
+          .split('\n')
+          .map((line) => '// ' + line.trim()),
+      ];
+    }
+  });
+  if (!called && source === undefined) {
+    throw new Error('The example does not call the corresponding C++ algorithm.');
+  }
+  if (partial || !called) {
+    lines.push('static_assert(false, "This generated example still needs adaptation");');
+  }
   return 'void run() {\n' + lines.map((line) => '    ' + line).join('\n') + '\n}';
 }
 

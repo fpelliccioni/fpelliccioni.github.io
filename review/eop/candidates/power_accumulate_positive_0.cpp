@@ -13,5 +13,3 @@ Domain<Op> power_accumulate_positive_0(Domain<Op> r,
         n = n / I(2);
     }
 }
-
-void run() {}

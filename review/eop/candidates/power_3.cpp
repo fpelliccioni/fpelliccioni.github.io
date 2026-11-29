@@ -10,5 +10,3 @@ Domain<Op> power_3(Domain<Op> a, I n, Op op) {
     if (n == I(0)) return a;
     return power_accumulate_positive_0(a, op(a, a), n, op);
 }
-
-void run() {}

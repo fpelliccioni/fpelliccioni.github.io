@@ -7,5 +7,3 @@ Domain<Op> power_0(Domain<Op> a, I n, Op op) {
         return power_0(op(a, a), n / I(2), op);
     return op(power_0(op(a, a), n / I(2), op), a);
 }
-
-void run() {}

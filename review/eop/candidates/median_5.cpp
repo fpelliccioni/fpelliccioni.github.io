@@ -7,5 +7,3 @@ Domain<R> const& median_5(Domain<R> const& a,
                           Domain<R> const& e, R r) {
     return select_2_5<0,1,2,3,4>(a, b, c, d, e, r);
 }
-
-void run() {}

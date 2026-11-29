@@ -6,5 +6,3 @@ pair<I0, I1> reverse_swap_ranges_n(I0 l0, I1 f1, N n) {
     while (count_down(n)) reverse_swap_step(l0, f1);
     return pair<I0, I1>(l0, f1);
 }
-
-void run() {}

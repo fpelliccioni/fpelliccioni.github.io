@@ -14,5 +14,3 @@ bool bifurcate_isomorphic(C0 c0, C1 c1) {
         if (c0 == root0 && v0 == post) return true;
     }
 }
-
-void run() {}

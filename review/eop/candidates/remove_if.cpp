@@ -11,5 +11,3 @@ I remove_if(I f, I l, P p) {
         copy_step(j, i);
     }
 }
-
-void run() {}

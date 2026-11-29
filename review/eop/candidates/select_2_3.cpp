@@ -5,5 +5,3 @@ Domain<R> const& select_2_3(Domain<R> const& a,
                             Domain<R> const& c, R r) {
     return select_1_2(select_1_2(a, b, r), c, r);
 }
-
-void run() {}

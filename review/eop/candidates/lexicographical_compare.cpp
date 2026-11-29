@@ -13,9 +13,3 @@ bool lexicographical_compare(I0 f0, I0 l0, I1 f1, I1 l1, R r)
         f1 = successor(f1);
     }
 }
-
-void run() {
-    int const left[] = {9, 7, 1};
-    int const right[] = {9, 5, 8};
-    auto const before = lexicographical_compare(begin(left), end(left), begin(right), end(right), [](auto l, auto r) { return l > r; });
-}

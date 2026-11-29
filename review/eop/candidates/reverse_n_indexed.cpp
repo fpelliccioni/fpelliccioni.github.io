@@ -11,5 +11,3 @@ void reverse_n_indexed(I f, DistanceType<I> n) {
         n = predecessor(n);
     }
 }
-
-void run() {}

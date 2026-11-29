@@ -5,5 +5,3 @@ bool is_left_successor(T j) {
     T i = predecessor(j);
     return has_left_successor(i) && left_successor(i) == j;
 }
-
-void run() {}

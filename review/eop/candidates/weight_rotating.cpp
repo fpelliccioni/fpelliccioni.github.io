@@ -5,5 +5,3 @@ WeightType<C> weight_rotating(C c) {
     typedef WeightType<C> N;
     return traverse_rotating(c, counter<C, N>()).n / N(3);
 }
-
-void run() {}

@@ -11,5 +11,3 @@ I reverse_n_forward(I f, DistanceType<I> n) {
     swap_ranges_n(f, m, h);
     return l;
 }
-
-void run() {}

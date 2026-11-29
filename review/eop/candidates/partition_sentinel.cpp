@@ -10,5 +10,3 @@ I partition_sentinel(I f, I l, P p) {
     f = successor(f);
     return partition_bidirectional_unguarded(f, l, p);
 }
-
-void run() {}

@@ -7,5 +7,3 @@ connection_point_nonterminating_orbit(Domain<F> const& x, F f) {
         f(collision_point_nonterminating_orbit(x, f)),
         f);
 }
-
-void run() {}

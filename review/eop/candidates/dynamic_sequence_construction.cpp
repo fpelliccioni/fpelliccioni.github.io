@@ -6,5 +6,3 @@ void dynamic_sequence_construction(S& s, W const& w) {
     insert_range(after<S>(tmp, end(tmp)), w);
     swap(s, tmp);
 }
-
-void run() {}

@@ -5,5 +5,3 @@ I partition_point(I f, I l, P p) {
     // $\func{readable\_bounded\_range}(f, l) \wedge \func{partitioned}(f, l, p)$
     return partition_point_n(f, l - f, p);
 }
-
-void run() {}

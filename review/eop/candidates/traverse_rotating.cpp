@@ -17,5 +17,3 @@ Proc traverse_rotating(C c, Proc proc) {
     tree_rotate(curr, prev);
     return proc;
 }
-
-void run() {}

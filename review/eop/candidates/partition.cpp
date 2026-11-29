@@ -27,5 +27,3 @@ void partition(list<T>& x, list<T>& y, P p) {
         set_link(y.dummy, pp.m1.m0);
     }
 }
-
-void run() {}

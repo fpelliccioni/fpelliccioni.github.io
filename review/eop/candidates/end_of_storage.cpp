@@ -6,5 +6,3 @@ IteratorType<array<T>> end_of_storage(array<T> const& x) {
     if (x.p == P(0)) return I(0);
     return I(source(x.p).l);
 }
-
-void run() {}

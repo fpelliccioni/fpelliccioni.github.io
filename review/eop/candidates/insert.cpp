@@ -42,5 +42,3 @@ back< array<T> > insert(back< array<T> > p, U const& y) {
     sink(base(p).p).m = successor(sink(base(p).p).m);
     return p;
 }
-
-void run() {}

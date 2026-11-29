@@ -5,5 +5,3 @@ void swap_basic(T& x, T& y) {
     x = y;
     y = tmp;
 }
-
-void run() {}

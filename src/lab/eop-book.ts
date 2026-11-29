@@ -147,6 +147,10 @@ export function pageExamples(page: number, includeDrafts = false): BookExample[]
   const cited = (referencedPages[page] ?? []).filter(
     name => !curated.some(entry => entry.example === name),
   );
-  const drafts = includeDrafts ? draftsByPage.get(page) ?? [] : [];
-  return [...curated, ...examples(...cited), ...(pendingPages[page] ?? []), ...drafts];
+  const known = [...curated, ...examples(...cited)];
+  const drafts = includeDrafts ? (draftsByPage.get(page) ?? []).filter(
+    draft => !known.some(entry => entry.example === draft.draft),
+  ) : [];
+  const pending = (pendingPages[page] ?? []).filter(entry => !drafts.some(draft => draft.draft === entry.label));
+  return [...known, ...pending, ...drafts];
 }

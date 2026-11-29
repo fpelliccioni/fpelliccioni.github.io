@@ -38,5 +38,3 @@ Domain<Op> reduce_nonzeroes(I f, I l,
     }
     return x;
 }
-
-void run() {}

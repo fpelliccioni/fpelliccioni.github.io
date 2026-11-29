@@ -7,5 +7,3 @@ I rotate_forward_nontrivial(I f, I m, I l) {
     while (m != l) rotate_forward_step(f, m, l);
     return m_prime;
 }
-
-void run() {}

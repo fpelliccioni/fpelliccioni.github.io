@@ -8,5 +8,3 @@ orbit_structure_nonterminating_orbit(Domain<F> const& x, F f) {
                                    distance(f(y), y, f),
                                    y);
 }
-
-void run() {}

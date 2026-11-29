@@ -28,7 +28,3 @@ T fast_subtractive_gcd(T a, T b)
         b = remainder_nonnegative(b, a);
     }
 }
-
-void run() {
-    auto const result = fast_subtractive_gcd(196, 42);
-}

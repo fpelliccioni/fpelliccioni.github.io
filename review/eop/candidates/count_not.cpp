@@ -15,5 +15,3 @@ DistanceType<I> count_not(I f, I l, ValueType<I> const& x)
     pre(readable_bounded_range(f, l)) {
   return count_not(f, l, x, DistanceType<I>(0));
 }
-
-void run() {}

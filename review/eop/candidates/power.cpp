@@ -18,5 +18,3 @@ Domain<Op> power(Domain<Op> a, I n, Op op, Domain<Op> id) {
     if (zero(n)) return id;
     return power(a, n, op);
 }
-
-void run() {}

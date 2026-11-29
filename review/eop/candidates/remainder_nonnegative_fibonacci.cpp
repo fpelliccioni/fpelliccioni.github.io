@@ -17,5 +17,3 @@ T remainder_nonnegative_fibonacci(T a, T b)
     } while (b < c);
     return a;
 }
-
-void run() {}

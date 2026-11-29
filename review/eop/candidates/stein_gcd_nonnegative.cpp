@@ -21,5 +21,3 @@ T stein_gcd_nonnegative(T a, T b)
             do { a = half_nonnegative(a); } while (even(a));
         } else return binary_scale_up_nonnegative(a, d);
 }
-
-void run() {}

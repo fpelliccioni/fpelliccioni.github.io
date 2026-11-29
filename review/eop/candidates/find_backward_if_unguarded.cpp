@@ -7,5 +7,3 @@ I find_backward_if_unguarded(I l, P p)
     do l = predecessor(l); while (!p(source(l)));
     return l;
 }
-
-void run() {}

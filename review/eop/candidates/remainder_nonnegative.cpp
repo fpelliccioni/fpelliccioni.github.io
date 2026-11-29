@@ -16,9 +16,3 @@ T remainder_nonnegative(T a, T b)
     if (a < b) return a;
     return remainder_recursive(a, b);
 }
-
-void run() {
-    auto const a = 137;
-    auto const b = 12;
-    auto const result = remainder_nonnegative(a, b);
-}

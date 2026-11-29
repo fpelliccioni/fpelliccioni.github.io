@@ -12,5 +12,3 @@ void reverse(list<T>& x) {
     I i = reverse_append(begin(x), end(x), end(x), bidirectional_linker<I>());
     set_link_bidirectional(x.dummy, i);
 }
-
-void run() {}

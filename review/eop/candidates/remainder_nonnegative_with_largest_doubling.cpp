@@ -6,5 +6,3 @@ T remainder_nonnegative_with_largest_doubling(T a, T b) {
         a = a - largest_doubling(a, b);
     return a;
 }
-
-void run() {}

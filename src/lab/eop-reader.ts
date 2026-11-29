@@ -15,7 +15,6 @@ const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');
 const textDialog = byId<HTMLDialogElement>('book-text-search');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
 const algorithmSearch = byId<HTMLInputElement>('book-algorithm');
-const draftToggle = byId<HTMLInputElement>('book-show-drafts');
 const results = byId<HTMLUListElement>('book-nav-results');
 const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
@@ -32,13 +31,13 @@ const lab = byId<HTMLIFrameElement>('book-lab');
 const notice = byId<HTMLParagraphElement>('book-notice');
 
 const initialParams = new URL(location.href).searchParams;
+const manualCpp = initialParams.get('cpp') === 'manual';
 const requestedDraft = initialParams.get('draft') ?? '';
-const initialDraft = Object.hasOwn(draftPages, requestedDraft) ? requestedDraft : '';
-draftToggle.checked = initialParams.get('drafts') === '1' || Boolean(initialDraft);
+const initialDraft = !manualCpp && Object.hasOwn(draftPages, requestedDraft) ? requestedDraft : '';
 const initialDraftPages = draftPages[initialDraft] ?? [];
 const draftHome = initialDraftPages.find(({ match }) => match === 'reference') ?? initialDraftPages[0];
 const rawPage = Number(initialParams.get('page') ?? draftHome?.page ?? firstExamplePage);
-let preferCpp = initialParams.get('impl') === 'cpp';
+let preferCpp = Boolean(initialDraft) || (initialParams.get('impl') ?? (manualCpp ? 'ts' : 'cpp')) === 'cpp';
 let page = Number.isInteger(rawPage) && rawPage >= firstPage && rawPage <= lastPage ? rawPage : firstExamplePage;
 let activeExample = '';
 let visiblePage = firstPage - 1;
@@ -47,7 +46,7 @@ const pdfViews = new Map<number, { element: HTMLElement; abort?: AbortController
 const entryKey = (entry?: BookExample) => entry?.draft
   ? 'draft:' + entry.draft
   : entry?.example ?? '';
-const pageEntries = () => pageExamples(page, draftToggle.checked);
+const pageEntries = () => pageExamples(page, !manualCpp);
 
 function draftDetail(entry: BookExample) {
   const label = es ? 'Borrador C++' : 'C++ draft';
@@ -90,7 +89,8 @@ function setSelection(entry?: BookExample, keepCurrent = false) {
     if (entry?.draft) url.searchParams.set('draft', entry.draft);
     else if (entry?.example) url.searchParams.set('snippet', entry.example);
     url.searchParams.set('embed', 'book');
-    if (preferCpp) url.searchParams.set('impl', 'cpp');
+    url.searchParams.set('impl', preferCpp ? 'cpp' : 'ts');
+    if (manualCpp) url.searchParams.set('cpp', 'manual');
     lab.src = url.href;
   } else if (!key && !keepCurrent && activeExample) {
     labStateObserver.disconnect();
@@ -122,8 +122,6 @@ function markSelected(entry?: BookExample) {
   else url.searchParams.delete('snippet');
   if (entry?.draft) url.searchParams.set('draft', entry.draft);
   else url.searchParams.delete('draft');
-  if (draftToggle.checked) url.searchParams.set('drafts', '1');
-  else url.searchParams.delete('drafts');
   if (url.href !== location.href) history.replaceState(null, '', url);
 }
 
@@ -132,14 +130,13 @@ function syncLabState() {
   if (state?.preferredImplementation && preferCpp !== (state.preferredImplementation === 'cpp')) {
     preferCpp = state.preferredImplementation === 'cpp';
     const url = new URL(location.href);
-    if (preferCpp) url.searchParams.set('impl', 'cpp');
-    else url.searchParams.delete('impl');
+    url.searchParams.set('impl', preferCpp ? 'cpp' : 'ts');
     history.replaceState(null, '', url);
   }
   const currentExample = state?.currentExample;
   if (currentExample && activeExample !== currentExample) {
     activeExample = currentExample;
-    markSelected(pageEntries().find(entry => entryKey(entry) === currentExample));
+    markSelected(pageEntries().find(entry => entryKey(entry) === currentExample || entry.draft === currentExample));
   }
   if (activeExample && !pageEntries().length && !isDebugging()) setSelection();
 }
@@ -329,7 +326,7 @@ const algorithmIndex = new Map<string, { page: number; entry: BookExample; name:
 function indexAlgorithms() {
   algorithmIndex.clear();
   for (let number = 1; number <= lastPage; ++number) {
-    for (const entry of pageExamples(number, draftToggle.checked)) {
+    for (const entry of pageExamples(number, !manualCpp)) {
       const key = entryKey(entry) || entry.label;
       const previous = algorithmIndex.get(key);
       if (!previous || (entry.match === 'reference' && previous.entry.match !== 'reference')) {
@@ -340,11 +337,6 @@ function indexAlgorithms() {
 }
 indexAlgorithms();
 
-draftToggle.addEventListener('change', () => {
-  indexAlgorithms();
-  renderExamples(pageEntries().find(entry => entryKey(entry) === activeExample));
-  searchAlgorithms();
-});
 
 function searchAlgorithms() {
   results.replaceChildren();
@@ -463,5 +455,5 @@ byId('book-text-form').addEventListener('submit', async event => {
 
 const initialExample = initialParams.get('snippet');
 jumpToPage(page, pageEntries().find(entry => initialDraft
-  ? entry.draft === initialDraft
+  ? entry.draft === initialDraft || entry.example === initialDraft
   : entry.example === (initialExample === 'count_if_basis' ? 'count_if' : initialExample)));

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import inventory from '../review/eop/inventory.json' with { type: 'json' };
+import { cppExamples } from '../src/lab/cpp-examples.js';
 import { taoExamples, translateRun } from './eop-run-translation.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -15,6 +16,7 @@ const options = parseArgs({
   options: {
     'tao-build': { type: 'string' },
     write: { type: 'boolean' },
+    check: { type: 'boolean' },
     only: { type: 'string', multiple: true },
     help: { type: 'boolean' },
   },
@@ -22,7 +24,7 @@ const options = parseArgs({
 
 if (options.help) {
   console.log(
-    'npm run generate:eop-runs -- [--tao-build /path/to/algorithms_extra.js] [--only name] [--write]',
+    'npm run generate:eop-runs -- [--tao-build /path/to/algorithms_extra.js] [--only name] [--write] [--check]',
   );
   process.exit(0);
 }
@@ -45,21 +47,29 @@ function describe(error) {
   );
 }
 
-const usages = taoExamples(
-  options['tao-build'] ? await readFile(options['tao-build'], 'utf8') : await download(),
-);
+const taoSource = options['tao-build']
+  ? await readFile(options['tao-build'], 'utf8')
+  : await download();
+const usages = taoExamples(taoSource);
 const stage = await mkdtemp(join(tmpdir(), 'eop-runs-'));
 const report = [];
-const verified = [];
+const updates = [];
 const sources = new Map(inventory.algorithms.map((entry) => [entry.name, entry.source]));
+const examples = [
+  ...inventory.algorithms,
+  ...Object.entries(cppExamples).flatMap(([name, example]) =>
+    example.algorithmName && sources.has(example.algorithmName)
+      ? [{ name, source: sources.get(example.algorithmName), algorithm: example.algorithmName }]
+      : [],
+  ),
+];
 
-async function compileDraft(name, original, run) {
+async function compileDraft(name, original, run, findDependencies) {
   const dependencies = new Map();
-  const body = original.replace(emptyRun, run + '\n');
   for (;;) {
     const prefix = [...dependencies.values()].reverse().join('\n\n');
-    const draft = prefix ? prefix + '\n\n' + body : body;
-    await writeFile(join(stage, name + '.cpp'), draft);
+    const source = prefix ? prefix + '\n\n' + original : original;
+    await writeFile(join(stage, name + '.cpp'), source + '\n' + run);
     try {
       execFileSync('sh', ['scripts/build-cpp-pilot.sh', name], {
         cwd: root,
@@ -68,11 +78,12 @@ async function compileDraft(name, original, run) {
         timeout: 15_000,
       });
       return {
-        draft,
+        source,
         algorithmStart: prefix ? prefix.length + 2 : 0,
         dependencies: [...dependencies.keys()],
       };
     } catch (error) {
+      if (!findDependencies) throw error;
       const diagnostics = error.stderr?.toString() ?? '';
       const missing = Array.from(
         diagnostics.matchAll(/(?:undeclared identifier|call to function) '(\w+)'/g),
@@ -80,44 +91,49 @@ async function compileDraft(name, original, run) {
       ).find((target) => sources.has(target) && target !== name && !dependencies.has(target));
       if (!missing || dependencies.size === 8) throw error;
       const source = await readFile(join(review, sources.get(missing)), 'utf8');
-      const runStart = source.search(/^void run\s*\(/m);
-      if (runStart < 0) throw error;
-      dependencies.set(missing, source.slice(0, runStart).trimEnd());
+      dependencies.set(missing, source.trimEnd());
     }
   }
 }
 
 try {
-  for (const { name, source } of inventory.algorithms) {
+  for (const { name, source, algorithm = name } of examples) {
     if (options.only && !options.only.includes(name)) continue;
     const path = join(review, source);
     const original = await readFile(path, 'utf8');
-    if (!emptyRun.test(original)) {
+    const runPath = join(review, 'candidates', name + '__run.cpp');
+    const previousRun = await readFile(runPath, 'utf8').catch((error) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    });
+    const generate = !previousRun || emptyRun.test(previousRun);
+    let run = previousRun;
+    if (generate) {
+      const usage = usages.get(name);
+      if (!usage) {
+        report.push({ name, status: 'no matching TypeScript example' });
+        continue;
+      }
+      run = translateRun(algorithm, usage, taoSource, name) + '\n';
+      updates.push({ path: runPath, original: previousRun, content: run });
+    } else if (!options.check) {
       report.push({ name, status: 'already has a run' });
       continue;
     }
-    const usage = usages.get(name);
-    if (!usage) {
-      report.push({ name, status: 'no matching TypeScript example' });
-      continue;
-    }
-    let run;
-    try {
-      run = translateRun(name, usage);
-    } catch (error) {
-      report.push({ name, status: 'translation pending', reason: error.message });
-      continue;
-    }
 
+    if (run.includes('This generated example still needs adaptation')) {
+      report.push({ name, status: 'translation pending' });
+      continue;
+    }
     let built;
     try {
-      built = await compileDraft(name, original, run);
+      built = await compileDraft(name, original, run, generate);
     } catch (error) {
       report.push({ name, status: 'compilation pending', reason: describe(error) });
       continue;
     }
 
-    const { draft, algorithmStart, dependencies } = built;
+    const { source: builtSource, algorithmStart, dependencies } = built;
     try {
       execFileSync(
         process.execPath,
@@ -125,7 +141,7 @@ try {
           'scripts/check-eop-run.mjs',
           join(stage, name + '.wasm'),
           String(algorithmStart),
-          String(draft.indexOf('void run()')),
+          String(builtSource.length + 1),
         ],
         {
           cwd: root,
@@ -138,14 +154,17 @@ try {
       continue;
     }
 
-    verified.push({ path, original, draft });
+    if (builtSource !== original) updates.push({ path, original, content: builtSource });
     report.push({ name, status: 'verified', dependencies });
   }
   if (options.write) {
-    for (const { path, original, draft } of verified) {
-      if ((await readFile(path, 'utf8')) !== original)
-        throw new Error(`Source changed during generation: ${path}`);
-      await writeFile(path, draft);
+    for (const { path, original, content } of updates) {
+      const current = await readFile(path, 'utf8').catch((error) => {
+        if (error.code === 'ENOENT') return '';
+        throw error;
+      });
+      if (current !== original) throw new Error(`Source changed during generation: ${path}`);
+      await writeFile(path, content);
     }
   }
   await mkdir(output, { recursive: true });
@@ -155,8 +174,8 @@ try {
     console.log(`${entries.length} ${status}`);
   console.log(
     options.write
-      ? 'Updated the verified runs.'
-      : 'Preview only. Use --write to update the verified runs.',
+      ? 'Saved generated runs, including attempts that need adaptation.'
+      : 'Preview only. Use --write to save generated runs.',
   );
   console.log('Report: ' + join(output, 'run-report.json'));
 } finally {
