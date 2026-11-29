@@ -7,3 +7,5 @@ void swap(T& x, T& y) {
     underlying_ref(x)     = underlying_ref(y);
     underlying_ref(y)     = tmp;
 }
+
+void run() {}

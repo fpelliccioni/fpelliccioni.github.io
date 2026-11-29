@@ -9,3 +9,5 @@ I merge_n_with_buffer(I f0, DistanceType<I> n0,
     copy_n(f0, n0, f_b);
     return merge_copy_n(f_b, n0, f1, n1, f0, r).m2;
 }
+
+void run() {}

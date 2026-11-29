@@ -26,3 +26,5 @@ template<typename T, typename Proc>
 void traverse(tree<T>& x, Proc proc) {
     traverse(begin(x), proc);
 }
+
+void run() {}

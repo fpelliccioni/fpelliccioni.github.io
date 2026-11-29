@@ -8,3 +8,5 @@ bool count_down(N& n) {
     n = predecessor(n);
     return true;
 }
+
+void run() {}

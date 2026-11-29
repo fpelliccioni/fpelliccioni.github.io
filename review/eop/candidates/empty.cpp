@@ -39,3 +39,5 @@ template<typename T>
 bool empty(tree<T> const& x) {
     return empty(x.root);
 }
+
+void run() {}

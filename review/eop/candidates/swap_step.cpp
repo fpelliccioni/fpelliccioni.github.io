@@ -8,3 +8,5 @@ void swap_step(I0& f0, I1& f1) {
     f0 = successor(f0);
     f1 = successor(f1);
 }
+
+void run() {}

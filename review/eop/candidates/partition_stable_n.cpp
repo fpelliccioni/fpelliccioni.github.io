@@ -7,3 +7,5 @@ pair<I, I> partition_stable_n(I f, DistanceType<I> n, P p) {
     if (zero(n)) return pair<I, I>(f, f);
     return partition_stable_n_nonempty(f, n, p);
 }
+
+void run() {}

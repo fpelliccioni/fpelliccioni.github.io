@@ -11,3 +11,5 @@ template<typename T>
 tree_coordinate<T> right_successor(tree_coordinate<T> c) {
     return source(c.ptr).right_successor_link;
 }
+
+void run() {}

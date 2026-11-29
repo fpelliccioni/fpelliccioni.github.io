@@ -29,3 +29,5 @@ Domain<Op> reduce_balanced(I f, I l, Op op, Domain<Op> const& z) {
     transpose_operation<Op> t_op(op);
     return reduce_nonzeroes(c.f, c.f + c.n, t_op, z);
 }
+
+void run() {}

@@ -17,3 +17,5 @@ template<typename T>
 void erase_all(array<T>& x) {
     while (!empty(x)) erase(back< array<T> >(x));
 }
+
+void run() {}

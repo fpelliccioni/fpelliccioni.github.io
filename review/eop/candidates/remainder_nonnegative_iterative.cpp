@@ -13,3 +13,5 @@ T remainder_nonnegative_iterative(T a, T b)
     }
     return a;
 }
+
+void run() {}

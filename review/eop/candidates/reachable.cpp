@@ -13,3 +13,5 @@ bool reachable(C x, C y) {
     } while (x != root || v != post);
     return false;
 }
+
+void run() {}

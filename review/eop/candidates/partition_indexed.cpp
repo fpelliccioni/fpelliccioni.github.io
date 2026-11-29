@@ -22,3 +22,5 @@ I partition_indexed(I f, I l, P p) {
         i = successor(i);
     }
 }
+
+void run() {}

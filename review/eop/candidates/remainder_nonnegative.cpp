@@ -7,3 +7,5 @@ T remainder_nonnegative(T a, T b)
     if (a < b) return a;
     return remainder_recursive(a, b);
 }
+
+void run() {}

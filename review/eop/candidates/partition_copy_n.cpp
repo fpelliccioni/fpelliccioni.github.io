@@ -9,3 +9,5 @@ pair<O_f, O_t> partition_copy_n(I f_i, DistanceType<I> n,
     predicate_source<I, P> ps(p);
     return split_copy_n(f_i, n, f_f, f_t, ps);
 }
+
+void run() {}

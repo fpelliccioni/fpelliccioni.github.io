@@ -15,3 +15,5 @@ bool lexicographical_compare(I0 f0, I0 l0, I1 f1, I1 l1, R r)
         f1 = successor(f1);
     }
 }
+
+void run() {}

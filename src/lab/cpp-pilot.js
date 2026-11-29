@@ -87,7 +87,7 @@ function cppVisualization(initialize) {
   return { effects, scope, applyScope };
 }
 
-export async function createBrowserSession(name, source, initialize, draw, workerUrl, es) {
+export async function createBrowserSession(name, source, initialize, draw, workerUrl, es, draft = false) {
   const worker = new Worker(workerUrl, { type: 'module' });
   function request(message, timeout) {
     return new Promise((resolve, reject) => {
@@ -102,7 +102,7 @@ export async function createBrowserSession(name, source, initialize, draw, worke
   }
 
   try {
-    const response = await request({ type: 'compile', name, source }, 120000);
+    const response = await request({ type: 'compile', name, source, draft }, 120000);
     if (response.error) throw new Error(response.error.message);
   } catch (error) {
     worker.terminate();

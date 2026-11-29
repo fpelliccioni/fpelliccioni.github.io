@@ -11,3 +11,5 @@ I partition_bidirectional(I f, I l, P p) {
         reverse_swap_step(l, f);
     }
 }
+
+void run() {}

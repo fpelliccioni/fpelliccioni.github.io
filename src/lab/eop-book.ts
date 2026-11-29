@@ -1,4 +1,5 @@
 import references from './eop-examples.json';
+import drafts from './eop-drafts.json';
 
 export const officialPdf = 'https://elementsofprogramming.com/eop.pdf';
 export const firstPage = -13;
@@ -44,6 +45,18 @@ export interface BookExample {
   label: string;
   example?: string;
   es?: string;
+  draft?: string;
+  match?: 'reference' | 'listing' | 'mention' | 'chapter';
+}
+
+export const draftPages = drafts as Record<string, { page: number; match: NonNullable<BookExample['match']> }[]>;
+
+const draftsByPage = new Map<number, BookExample[]>();
+for (const [draft, pages] of Object.entries(draftPages)) {
+  for (const { page, match } of pages) {
+    if (!draftsByPage.has(page)) draftsByPage.set(page, []);
+    draftsByPage.get(page)!.push({ label: draft, draft, match });
+  }
 }
 
 const examples = (...names: string[]): BookExample[] =>
@@ -129,10 +142,11 @@ const pendingPages: Partial<Record<number, BookExample[]>> = {
 
 const referencedPages: Partial<Record<number, string[]>> = references;
 
-export function pageExamples(page: number): BookExample[] {
+export function pageExamples(page: number, includeDrafts = false): BookExample[] {
   const curated = pilotPages[page] ?? [];
   const cited = (referencedPages[page] ?? []).filter(
     name => !curated.some(entry => entry.example === name),
   );
-  return [...curated, ...examples(...cited), ...(pendingPages[page] ?? [])];
+  const drafts = includeDrafts ? draftsByPage.get(page) ?? [] : [];
+  return [...curated, ...examples(...cited), ...(pendingPages[page] ?? []), ...drafts];
 }

@@ -8,3 +8,5 @@ Domain<F> connection_point(Domain<F> const& x, F f, P p) {
     if (!p(y)) return y;
     return convergent_point(x, f(y), f);
 }
+
+void run() {}

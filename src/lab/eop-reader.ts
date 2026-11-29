@@ -1,4 +1,4 @@
-import { firstExamplePage, firstPage, lastPage, officialPdf, pageExamples, pageFromLabel, pageLabel, pdfPage, sections, type BookExample } from './eop-book';
+import { draftPages, firstExamplePage, firstPage, lastPage, officialPdf, pageExamples, pageFromLabel, pageLabel, pdfPage, sections, type BookExample } from './eop-book';
 
 import { searchBookText } from './eop-text-search';
 
@@ -15,6 +15,7 @@ const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');
 const textDialog = byId<HTMLDialogElement>('book-text-search');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
 const algorithmSearch = byId<HTMLInputElement>('book-algorithm');
+const draftToggle = byId<HTMLInputElement>('book-show-drafts');
 const results = byId<HTMLUListElement>('book-nav-results');
 const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
@@ -31,12 +32,29 @@ const lab = byId<HTMLIFrameElement>('book-lab');
 const notice = byId<HTMLParagraphElement>('book-notice');
 
 const initialParams = new URL(location.href).searchParams;
-const rawPage = Number(initialParams.get('page') ?? firstExamplePage);
+const requestedDraft = initialParams.get('draft') ?? '';
+const initialDraft = Object.hasOwn(draftPages, requestedDraft) ? requestedDraft : '';
+draftToggle.checked = initialParams.get('drafts') === '1' || Boolean(initialDraft);
+const initialDraftPages = draftPages[initialDraft] ?? [];
+const draftHome = initialDraftPages.find(({ match }) => match === 'reference') ?? initialDraftPages[0];
+const rawPage = Number(initialParams.get('page') ?? draftHome?.page ?? firstExamplePage);
 let preferCpp = initialParams.get('impl') === 'cpp';
 let page = Number.isInteger(rawPage) && rawPage >= firstPage && rawPage <= lastPage ? rawPage : firstExamplePage;
 let activeExample = '';
 let visiblePage = firstPage - 1;
 const pdfViews = new Map<number, { element: HTMLElement; abort?: AbortController }>();
+
+const entryKey = (entry?: BookExample) => entry?.draft
+  ? 'draft:' + entry.draft
+  : entry?.example ?? '';
+const pageEntries = () => pageExamples(page, draftToggle.checked);
+
+function draftDetail(entry: BookExample) {
+  const label = es ? 'Borrador C++' : 'C++ draft';
+  if (entry.match === 'chapter') return label + (es ? ' · Solo capítulo' : ' · Chapter only');
+  if (entry.match === 'mention') return label + (es ? ' · Mención' : ' · Mention');
+  return label;
+}
 
 type ReaderView = 'split' | 'pdf' | 'lab';
 
@@ -64,27 +82,29 @@ pdfStage.addEventListener('click', () => setView('pdf'));
 labPanel.addEventListener('click', () => setView('lab'));
 
 function setSelection(entry?: BookExample, keepCurrent = false) {
-  if (entry?.example && activeExample !== entry.example) {
+  const key = entryKey(entry);
+  if (key && activeExample !== key) {
     labStateObserver.disconnect();
-    activeExample = entry.example;
+    activeExample = key;
     const url = new URL(reader.dataset.labPath!, location.origin);
-    url.searchParams.set('snippet', entry.example);
+    if (entry?.draft) url.searchParams.set('draft', entry.draft);
+    else if (entry?.example) url.searchParams.set('snippet', entry.example);
     url.searchParams.set('embed', 'book');
     if (preferCpp) url.searchParams.set('impl', 'cpp');
     lab.src = url.href;
-  } else if (!entry?.example && !keepCurrent && activeExample) {
+  } else if (!key && !keepCurrent && activeExample) {
     labStateObserver.disconnect();
     activeExample = '';
     lab.removeAttribute('src');
   }
 
-  const showLab = Boolean(entry?.example || (keepCurrent && activeExample));
+  const showLab = Boolean(key || (keepCurrent && activeExample));
   lab.hidden = !showLab;
   notice.hidden = showLab || !entry;
   notice.textContent = notice.hidden
     ? ''
     : (es ? 'Este algoritmo todavía no está disponible en el lab.' : 'This algorithm is not available in the lab yet.');
-  markSelected(entry?.label);
+  markSelected(entry);
 }
 
 function isDebugging() {
@@ -92,16 +112,19 @@ function isDebugging() {
   return labState?.mode === 'executing' || labState?.startingSession === 'true';
 }
 
-function markSelected(label?: string) {
+function markSelected(entry?: BookExample) {
+  const key = entryKey(entry) || entry?.label;
   for (const button of exampleList.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.label === label));
+    button.setAttribute('aria-pressed', String(button.dataset.entry === key));
   }
-  const selected = pageExamples(page).find(entry => entry.label === label)?.example;
   const url = new URL(location.href);
-  if (url.searchParams.get('snippet') === (selected ?? null)) return;
-  if (selected) url.searchParams.set('snippet', selected);
+  if (entry?.example) url.searchParams.set('snippet', entry.example);
   else url.searchParams.delete('snippet');
-  history.replaceState(null, '', url);
+  if (entry?.draft) url.searchParams.set('draft', entry.draft);
+  else url.searchParams.delete('draft');
+  if (draftToggle.checked) url.searchParams.set('drafts', '1');
+  else url.searchParams.delete('drafts');
+  if (url.href !== location.href) history.replaceState(null, '', url);
 }
 
 function syncLabState() {
@@ -116,9 +139,9 @@ function syncLabState() {
   const currentExample = state?.currentExample;
   if (currentExample && activeExample !== currentExample) {
     activeExample = currentExample;
-    markSelected(pageExamples(page).find(entry => entry.example === currentExample)?.label);
+    markSelected(pageEntries().find(entry => entryKey(entry) === currentExample));
   }
-  if (activeExample && !pageExamples(page).length && !isDebugging()) setSelection();
+  if (activeExample && !pageEntries().length && !isDebugging()) setSelection();
 }
 
 const labStateObserver = new MutationObserver(syncLabState);
@@ -138,16 +161,16 @@ lab.addEventListener('load', () => {
 });
 
 function renderExamples(selection?: BookExample) {
-  const entries = pageExamples(page);
+  const entries = pageEntries();
   exampleList.replaceChildren();
   for (const entry of entries) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.dataset.label = entry.label;
+    button.dataset.entry = entryKey(entry) || entry.label;
     button.append(es ? entry.es ?? entry.label : entry.label);
-    if (!entry.example) {
+    if (entry.draft || !entry.example) {
       const badge = document.createElement('small');
-      badge.textContent = es ? 'Pendiente' : 'Pending';
+      badge.textContent = entry.draft ? draftDetail(entry) : (es ? 'Pendiente' : 'Pending');
       button.append(badge);
     }
     button.addEventListener('click', event => {
@@ -165,9 +188,9 @@ function renderExamples(selection?: BookExample) {
   if (selection) {
     setSelection(selection);
   } else if (isDebugging()) {
-    setSelection(entries.find(entry => entry.example === activeExample), true);
+    setSelection(entries.find(entry => entryKey(entry) === activeExample), true);
   } else {
-    setSelection(entries.find(entry => entry.example) ?? entries[0]);
+    setSelection(entries.find(entry => entry.example) ?? entries.find(entry => entry.draft) ?? entries[0]);
   }
 }
 
@@ -303,14 +326,25 @@ const normalizeName = (name: string) => name.normalize('NFD')
   .trim();
 
 const algorithmIndex = new Map<string, { page: number; entry: BookExample; name: string }>();
-for (let number = 1; number <= lastPage; ++number) {
-  for (const entry of pageExamples(number)) {
-    const key = entry.example ?? entry.label;
-    if (!algorithmIndex.has(key)) {
-      algorithmIndex.set(key, { page: number, entry, name: normalizeName(entry.example ?? entry.label) });
+function indexAlgorithms() {
+  algorithmIndex.clear();
+  for (let number = 1; number <= lastPage; ++number) {
+    for (const entry of pageExamples(number, draftToggle.checked)) {
+      const key = entryKey(entry) || entry.label;
+      const previous = algorithmIndex.get(key);
+      if (!previous || (entry.match === 'reference' && previous.entry.match !== 'reference')) {
+        algorithmIndex.set(key, { page: number, entry, name: normalizeName(entry.example ?? entry.label) });
+      }
     }
   }
 }
+indexAlgorithms();
+
+draftToggle.addEventListener('change', () => {
+  indexAlgorithms();
+  renderExamples(pageEntries().find(entry => entryKey(entry) === activeExample));
+  searchAlgorithms();
+});
 
 function searchAlgorithms() {
   results.replaceChildren();
@@ -329,7 +363,9 @@ function searchAlgorithms() {
     button.className = 'catalog-card';
     const detail = document.createElement('span');
     detail.className = 'catalog-category';
-    const pending = match.entry.example ? '' : (es ? ' · Pendiente' : ' · Pending');
+    const pending = match.entry.draft
+      ? ' · ' + draftDetail(match.entry)
+      : match.entry.example ? '' : (es ? ' · Pendiente' : ' · Pending');
     detail.textContent = `${es ? 'pág.' : 'p.'} ${pageLabel(match.page)}${pending}`;
     const name = document.createElement('span');
     name.className = 'catalog-name';
@@ -426,5 +462,6 @@ byId('book-text-form').addEventListener('submit', async event => {
 });
 
 const initialExample = initialParams.get('snippet');
-jumpToPage(page, pageExamples(page).find(entry =>
-  entry.example === (initialExample === 'count_if_basis' ? 'count_if' : initialExample)));
+jumpToPage(page, pageEntries().find(entry => initialDraft
+  ? entry.draft === initialDraft
+  : entry.example === (initialExample === 'count_if_basis' ? 'count_if' : initialExample)));

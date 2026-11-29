@@ -8,3 +8,5 @@ I sort_n(I f, DistanceType<I> n, R r) {
     temporary_buffer<ValueType<I>> b(half_nonnegative(n));
     return sort_n_adaptive(f, n, begin(b), size(b), r);
 }
+
+void run() {}

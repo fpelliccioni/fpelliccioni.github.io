@@ -11,3 +11,5 @@ pair<I0, I1> find_mismatch(I0 f0, I0 l0, I1 f1, I1 l1, R r)
     }
     return pair<I0, I1>(f0, f1);
 }
+
+void run() {}

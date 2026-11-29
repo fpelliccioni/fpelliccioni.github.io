@@ -9,3 +9,5 @@ I partition_stable_with_buffer(I f, I l, B f_b, P p) {
     copy(f_b, x.m1, x.m0);
     return x.m0;
 }
+
+void run() {}

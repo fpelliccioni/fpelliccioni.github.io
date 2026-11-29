@@ -7,3 +7,5 @@ O copy_backward(I f_i, I l_i, O l_o) {
     while (f_i != l_i) copy_backward_step(l_i, l_o);
     return l_o;
 }
+
+void run() {}

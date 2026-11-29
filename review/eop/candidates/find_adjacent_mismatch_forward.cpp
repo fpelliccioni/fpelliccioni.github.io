@@ -12,3 +12,5 @@ I find_adjacent_mismatch_forward(I f, I l, R r)
     } while (f != l && r(source(t), source(f)));
     return f;
 }
+
+void run() {}

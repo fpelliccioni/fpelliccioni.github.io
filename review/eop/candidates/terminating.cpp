@@ -6,3 +6,5 @@ bool terminating(Domain<F> const& x, F f, P p) {
     // Precondition: $p(x) \Leftrightarrow \text{$f(x)$ is defined}$
     return !p(collision_point(x, f, p));
 }
+
+void run() {}

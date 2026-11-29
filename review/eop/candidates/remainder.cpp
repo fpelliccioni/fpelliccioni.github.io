@@ -20,3 +20,5 @@ Domain<Op> remainder(Domain<Op> a, Domain<Op> b, Op rem) {
         }
     return r;
 }
+
+void run() {}

@@ -27,3 +27,5 @@ I rotate_nontrivial(I f, I m, I l, random_access_iterator_tag) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$
     return rotate_random_access_nontrivial(f, m, l);
 }
+
+void run() {}

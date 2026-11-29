@@ -9,3 +9,5 @@ I find_if_unguarded(I f, P p)
     while (!p(source(f))) f = successor(f);
     return f;
 }
+
+void run() {}

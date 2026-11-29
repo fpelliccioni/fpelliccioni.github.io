@@ -11,3 +11,5 @@ T subtractive_gcd(T a, T b)
         while (a <= b) b = b - a;
     }
 }
+
+void run() {}

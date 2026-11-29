@@ -13,3 +13,5 @@ I partition_forward(I f, I l, P p) {
         swap_step(f, j);
     }
 }
+
+void run() {}

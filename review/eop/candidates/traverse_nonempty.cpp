@@ -13,3 +13,5 @@ Proc traverse_nonempty(C c, Proc proc) {
     proc(post, c);
     return proc;
 }
+
+void run() {}

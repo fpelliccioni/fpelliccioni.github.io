@@ -26,3 +26,5 @@ s3: if (f == l)                              goto s4;
     else      {         link_to_tail(t0, f); goto s2; }
 s4: return pair<P, P>(P(h0, t0), P(h1, t1));
 }
+
+void run() {}

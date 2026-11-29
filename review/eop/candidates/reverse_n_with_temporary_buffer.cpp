@@ -7,3 +7,5 @@ void reverse_n_with_temporary_buffer(I f, DistanceType<I> n) {
     temporary_buffer<ValueType<I>> b(n);
     reverse_n_adaptive(f, n, begin(b), size(b));
 }
+
+void run() {}

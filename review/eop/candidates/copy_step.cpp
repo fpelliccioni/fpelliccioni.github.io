@@ -8,3 +8,5 @@ void copy_step(I& f_i, O& f_o) {
     f_i = successor(f_i);
     f_o = successor(f_o);
 }
+
+void run() {}

@@ -9,3 +9,5 @@ I fibonacci(I n) {
                  n,
                  fibonacci_matrix_multiply<I>).m0;
 }
+
+void run() {}

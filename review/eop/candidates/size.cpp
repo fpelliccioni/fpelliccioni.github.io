@@ -22,3 +22,5 @@ DistanceType<IteratorType<W>> size(W const& x) {
 template<typename I>
     requires Readable<I> && Iterator<I>
 DistanceType<I> size(counted_range<I> const& x) { return x.n; }
+
+void run() {}

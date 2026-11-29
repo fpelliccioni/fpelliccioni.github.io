@@ -14,3 +14,5 @@ WeightType<C> height_recursive(C c) {
         r = height_recursive(right_successor(c));
     return successor(max(l, r));
 }
+
+void run() {}

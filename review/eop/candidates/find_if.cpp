@@ -7,3 +7,5 @@ I find_if(I f, I l, P p)
     while (f != l && !p(source(f))) f = successor(f);
     return f;
 }
+
+void run() {}

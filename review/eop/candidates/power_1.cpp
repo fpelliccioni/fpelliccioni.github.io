@@ -9,3 +9,5 @@ Domain<Op> power_1(Domain<Op> a, I n, Op op) {
     if (n % I(2) != I(0)) r = op(r, a);
     return r;
 }
+
+void run() {}

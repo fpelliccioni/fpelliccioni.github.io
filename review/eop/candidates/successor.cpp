@@ -23,3 +23,5 @@ template<typename I>
 underlying_iterator<I> successor(underlying_iterator<I> const& x) {
   return successor(x.i);
 }
+
+void run() {}

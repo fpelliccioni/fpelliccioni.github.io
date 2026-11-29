@@ -7,3 +7,5 @@ Proc traverse_phased_rotating(C c, int phase, Proc proc) {
     phased_applicator<int, Proc> applicator(3, phase, 0, proc);
     return traverse_rotating(c, applicator).proc;
 }
+
+void run() {}

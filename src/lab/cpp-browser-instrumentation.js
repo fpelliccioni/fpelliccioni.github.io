@@ -6,7 +6,7 @@ const decoder = new TextDecoder();
 // Match literals and comments before identifiers so their punctuation is ignored.
 const cppTokens = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|R"([^\s()\\]{0,16})\([\s\S]*?\)\1"|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[a-zA-Z_]\w*|[^\s]/g;
 
-export function extractContracts(source, name) {
+export function extractContracts(source, name, draft = false) {
   const tokens = Array.from(source.matchAll(cppTokens)).filter(token => !/^\/[/\*]/.test(token[0]));
   const token = index => tokens[index]?.[0];
   function closeDelimiter(open, closing) {
@@ -45,9 +45,14 @@ export function extractContracts(source, name) {
   }
   const contracts = [];
   let code = source;
-  for (const { algorithm, returnType, arity } of declarationsFor(name)) {
-    const returnTokens = Array.from(returnType.matchAll(cppTokens), part => part[0]);
-    const declaration = tokens.findIndex((entry, index) =>
+  const declarations = draft
+    ? tokens.flatMap((entry, index) => entry[0] === name && token(index + 1) === '('
+      ? [{ algorithm: name, declaration: index }]
+      : [])
+    : declarationsFor(name);
+  for (const { algorithm, returnType, arity, declaration: draftDeclaration } of declarations) {
+    const returnTokens = returnType ? Array.from(returnType.matchAll(cppTokens), part => part[0]) : [];
+    const declaration = draftDeclaration ?? tokens.findIndex((entry, index) =>
       entry[0] === algorithm && token(index + 1) === '(' &&
       returnTokens.every((part, i) => token(index - returnTokens.length + i) === part) &&
       (arity === undefined || arity === arityOf(index + 1, closeDelimiter(index + 1, ')'))),
@@ -77,7 +82,10 @@ export function extractContracts(source, name) {
         binding = token(open + 1);
         expressionStart = tokens[open + 2].index + 1;
       }
-      contracts.push({ algorithm, returnType, arity, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
+      contracts.push({
+        algorithm, returnType, arity, declaration: tokens[declaration].index,
+        kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1),
+      });
       code = code.slice(0, start) + source.slice(start, stop).replace(/[^\r\n]/g, ' ') + code.slice(stop);
       index = end + 1;
     }
@@ -85,7 +93,7 @@ export function extractContracts(source, name) {
   return { code, contracts };
 }
 
-export function instrumentBrowserSource(source, tree, name, contracts) {
+export function instrumentBrowserSource(source, tree, name, contracts, draft = false) {
   const bytes = encoder.encode(source);
   const offset = byte => decoder.decode(bytes.subarray(0, byte)).length;
   const begin = node => offset(node.range.begin.offset);
@@ -182,17 +190,19 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     }
   }
 
-  function instrumentAlgorithm({ algorithm: name, returnType, arity }) {
-    const overloads = tree.inner
-      .filter(node => node.name === name && userDeclaration(node))
+  function definitions(algorithmName) {
+    return tree.inner
+      .filter(node => node.name === algorithmName && userDeclaration(node))
       .map(node => node.kind === 'FunctionTemplateDecl' ? node.inner.find(child => child.kind === 'FunctionDecl') : node)
       .filter(node => node?.kind === 'FunctionDecl' && body(node));
-    const algorithm = overloads.length === 1 && arity === undefined
-      ? overloads[0]
-      : overloads.find(node => node.type.qualType.startsWith(returnType + ' (') &&
-        (arity === undefined || node.inner.filter(child => child.kind === 'ParmVarDecl').length === arity));
+  }
+
+  function instrumentAlgorithm(algorithm, returnType, clauses) {
     const statements = body(algorithm)?.inner ?? [];
-    if (!statements.length) throw new Error(`No statements found in ${name}.`);
+    if (!statements.length) {
+      if (draft && algorithm && !clauses.length) return;
+      throw new Error(`No statements found in ${algorithm?.name ?? name}.`);
+    }
 
     const parameters = algorithm.inner.filter(node => node.kind === 'ParmVarDecl' && node.name).map(node => node.name);
     const visible = new Map(parameters.map(name => [name, true]));
@@ -218,8 +228,6 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
         `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
     }
 
-    const clauses = contracts.filter(clause =>
-      clause.algorithm === name && clause.returnType === returnType && clause.arity === arity);
     const entry = begin(statements[0]);
     if (clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
@@ -245,7 +253,24 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     instrumentBlock(statements, visible, instrumentReturn);
   }
 
-  for (const declaration of declarationsFor(name)) instrumentAlgorithm(declaration);
+  if (draft) {
+    for (const algorithm of definitions(name)) {
+      const clauses = contracts.filter(clause => clause.declaration === offset(algorithm.loc.offset));
+      const type = algorithm.type.qualType.split(' (')[0];
+      instrumentAlgorithm(algorithm, type === 'auto' ? 'decltype(auto)' : type, clauses);
+    }
+  } else {
+    for (const { algorithm: algorithmName, returnType, arity } of declarationsFor(name)) {
+      const overloads = definitions(algorithmName);
+      const algorithm = overloads.length === 1 && arity === undefined
+        ? overloads[0]
+        : overloads.find(node => node.type.qualType.startsWith(returnType + ' (') &&
+          (arity === undefined || node.inner.filter(child => child.kind === 'ParmVarDecl').length === arity));
+      const clauses = contracts.filter(clause =>
+        clause.algorithm === algorithmName && clause.returnType === returnType && clause.arity === arity);
+      instrumentAlgorithm(algorithm, returnType, clauses);
+    }
+  }
   const run = tree.inner.find(node => node.name === 'run' && node.kind === 'FunctionDecl' && userDeclaration(node));
   const demo = body(run);
   if (!demo) throw new Error('The pilot expects an example in run().');
@@ -256,7 +281,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
   });
   insert(end(demo) - 1, updateScope(demoScope));
 
-  const predicate = cppExamples[name].predicate;
+  const predicate = cppExamples[name]?.predicate;
   const predicateArgument = typeof predicate === 'number' ? predicate + 1 : 3;
   function observePredicates(node) {
     if (node.kind === 'CallExpr' && node.inner.length > predicateArgument) {

@@ -53,6 +53,7 @@ var repo = LabLibrary.repo;
   var forceBrowserCpp = params.get('compile') === 'browser';
   var cppBrowserWorker = document.currentScript.dataset.cppBrowserWorker;
   var currentExample = '';
+  var activeDraft = '';
   var implementationSwitch = document.querySelector('.implementation-switch');
   var implementationButtons = implementationSwitch.querySelectorAll('button');
   var embeddedInBook = params.get('embed') === 'book';
@@ -113,6 +114,9 @@ var repo = LabLibrary.repo;
   function renderBookReferences(name) {
     if (embeddedInBook) return;
     var references = bookReferences[name] || [];
+    if (activeDraft && !references.some(reference => reference.startsWith('Elements of Programming,'))) {
+      references = [es ? 'Elements of Programming, borrador C++.' : 'Elements of Programming, C++ draft.', ...references];
+    }
     bibliographyList.replaceChildren();
     bibliography.hidden = !references.length;
     for (var reference of references) {
@@ -123,7 +127,9 @@ var repo = LabLibrary.repo;
         url = es ? '/eop-interactivo/' : '/interactive-eop/';
         var query = new URLSearchParams();
         if (page) query.set('page', page[1]);
-        if (cppPilot) {
+        if (activeDraft) {
+          query.set('draft', name);
+        } else if (cppPilot) {
           query.set('snippet', name);
           query.set('impl', 'cpp');
         }
@@ -187,7 +193,9 @@ var repo = LabLibrary.repo;
   function setMode(next) {
     mode = next;
     document.body.dataset.mode = next;
-    status.textContent = t[next] || next;
+    status.textContent = activeDraft && next === 'ready'
+      ? (es ? 'Borrador C++' : 'C++ draft')
+      : t[next] || next;
     testInput.disabled = next !== 'ready';
     updateImplementationSwitch();
     var executing = next === 'executing' || next === 'finished';
@@ -448,11 +456,11 @@ var repo = LabLibrary.repo;
             );
             return;
           }
-          if (forceBrowserCpp || editor.value !== LabCppPilot.sourceFor(currentExample)) {
+          if (activeDraft || forceBrowserCpp || editor.value !== LabCppPilot.sourceFor(currentExample)) {
             status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
             if (!editor.getClientRects().length) editButton();
             quickSession = await LabCppPilot.createBrowserSession(
-              currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es,
+              currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es, Boolean(activeDraft),
             );
           } else {
             quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope, es);
@@ -823,7 +831,7 @@ var repo = LabLibrary.repo;
     currentExample = name;
     select.value = name;
     byId('currentAlgorithm').textContent = name || t.custom;
-    if (embeddedInBook) document.body.dataset.currentExample = name || '';
+    if (embeddedInBook) document.body.dataset.currentExample = activeDraft ? 'draft:' + name : name || '';
     LabCatalog.setCurrent(name);
     renderBookReferences(name);
     currentInputs = cppPilot ? [] : exampleInputs[name] ?? [];
@@ -836,7 +844,8 @@ var repo = LabLibrary.repo;
   }
   function updateImplementationSwitch() {
     var available = Boolean(currentExample && LabCppPilot.sourceFor(currentExample));
-    implementationSwitch.hidden = !available && !(currentExample && preferredImplementation === 'cpp');
+    implementationSwitch.hidden = Boolean(activeDraft) ||
+      (!available && !(currentExample && preferredImplementation === 'cpp'));
     if (embeddedInBook && document.body.dataset.preferredImplementation !== preferredImplementation) {
       document.body.dataset.preferredImplementation = preferredImplementation;
     }
@@ -891,6 +900,7 @@ var repo = LabLibrary.repo;
     url.searchParams.delete('function');
     url.searchParams.delete('code');
     url.searchParams.delete('pilot');
+    url.searchParams.delete('draft');
     url.searchParams.set('snippet', name);
     if (preferredImplementation === 'cpp') url.searchParams.set('impl', 'cpp');
     else url.searchParams.delete('impl');
@@ -898,6 +908,7 @@ var repo = LabLibrary.repo;
   }
 
   function showExample(name, source) {
+    activeDraft = '';
     var cppSource = preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name);
     cppPilot = Boolean(cppSource);
     setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
@@ -908,7 +919,7 @@ var repo = LabLibrary.repo;
   }
 
   function positionEditorAtEntry() {
-    var offset = cppPilot ? LabCppPilot.entryOffset(currentExample) : 0;
+    var offset = cppPilot && !activeDraft ? LabCppPilot.entryOffset(currentExample) : 0;
     var line = editor.value.slice(0, offset).split('\n').length - 1;
     editor.setSelectionRange(offset, offset);
     editor.scrollTop = line * parseFloat(getComputedStyle(editor).lineHeight);
@@ -1010,10 +1021,28 @@ var repo = LabLibrary.repo;
         functionSources[name] = typed.definition;
         snippets[name] = typed.definition + '\n\n' + typed.usage;
       }
+      var draft = params.get('draft');
+      var draftSource;
+      if (draft && /^[a-zA-Z_]\w*$/.test(draft)) {
+        var response = await fetch('/assets/books/eop-drafts/' + draft + '.cpp');
+        if (response.ok) draftSource = await response.text();
+      }
       fillExamples();
       ready = true;
       if (!sourceDirty) {
-        if (params.has('code')) {
+        if (draft) {
+          if (!draftSource) {
+            showProblem(t.notFound, false);
+            return;
+          }
+          activeDraft = draft;
+          cppPilot = true;
+          setEditorLanguage('cpp');
+          editor.value = draftSource;
+          setCurrentAlgorithm(draft);
+          editButton();
+          setMode('ready');
+        } else if (params.has('code')) {
           setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
           editor.value = params.get('code');
           editButton();

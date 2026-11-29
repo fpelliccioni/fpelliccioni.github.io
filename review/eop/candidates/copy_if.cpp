@@ -7,3 +7,5 @@ O copy_if(I f_i, I l_i, O f_t, P p) {
     predicate_source<I, P> ps(p);
     return copy_select(f_i, l_i, f_t, ps);
 }
+
+void run() {}

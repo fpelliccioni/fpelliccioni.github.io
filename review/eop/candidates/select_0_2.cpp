@@ -17,3 +17,5 @@ Domain<R> const& select_0_2(Domain<R> const& a,
     if (cmp(b, a, r)) return b;
     return a;
 }
+
+void run() {}

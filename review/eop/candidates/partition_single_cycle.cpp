@@ -20,3 +20,5 @@ I partition_single_cycle(I f, I l, P p) {
         l = find_backward_if_not_unguarded(l, p);
     }
 }
+
+void run() {}

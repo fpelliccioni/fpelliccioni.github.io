@@ -13,3 +13,5 @@ Domain<Op> power_accumulate_3(Domain<Op> r, Domain<Op> a, I n,
     n = n / I(2);
     return power_accumulate_3(r, a, n, op);
 }
+
+void run() {}

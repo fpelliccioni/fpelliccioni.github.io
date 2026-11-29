@@ -11,3 +11,5 @@ pair<I, DistanceType<I>> find_n(I f, DistanceType<I> n,
     }
     return pair<I, DistanceType<I>>(f, n);
 }
+
+void run() {}

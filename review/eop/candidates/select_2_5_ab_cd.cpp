@@ -13,3 +13,5 @@ Domain<R> const& select_2_5_ab_cd(Domain<R> const& a,
     return
         select_1_4_ab<ic,id,ib,ie>(c, d, b, e, r);
 }
+
+void run() {}

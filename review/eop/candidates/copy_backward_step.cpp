@@ -10,3 +10,5 @@ void copy_backward_step(I& l_i, O& l_o) {
     l_o = predecessor(l_o);
     sink(l_o) = source(l_i);
 }
+
+void run() {}

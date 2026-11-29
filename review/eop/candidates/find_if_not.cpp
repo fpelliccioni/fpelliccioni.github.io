@@ -8,3 +8,5 @@ I find_if_not(I f, I l, P p)
         f = successor(f);
     return f;
 }
+
+void run() {}

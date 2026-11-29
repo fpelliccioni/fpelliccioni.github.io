@@ -13,3 +13,5 @@ Domain<F> convergent_point_guarded(Domain<F> x0,
     else if (d1 < d0) x0 = power_unary(x0, d0 - d1, f);
     return convergent_point(x0, x1, f);
 }
+
+void run() {}

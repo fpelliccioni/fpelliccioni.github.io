@@ -70,3 +70,5 @@ IteratorType<array<T>> end(array<T> const& x) {
     if (x.p == P(0)) return I(0);
     return I(source(x.p).m);
 }
+
+void run() {}

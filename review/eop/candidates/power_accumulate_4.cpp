@@ -14,3 +14,5 @@ Domain<Op> power_accumulate_4(Domain<Op> r, Domain<Op> a, I n,
         n = n / I(2);
     }
 }
+
+void run() {}

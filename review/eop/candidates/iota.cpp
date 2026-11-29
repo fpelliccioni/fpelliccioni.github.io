@@ -7,3 +7,5 @@ O iota(ValueType<O> n, O o) // like APL $\iota$
     // Precondition: $\property{writable\_counted\_range}(o, n) \wedge n \geq 0$
     return copy(ValueType<O>(0), n, o);
 }
+
+void run() {}

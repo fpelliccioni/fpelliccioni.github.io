@@ -22,15 +22,15 @@ async function clang(args, files, decodeOutput = false) {
   }
 }
 
-async function compile(name, source) {
-  const { code, contracts } = extractContracts(source, name);
+async function compile(name, source, draft = false) {
+  const { code, contracts } = extractContracts(source, name, draft);
   const headers = { 'stdlib.hpp': stdlib, 'visualizer.hpp': visualizer };
   const { stdout } = await clang(
     ['-include', 'stdlib.hpp', '-Xclang', '-ast-dump=json', '-fsyntax-only', 'editor.cpp'],
     { ...headers, 'editor.cpp': code },
     true,
   );
-  const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts);
+  const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts, draft);
   const { output } = await clang([
     '-O0', '-g', '-nostdlib', '-fno-exceptions', '-fno-math-errno', '-include', 'stdlib.hpp',
     '-Wl,--no-entry,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
@@ -45,7 +45,7 @@ let session;
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      session = await instantiateCpp(await compile(data.name, data.source));
+      session = await instantiateCpp(await compile(data.name, data.source, data.draft));
       self.postMessage({ type: 'ready' });
     } else {
       self.postMessage({ type: 'step', ...await session.next() });

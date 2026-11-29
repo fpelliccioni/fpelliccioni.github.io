@@ -6,3 +6,5 @@ T abs(T const& a) {
     if (a < T(0)) return -a;
     else          return  a;
 }
+
+void run() {}

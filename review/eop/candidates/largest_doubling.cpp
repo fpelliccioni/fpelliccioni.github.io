@@ -7,3 +7,5 @@ T largest_doubling(T a, T b)
     while (b <= a - b) b = b + b;
     return b;
 }
+
+void run() {}

@@ -24,3 +24,5 @@ triple<I0, I1, O> combine_copy_backward_n(I0 l_i0, DistanceType<I0> n_i0,
         }
     }
 }
+
+void run() {}

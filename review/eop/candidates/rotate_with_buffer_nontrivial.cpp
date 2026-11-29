@@ -10,3 +10,5 @@ I rotate_with_buffer_nontrivial(I f, I m, I l, B f_b) {
     copy(f_b, l_b, m_prime);
     return m_prime;
 }
+
+void run() {}

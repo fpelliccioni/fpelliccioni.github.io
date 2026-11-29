@@ -7,3 +7,5 @@ bool strictly_increasing_range(I f, I l, R r) {
     // $\func{readable\_bounded\_range}(f, l) \wedge \func{weak\_ordering}(r)$
     return relation_preserving(f, l, r);
 }
+
+void run() {}
