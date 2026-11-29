@@ -26,7 +26,7 @@
   "79": ["quotient_remainder_nonnegative","stein_gcd","stein_gcd_nonnegative"],
   "80": ["quotient_remainder_nonnegative","quotient_remainder_nonnegative_iterative"],
   "94": ["find","find_if","find_not","for_each"],
-  "95": ["all","count_if","count_if_basis","count_if_for_each","count_if_not","count_if_not_basis","find_if","find_if_not","none","not_all","some"],
+  "95": ["all","count_if","count_if_for_each","count_if_not","count_if_not_basis","find_if","find_if_not","none","not_all","some"],
   "96": ["reduce_nonempty"],
   "97": ["reduce","reduce_nonempty","reduce_nonzeroes"],
   "98": ["find_n","for_each_n","reduce_nonzeroes"],

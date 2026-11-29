@@ -425,4 +425,6 @@ byId('book-text-form').addEventListener('submit', async event => {
   }
 });
 
-jumpToPage(page, pageExamples(page).find(entry => entry.example === initialParams.get('snippet')));
+const initialExample = initialParams.get('snippet');
+jumpToPage(page, pageExamples(page).find(entry =>
+  entry.example === (initialExample === 'count_if_basis' ? 'count_if' : initialExample)));

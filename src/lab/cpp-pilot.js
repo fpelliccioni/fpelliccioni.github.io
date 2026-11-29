@@ -1,6 +1,6 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
-import { algorithmsFor, returnTypeFor } from './cpp-examples.js';
+import { algorithmsFor, returnTypesFor } from './cpp-examples.js';
 import find from './cpp/find.cpp';
 import findDemo from './cpp/find_demo.cpp';
 import findBinary from './cpp/find.wasm';
@@ -105,9 +105,11 @@ export function entryOffset(name) {
 
 export function signatureFor(name) {
   if (!Object.hasOwn(examples, name)) return;
-  const returnType = returnTypeFor(name);
+  const signatures = returnTypesFor(name).map(type => `${type} ${name}(`);
   return examples[name].algorithm.split('\n')
-    .find(line => line.startsWith(`${returnType} ${name}(`))?.replace(/\s*\{\s*$/, '');
+    .filter(line => signatures.some(prefix => line.startsWith(prefix)))
+    .map(line => line.replace(/\s*\{\s*$/, ''))
+    .join('\n');
 }
 
 export async function createSession(name, initialize, draw, es) {

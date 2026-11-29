@@ -1,4 +1,4 @@
-import { algorithmsFor, cppExamples, returnTypeFor } from './cpp-examples.js';
+import { cppExamples, declarationsFor } from './cpp-examples.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -33,8 +33,8 @@ export function extractContracts(source, name) {
   }
   const contracts = [];
   let code = source;
-  for (const algorithm of algorithmsFor(name)) {
-    const returnTokens = Array.from(returnTypeFor(algorithm).matchAll(cppTokens), part => part[0]);
+  for (const { algorithm, returnType } of declarationsFor(name)) {
+    const returnTokens = Array.from(returnType.matchAll(cppTokens), part => part[0]);
     const declaration = tokens.findIndex((entry, index) =>
       entry[0] === algorithm && token(index + 1) === '(' &&
       returnTokens.every((part, i) => token(index - returnTokens.length + i) === part),
@@ -64,7 +64,7 @@ export function extractContracts(source, name) {
         binding = token(open + 1);
         expressionStart = tokens[open + 2].index + 1;
       }
-      contracts.push({ algorithm, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
+      contracts.push({ algorithm, returnType, kind, start, stop, binding, capture, expression: source.slice(expressionStart, stop - 1) });
       code = code.slice(0, start) + source.slice(start, stop).replace(/[^\r\n]/g, ' ') + code.slice(stop);
       index = end + 1;
     }
@@ -164,10 +164,13 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     }
   }
 
-  function instrumentAlgorithm(name) {
-    const algorithm = tree.inner.find(node =>
-      node.name === name && node.kind === 'FunctionTemplateDecl' && userDeclaration(node),
-    )?.inner.find(node => node.kind === 'FunctionDecl');
+  function instrumentAlgorithm({ algorithm: name, returnType }) {
+    const overloads = tree.inner
+      .filter(node => node.name === name && node.kind === 'FunctionTemplateDecl' && userDeclaration(node))
+      .map(node => node.inner.find(child => child.kind === 'FunctionDecl'));
+    const algorithm = overloads.length === 1
+      ? overloads[0]
+      : overloads.find(node => node?.type.qualType.startsWith(returnType + ' ('));
     const statements = body(algorithm)?.inner ?? [];
     const result = statements.at(-1);
     if (result?.kind !== 'ReturnStmt') {
@@ -198,7 +201,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
         `${kind === 'post' ? 1 : 0}, ${line}, ${start}, ${stop}); `;
     }
 
-    const clauses = contracts.filter(clause => clause.algorithm === name);
+    const clauses = contracts.filter(clause => clause.algorithm === name && clause.returnType === returnType);
     const entry = begin(statements[0]);
     if (clauses.some(clause => clause.kind === 'pre')) insert(entry, updateScope(visible));
     for (const contract of clauses.filter(clause => clause.kind === 'pre')) {
@@ -217,14 +220,14 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       edits.push({
         at: begin(statement),
         to: begin(statement) + 'return'.length,
-        text: `${returnTypeFor(name)} lab_contract_result =`,
+        text: `${returnType} lab_contract_result =`,
       });
       insert(after, ' ' + updateScope(visible) + posts.map(assertion).join('') + 'return lab_contract_result;');
     }
     instrumentBlock(statements, visible, instrumentReturn);
   }
 
-  for (const algorithm of algorithmsFor(name)) instrumentAlgorithm(algorithm);
+  for (const declaration of declarationsFor(name)) instrumentAlgorithm(declaration);
   const run = tree.inner.find(node => node.name === 'run' && node.kind === 'FunctionDecl' && userDeclaration(node));
   const demo = body(run);
   if (!demo) throw new Error('The pilot expects an example in run().');
@@ -236,7 +239,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
   insert(end(demo) - 1, updateScope(demoScope));
 
   function observePredicates(node) {
-    if (node.kind === 'CallExpr' && node.inner.length === 4) {
+    if (node.kind === 'CallExpr' && node.inner.length >= 4) {
       let callee = node.inner[0];
       while (callee.kind === 'ImplicitCastExpr' || callee.kind === 'ParenExpr') callee = callee.inner[0];
       if (callee.referencedDecl?.name === name) {
