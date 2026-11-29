@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import test from 'node:test';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 
 const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 
@@ -120,6 +120,40 @@ test('drawn values can be copied by clicking a cell or using the keyboard', asyn
     await page.getByRole('status').filter({ hasText: 'n copiado al portapapeles' }).waitFor();
     assert.equal(await clipboard(), '43');
     assert.equal(await page.locator('#hg-right-y').innerText(), '');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the mobile drawing keeps its scrollbar sizes stable while scrolling', async () => {
+  const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const url = new URL('/algoritmos/', base);
+    url.searchParams.set('code', Array.from({ length: 9 }, (_, i) => `const d${i} = seq(array_ascending(36));`).join('\n'));
+    await page.goto(url.href);
+    await page.locator('#startButton:enabled').tap();
+    const step = page.locator('#stepButton:enabled');
+    for (let i = 0; i < 15 && await step.isVisible(); ++i) await step.tap();
+    const stage = page.locator('.visual-stage');
+    await stage.locator('[data-copy-value="d8"]').waitFor();
+    const sizes = await stage.evaluate(async el => {
+      const svg = el.querySelector('svg');
+      const sizes = [];
+      for (let i = 0; i < 12; ++i) {
+        el.scrollLeft += 8;
+        el.scrollTop += 8;
+        await new Promise(requestAnimationFrame);
+        sizes.push([el.clientWidth, el.clientHeight, el.scrollWidth, el.scrollHeight,
+          svg.width.baseVal.value, svg.height.baseVal.value, two.width, two.height]);
+      }
+      return { sizes, left: el.scrollLeft, top: el.scrollTop };
+    });
+    assert.equal(new Set(sizes.sizes.map(dimensions => dimensions.join(','))).size, 1);
+    const [width, height, scrollWidth, scrollHeight, svgWidth, svgHeight, rendererWidth, rendererHeight] = sizes.sizes[0];
+    assert.ok(scrollWidth > width && scrollHeight > height);
+    assert.ok(sizes.left > 0 && sizes.top > 0);
+    assert.deepEqual([svgWidth, svgHeight], [rendererWidth, rendererHeight]);
   } finally {
     await browser.close();
   }

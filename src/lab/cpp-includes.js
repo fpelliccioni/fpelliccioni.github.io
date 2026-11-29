@@ -29,6 +29,10 @@ export function splitCppSource(original) {
   return { source: cppDebuggerSource({ original, includes }).source, files: includes.map(entry => entry.filename) };
 }
 
+export function cppDraftSource(algorithm, example) {
+  return splitCppSource(algorithm.trimEnd() + '\n\n' + example.trimEnd() + '\n');
+}
+
 export async function expandCppIncludes(original, read, entry) {
   const emitted = new Set();
   const includes = [];

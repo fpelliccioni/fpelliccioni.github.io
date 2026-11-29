@@ -111,6 +111,7 @@ function setSelection(entry?: BookExample, keepCurrent = false) {
     url.searchParams.set('embed', 'book');
     url.searchParams.set('impl', preferCpp ? 'cpp' : 'ts');
     if (manualCpp) url.searchParams.set('cpp', 'manual');
+    if (initialParams.get('compile') === 'browser') url.searchParams.set('compile', 'browser');
     lab.src = url.href;
   } else if (!key && !keepCurrent && activeExample) {
     labStateObserver.disconnect();

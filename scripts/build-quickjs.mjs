@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { cppExamples } from '../src/lab/cpp-examples.js';
+import { precompileEopCpp } from './precompile-eop-cpp.mjs';
 
 const siteRoot = process.argv.includes('--dev') ? 'public' : 'dist';
 const output = siteRoot + '/assets/js/algorithms';
@@ -19,6 +20,7 @@ const draftContents = await Promise.all(draftFiles.map(name => readFile(join(dra
 for (const [index, name] of draftFiles.entries()) draftHash.update(name).update(draftContents[index]);
 const draftVersion = draftHash.digest('hex').slice(0, 12);
 await cp(draftDirectory, siteRoot + '/assets/books/eop-drafts', { recursive: true });
+const precompiledDrafts = await precompileEopCpp(draftDirectory, siteRoot);
 
 await build({
   entryPoints: ['src/lab/quickjs.js'],
@@ -44,6 +46,7 @@ await build({
   define: {
     __EOP_DRAFT_ASSET_VERSION__: JSON.stringify(draftVersion),
     __LAB_CPP_COMPILER_VERSION__: JSON.stringify(compilerVersion),
+    __EOP_COMPILED_PROGRAMS__: JSON.stringify(precompiledDrafts),
   },
   minify: true,
   plugins: [{
