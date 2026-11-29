@@ -516,7 +516,7 @@ button.primary {
   overflow: auto;
   border-top: 1px solid var(--border);
 }
-.state-panel {
+.log-panel {
   grid-column: 2;
   grid-row: 2;
 }
@@ -528,9 +528,18 @@ button.primary {
   grid-column: 1/3;
   grid-row: 3;
 }
-.log-panel {
+.state-panel {
   grid-column: 3;
   grid-row: 3;
+}
+.log-panel,
+.state-panel {
+  display: flex;
+  flex-direction: column;
+}
+.log-panel .panel-heading,
+.state-panel .panel-heading {
+  flex-shrink: 0;
 }
 .panel-content {
   padding: 14px 16px;
@@ -667,7 +676,7 @@ button.primary {
     grid-column: 2;
     grid-row: 1;
   }
-  .state-panel {
+  .log-panel {
     grid-column: 2;
     grid-row: 2;
   }
@@ -679,7 +688,7 @@ button.primary {
     grid-column: 2;
     grid-row: 3;
   }
-  .log-panel {
+  .state-panel {
     grid-column: 1/3;
     grid-row: 4;
   }
