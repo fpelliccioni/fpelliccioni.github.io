@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <forward_list>
+#include <iterator>
+#include <list>
 #include <numeric>
 #include <string>
 #include <string_view>

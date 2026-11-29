@@ -79,16 +79,17 @@ function cppVisualization(initialize) {
   }
 
   const effects = {
-    sequence(key, name, values) {
+    sequence(key, name, values, type = 'array') {
       let label = name || '_array';
       while (names.has(label) || label in Object.prototype) label += '_';
       names.add(label);
       const data = operations.sequence_internal(
-        { properties: { ...values, length: values.length } }, label, undefined, 'array', false, false,
+        { properties: { ...values, length: values.length } }, label, undefined, type, false, false,
       );
       data.displayName = name;
       storage.set(key, { data, first: operations.begin(data) });
     },
+    linkedValues(key, values) { storage.get(key).data.data = Array.from(values); },
     compare(first, last) { operations.equal(iteratorAt(...first), iteratorAt(...last)); },
     read(position) { operations.source(iteratorAt(...position)); },
     advance(position) { operations.successor(iteratorAt(...position)); },
@@ -108,7 +109,11 @@ function cppVisualization(initialize) {
       data.data = Array.from(values);
     }
     for (const [name, kind, value, index] of snapshot.values) {
-      if (kind === 'array') properties[name] = storage.get(value).data;
+      if (kind === 'array') {
+        const { data } = storage.get(value);
+        data.displayName ||= name;
+        properties[name] = data;
+      }
       else if (kind === 'iterator') properties[name] = iteratorAt(value, index);
       else properties[name] = value;
     }

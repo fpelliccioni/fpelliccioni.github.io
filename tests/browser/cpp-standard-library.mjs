@@ -52,3 +52,49 @@ test('C++ examples can use standard containers and lab iterators in the same pro
     await browser.close();
   }
 });
+
+test('C++ all draws and tracks the standard singly and doubly linked lists', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/algorithms/?draft=all', base).href);
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const step = page.locator('#stepButton');
+    const error = page.locator('#loadError');
+    await start.waitFor();
+    const original = await editor.inputValue();
+    await editor.fill(original.replace(/void run\(\) \{[\s\S]*$/, `void run() {
+    list const d = {2, 4, 6};
+    forward_list const s = {2, 5, 6};
+    auto const [f, l] = rng(d);
+    auto const [first, last] = rng(s);
+    static_assert(BidirectionalIterator<remove_cv_t<decltype(l)>>);
+    static_assert(!BidirectionalIterator<remove_cv_t<decltype(last)>>);
+    auto const all_double = all(f, l, even);
+    auto const all_single = all(first, last, even);
+    auto const tail = source(predecessor(l));
+}
+`));
+
+    await start.click();
+    await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
+    for (let i = 0; i < 40 && await step.isEnabled(); ++i) {
+      await step.click();
+      await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    assert.equal(await step.isEnabled(), false);
+
+    const drawing = name => page.locator(`svg [data-copy-value="${name}"]`);
+    await drawing('d').getByText('4', { exact: true }).waitFor();
+    await drawing('s').getByText('5', { exact: true }).waitFor();
+    await drawing('all_double').getByText('true', { exact: true }).waitFor();
+    await drawing('all_single').getByText('false', { exact: true }).waitFor();
+    await drawing('tail').getByText('6', { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => [iterators_int.f.data.type, iterators_int.first.data.type]), ['dll', 'sll']);
+    assert.equal((await page.locator('#hg-right-b-b-data').inputValue()).match(/even\(/g)?.length, 5);
+  } finally {
+    await browser.close();
+  }
+});

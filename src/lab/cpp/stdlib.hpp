@@ -2,6 +2,99 @@
 
 #include "visualizer.hpp"
 
+#ifdef __wasi__
+namespace lab {
+template<typename S> inline constexpr bool linked_sequence = false;
+template<typename T, typename A> inline constexpr bool linked_sequence<std::list<T, A>> = true;
+template<typename T, typename A> inline constexpr bool linked_sequence<std::forward_list<T, A>> = true;
+
+[[clang::import_name("linked_snapshot")]] void linked_snapshot(void const* owner, bool bidirectional,
+    int const* values, unsigned long size, char const* name, char const* member, int index);
+[[clang::import_name("linked_operation")]] void linked_operation(int operation,
+    void const* owner, int index, void const* other = nullptr, int other_index = 0);
+
+template<typename S>
+struct LinkedPosition {
+    using I = typename S::const_iterator;
+    static constexpr bool bidirectional = std::bidirectional_iterator<I>;
+    S const* sequence;
+    I position;
+
+    int snapshot(char const* name = nullptr, char const* member = nullptr, bool show_position = true) const
+        requires std::same_as<typename S::value_type, int> {
+        std::vector<int> values;
+        int index = -1;
+        for (auto it = sequence->begin(); it != sequence->end(); ++it) {
+            if (it == position) index = static_cast<int>(values.size());
+            values.push_back(*it);
+        }
+        if (position == sequence->end()) index = static_cast<int>(values.size());
+        linked_snapshot(sequence, bidirectional, values.data(), values.size(), name, member, show_position ? index : -1);
+        return index;
+    }
+
+    friend bool operator==(LinkedPosition f, LinkedPosition l) {
+        if constexpr (std::same_as<typename S::value_type, int>) {
+            int const first = f.snapshot();
+            int const last = l.snapshot();
+            linked_operation(0, f.sequence, first, l.sequence, last);
+        }
+        return f.sequence == l.sequence && f.position == l.position;
+    }
+
+    friend auto source(LinkedPosition f) {
+        if constexpr (std::same_as<typename S::value_type, int>) linked_operation(1, f.sequence, f.snapshot());
+        return *f.position;
+    }
+
+    friend LinkedPosition successor(LinkedPosition f) {
+        if constexpr (std::same_as<typename S::value_type, int>) linked_operation(2, f.sequence, f.snapshot());
+        ++f.position;
+        return f;
+    }
+
+    friend LinkedPosition predecessor(LinkedPosition l) requires bidirectional {
+        if constexpr (std::same_as<typename S::value_type, int>) linked_operation(3, l.sequence, l.snapshot());
+        --l.position;
+        return l;
+    }
+
+    friend auto distance(LinkedPosition f, LinkedPosition l) {
+        return std::distance(f.position, l.position);
+    }
+
+    friend bool readable_bounded_range(LinkedPosition f, LinkedPosition l) {
+        if (f.sequence != l.sequence) return false;
+        for (auto it = f.position; it != f.sequence->end(); ++it) {
+            if (it == l.position) return true;
+        }
+        return l.position == f.sequence->end();
+    }
+
+    friend bool readable_counted_range(LinkedPosition f, int n) {
+        if (n < 0) return false;
+        auto it = f.position;
+        while (n > 0 && it != f.sequence->end()) {
+            ++it;
+            --n;
+        }
+        return n == 0;
+    }
+};
+
+template<typename S>
+void snapshot_variable(char const* name, LinkedPosition<S> const& value) {
+    if constexpr (std::same_as<typename S::value_type, int>) value.snapshot(name);
+}
+
+template<typename S>
+    requires linked_sequence<S> && std::same_as<typename S::value_type, int>
+void snapshot_variable(char const* name, S const& sequence) {
+    LinkedPosition<S>{&sequence, sequence.end()}.snapshot(name, nullptr, false);
+}
+}
+#endif
+
 template<typename I>
 struct Range {
     I first;
@@ -14,6 +107,11 @@ auto rng(S& sequence) {
         int const* const first = sequence.data();
         int const* const last = first + sequence.size();
         return Range{lab::Position{first, first, last}, lab::Position{last, first, last}};
+#ifdef __wasi__
+    } else if constexpr (lab::linked_sequence<std::remove_cv_t<S>>) {
+        using Position = lab::LinkedPosition<std::remove_cv_t<S>>;
+        return Range{Position{&sequence, sequence.cbegin()}, Position{&sequence, sequence.cend()}};
+#endif
     } else {
         return Range{begin(sequence), end(sequence)};
     }
@@ -116,6 +214,10 @@ template<Iterator I>
 void snapshot_variable(char const* name, CountedSearchResult<I> const& value) {
     if constexpr (__is_same(I, Position)) {
         scope_iterator(name, ".iterator", value.iterator.first, value.iterator.last, value.iterator.position);
+#ifdef __wasi__
+    } else if constexpr (requires { value.iterator.snapshot(name, ".iterator"); }) {
+        value.iterator.snapshot(name, ".iterator");
+#endif
     }
     scope_number(name, ".remaining", value.remaining);
 }

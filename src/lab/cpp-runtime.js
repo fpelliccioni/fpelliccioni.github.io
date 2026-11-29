@@ -50,6 +50,9 @@ export async function instantiateCpp(binary) {
     return [registerStorage(base, indexOf(base, last)), indexOf(base, current)];
   }
 
+  const linkedKey = owner => 'linked:' + owner;
+  const linkedOperations = ['compare', 'read', 'advance', 'retreat'];
+
   const badDescriptor = 8;
   const illegalSeek = 70;
   const outputStreams = new Map([1, 2].map(fd => [fd, { decoder: new TextDecoder(), pending: '' }]));
@@ -98,6 +101,28 @@ export async function instantiateCpp(binary) {
       if (contractDepth) return;
       const name = nameAt(pointer) + nameAt(member);
       scope.values.push([name, 'iterator', snapshotStorage(base, indexOf(base, last)), indexOf(base, current)]);
+    },
+    linked_snapshot(owner, bidirectional, base, size, pointer, member, index) {
+      if (contractDepth) return;
+      const key = linkedKey(owner);
+      const values = readStorage(base, size);
+      const name = nameAt(pointer) + nameAt(member);
+      if (!registeredStorage.has(key)) {
+        registeredStorage.add(key);
+        effect('sequence', key, index < 0 ? name : '', values, bidirectional ? 'dll' : 'sll');
+      }
+      if (pointer) {
+        scope.storage.set(key, values);
+        scope.values.push([name, index < 0 ? 'array' : 'iterator', key, index]);
+      } else {
+        effect('linkedValues', key, values);
+      }
+    },
+    linked_operation(operation, owner, index, other, otherIndex) {
+      if (contractDepth) return;
+      const position = [linkedKey(owner), index];
+      if (operation === 0) effect('compare', position, [linkedKey(other), otherIndex]);
+      else effect(linkedOperations[operation], position);
     },
     scope_number(pointer, member, value) {
       if (!contractDepth) scope.values.push([nameAt(pointer) + nameAt(member), 'scalar', value]);

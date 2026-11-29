@@ -3,7 +3,7 @@ import { plainCppOffset, splitCppSource } from './cpp-includes.js';
 const diagnostic = /^editor\.cpp:(\d+):(\d+): (error|note): (.*)$/gm;
 const missingName = /^(?:use of undeclared identifier|call to undeclared function) '([A-Za-z_]\w*)'|^no member named '([A-Za-z_]\w*)' in the global namespace/;
 const lateName = /^call to function '([A-Za-z_]\w*)' that is neither visible/;
-const stdName = /^in instantiation of function template specialization 'std::([A-Za-z_]\w*)<[^']*\blab::Position\b/;
+const stdName = /^in instantiation of function template specialization 'std::([A-Za-z_]\w*)<[^']*\blab::(?:Position|LinkedPosition)\b/;
 const declaredLater = /^'([A-Za-z_]\w*)' should be declared prior to the call site/;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
