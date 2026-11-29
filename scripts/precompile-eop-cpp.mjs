@@ -9,7 +9,7 @@ import { encodeCppProgram } from '../src/lab/cpp-program.js';
 
 // Runnable book examples whose default source is shipped as WebAssembly.
 const examples = [
-  'all', 'none', 'not_all', 'some', 'find', 'find_not', 'find_if', 'find_if_not',
+  'all', 'all_n', 'none', 'not_all', 'some', 'find', 'find_not', 'find_if', 'find_if_not',
   'for_each', 'count_if', 'count_if_not', 'euclidean_norm', 'euclidean_norm_3',
 ];
 

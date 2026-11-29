@@ -157,3 +157,48 @@ test('the book starts the original all example on a fresh mobile session without
     await browser.close();
   }
 });
+
+test('the normal C++ selector publishes all_n with both counted-search dependencies', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const compilerRequests = [];
+    await page.route('**/cpp-toolchain/**', route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(new URL('/eop-interactivo/?page=99&snippet=all_n&impl=ts', base).href);
+    const lab = page.frameLocator('#book-lab');
+    await lab.getByRole('button', { name: 'C++', exact: true }).click();
+    await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    const editor = lab.locator('#codeArea');
+    const source = await editor.inputValue();
+    assert.match(source, /template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nbool all_n/);
+    assert.match(source, /pre\(readable_counted_range\(f, n\)\)/);
+    assert.doesNotMatch(source, /@include|CountedSearchResult<I> find_if/);
+    await lab.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
+    await lab.locator('#codeHighlightPre[aria-label="Código con dependencias"]').waitFor();
+    assert.match(await lab.locator('#codeHighlight').textContent(), /CountedSearchResult<I> find_if_n\([^]*CountedSearchResult<I> find_if_not_n\(/);
+
+    await lab.locator('#startButton:enabled').click();
+    const step = lab.locator('#stepButton');
+    await step.waitFor();
+    for (let i = 0; i < 35 && await step.isEnabled(); ++i) {
+      await step.click();
+      await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await lab.locator('#loadError').isVisible(), false);
+    assert.equal(await step.isEnabled(), false);
+    await lab.locator('svg [data-copy-value="result"]').getByText('true', { exact: true }).waitFor();
+    const operations = await lab.locator('#hg-right-b-b-data').inputValue();
+    assert.equal((operations.match(/even\(/g) ?? []).length, 3);
+    assert.doesNotMatch(operations, /even\(7\)/);
+    assert.deepEqual(compilerRequests, []);
+
+    await page.goto(new URL('/algoritmos/?snippet=all_n&impl=cpp', base).href);
+    await page.locator('#startButton:enabled').waitFor();
+    assert.equal(await page.locator('#codeArea').inputValue(), source);
+  } finally {
+    await browser.close();
+  }
+});

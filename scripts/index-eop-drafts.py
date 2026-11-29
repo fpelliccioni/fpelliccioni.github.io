@@ -64,8 +64,19 @@ def main(path):
     source = ROOT / "review/eop/inventory.json"
     algorithms = json.loads(source.read_text())["algorithms"]
     index = {algorithm["name"]: associate(algorithm, text) for algorithm in algorithms}
+    output = ROOT / "src/lab/eop-drafts.json"
+    candidates = ROOT / "review/eop/candidates"
+    # Keep reviewed exercise solutions that have no listing in the official header.
+    if output.exists():
+        for name, pages in json.loads(output.read_text()).items():
+            if (
+                name not in index
+                and (candidates / f"{name}.cpp").is_file()
+                and (candidates / f"{name}__run.cpp").is_file()
+            ):
+                index[name] = pages
     lines = [f"  {json.dumps(name)}: {json.dumps(pages)}" for name, pages in sorted(index.items())]
-    (ROOT / "src/lab/eop-drafts.json").write_text("{\n" + ",\n".join(lines) + "\n}\n")
+    output.write_text("{\n" + ",\n".join(lines) + "\n}\n")
 
 
 if __name__ == "__main__":
