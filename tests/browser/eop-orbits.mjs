@@ -34,7 +34,7 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
 
     for (const [name, expected] of [
       ['collision_point', /Terminal state: 3/],
-      ['terminating', /Terminates from 0: true[^]*Terminates from 2: false/],
+      ['terminating', /Chain terminates: true[^]*Cycle terminates: false/],
       ['collision_point_nonterminating_orbit', /Collision point: 2/],
       ['convergent_point', /Convergent point: 2/],
       ['connection_point', /Connection point: 1/],
@@ -93,8 +93,8 @@ test('C++ terminating shares collision_point in both dependency views', { timeou
       assert.equal(await error.isVisible(), false, await error.textContent());
       assert.equal(await step.isEnabled(), false);
       assert.equal(steppedIntoCollisionPoint, debugDependencies);
-      await lab.locator('svg [data-copy-value="from0"]').getByText('true', { exact: true }).waitFor();
-      await lab.locator('svg [data-copy-value="from2"]').getByText('false', { exact: true }).waitFor();
+      await lab.locator('svg [data-copy-value="chainTerminates"]').getByText('true', { exact: true }).waitFor();
+      await lab.locator('svg [data-copy-value="cycleTerminates"]').getByText('false', { exact: true }).waitFor();
     }
 
     await page.goto(new URL('/eop-interactivo/?page=22&snippet=terminating&impl=cpp', base).href);
