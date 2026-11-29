@@ -110,12 +110,12 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
 
     await page.getByRole('button', { name: 'Página siguiente' }).click();
-    await examples.getByRole('button', { name: 'count_if', exact: true }).click();
-    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if$/ }).waitFor({ state: 'attached' });
+    await examples.getByRole('button', { name: 'count_if_basis', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if_basis$/ }).waitFor({ state: 'attached' });
     const fallback = languages.getByRole('button', { name: 'C++', exact: true });
     await fallback.waitFor();
     assert.equal(await fallback.isDisabled(), true);
-    assert.match(await lab.locator('#codeArea').inputValue(), /function count_if</);
+    assert.match(await lab.locator('#codeArea').inputValue(), /function count_if_basis</);
     await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I const first, I const l, P const p\)/);
@@ -291,7 +291,7 @@ test('value searches check the range and first matching position in the C++ lab'
   }
 });
 
-test('a C++ quantifier opens in the book and checks the boolean from edited code', async () => {
+test('a C++ quantifier opens in the book and validates the range without rechecking the answer', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -303,6 +303,8 @@ test('a C++ quantifier opens in the book and checks the boolean from edited code
     const selectedSource = await lab.locator('#codeArea').evaluate(editor => editor.value.slice(editor.selectionStart));
     assert.match(selectedSource, /^template[^]*?bool all\(/);
     assert.doesNotMatch(selectedSource, /^template[^]*?I find_if_not\(/);
+    assert.match(selectedSource, /pre\(readable_bounded_range/);
+    assert.doesNotMatch(selectedSource, /post\(/);
     assert.equal(await page.locator('#book-page').inputValue(), '95');
 
     await page.goto(new URL('/algoritmos/?snippet=all&impl=cpp', base).href);
@@ -338,9 +340,9 @@ test('a C++ quantifier opens in the book and checks the boolean from edited code
     assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /even\(/);
 
     await page.getByRole('button', { name: 'Editar', exact: true }).click();
-    await run(mixed.replace('return l == find_if_not(f, l, p);', 'return true;'));
-    assert.match(await error.innerText(), /Postcondición incumplida/);
-    assert.match(await page.locator('#codeHighlight mark').textContent(), /^post\(r: r == contracts::all_of/);
+    await run(mixed.replace('all(f, l, even)', 'all(l, f, even)'));
+    assert.match(await error.innerText(), /Precondición incumplida/);
+    assert.equal(await page.locator('#codeHighlight mark').textContent(), 'pre(readable_bounded_range(f, l))');
     assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /even\(/);
   } finally {
     await browser.close();
@@ -379,6 +381,79 @@ test('C++ for_each returns an accumulated procedure and can run edited input', a
       assert.equal(await page.locator('#hg-right-y').innerText(), '');
       await page.getByRole('button', { name: 'Editar', exact: true }).click();
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ counts execute once per input value and enforce range and result bounds', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const error = page.locator('#loadError');
+    const step = page.locator('#stepButton');
+    const log = page.locator('#hg-right-b-b-data');
+    const markedCode = page.locator('#codeHighlight mark');
+
+    async function run() {
+      await start.click();
+      await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+      const highlights = [];
+      for (let i = 0; i < 45 && await step.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+        if (await markedCode.count()) highlights.push(await markedCode.textContent());
+      }
+      return highlights;
+    }
+    const result = page.locator('svg [data-copy-value="result"]');
+
+    const counts = [
+      ['count_if', 3, 5],
+      ['count_if_not', 2, 5],
+      ['count_if_for_each', 3, 5],
+      ['count_if_n', 2, 4],
+      ['count_if_not_n', 2, 4],
+    ];
+    for (const [name, expected, evaluations] of counts) {
+      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp', base).href);
+      await start.waitFor();
+      const highlights = await run();
+      assert.equal(await error.isVisible(), false);
+      await result.getByText(String(expected), { exact: true }).waitFor();
+      assert.equal((await log.inputValue()).match(/even\(/g)?.length, evaluations, name);
+      if (name === 'count_if') {
+        assert.equal(highlights.filter(text => text === 'if (p(source(f)))').length, 5);
+        assert.equal(highlights.filter(text => text === '++count;').length, 3);
+      }
+    }
+
+    await page.goto(new URL('/algoritmos/?snippet=count_if_n&impl=cpp', base).href);
+    await start.waitFor();
+    const source = await editor.inputValue();
+    await editor.fill(source.replace('count_if_n(f, 4, even)', 'count_if_n(f, 0, even)'));
+    await run();
+    await result.getByText('0', { exact: true }).waitFor();
+    assert.doesNotMatch(await log.inputValue(), /even\(/);
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+
+    await editor.fill(source.replace('count_if_n(f, 4, even)', 'count_if_n(f, 6, even)'));
+    await run();
+    assert.match(await error.innerText(), /Precondición incumplida/);
+    assert.doesNotMatch(await log.inputValue(), /even\(/);
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+
+    await editor.fill(source.replace('return count;', 'return n + 1;'));
+    await run();
+    assert.match(await error.innerText(), /Postcondición incumplida/);
+    assert.equal(await markedCode.textContent(), 'post(r: 0 <= r && r <= n)');
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+
+    await editor.fill(source.replace('if (p(source(f))) ++count;', 'if (p(source(f))) return n + 1;'));
+    await run();
+    assert.match(await error.innerText(), /Postcondición incumplida/);
   } finally {
     await browser.close();
   }
