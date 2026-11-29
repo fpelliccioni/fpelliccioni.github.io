@@ -76,7 +76,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
       return route.abort();
     });
 
-    async function run(lab, linkValues) {
+    async function run(lab, linkValues, capturedName, capturedIndex) {
       const step = lab.locator('#stepButton');
       const error = lab.locator('#loadError');
       const mark = lab.locator('#codeHighlight mark');
@@ -96,7 +96,12 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
               assert.ok(await links.getByText(String(value), { exact: true }).count());
             }
             assert.equal(await lab.locator('svg [data-copy-value="unrelated"]').count(), 0);
-            assert.deepEqual(await links.evaluate(() => Object.keys(iterators_int)), []);
+            assert.deepEqual(await links.evaluate(() => Object.keys(iterators_int)), [capturedName]);
+            assert.deepEqual(await links.evaluate((_element, name) => {
+              const iterator = iterators_int[name];
+              return [iterator.data.displayName, iterator.index];
+            }, capturedName), ['links', capturedIndex]);
+            await lab.locator('.visual-stage').getByText(capturedName, { exact: true }).waitFor();
           }
         }
       }
@@ -110,7 +115,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
     assert.match(source, /Transformation<T> F, UnaryPredicate<T const&> P/);
-    const stops = await run(bookLab, [1, 2, 3]);
+    const stops = await run(bookLab, [1, 2, 3], 'first', 0);
     assert.ok(stops.includes('if (!p(x))'));
     assert.ok(stops.includes('slow = f(slow);'));
     assert.ok(stops.some(line => line.startsWith('while (fast != slow)')));
@@ -124,13 +129,15 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     const editor = page.locator('#codeArea');
     assert.equal(await editor.inputValue(), source);
     await editor.fill(source.replace('int const links[] = {1, 2, 3};',
-      'int const links[] = {1, 2, 0};\n    int const unrelated[] = {10, 20};')
-      .replace('[&](int x) { return source', '[first](int x) { return source')
+      'int const links[] = {9, 1, 2, 0};\n    int const unrelated[] = {10, 20};')
+      .replace('auto const first = begin(links);', 'auto const first = successor(begin(links));')
+      .replace('[&](int x) { return source(successor(first, x)); }',
+        '[origin = first](int x) { return source(successor(origin, x)); }')
       .replace('[&](int x) { return 0 <= x && x < size(links); }',
         '[](int x) { return 0 <= x && x < 3; }')
       .replace('auto const result = collision_point(0, next, hasNext);',
         'auto const result = collision_point(0, next, hasNext);\n    auto const terminal = collision_point(3, next, hasNext);'));
-    await run(page, [1, 2, 0]);
+    await run(page, [9, 1, 2, 0], 'origin', 1);
     await page.locator('svg [data-copy-value="result"]').getByText('2', { exact: true }).waitFor();
     await page.locator('svg [data-copy-value="terminal"]').getByText('3', { exact: true }).waitFor();
   } finally {

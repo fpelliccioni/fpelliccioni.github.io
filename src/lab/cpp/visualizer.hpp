@@ -6,6 +6,8 @@ namespace lab {
 [[clang::import_name("scope_array")]] void scope_array(char const* name, int const* first, unsigned long size);
 [[clang::import_name("scope_iterator")]] void scope_iterator(char const* name, char const* member,
     int const* first, int const* last, int const* position);
+[[clang::import_name("scope_captured_iterator")]] void scope_captured_iterator(char const* name,
+    int const* first, int const* last, int const* position);
 [[clang::import_name("scope_number")]] void scope_number(char const* name, char const* member, double value);
 [[clang::import_name("scope_boolean")]] void scope_boolean(char const* name, bool value);
 [[clang::import_name("compare")]] void compare(int const* first0, int const* last0,

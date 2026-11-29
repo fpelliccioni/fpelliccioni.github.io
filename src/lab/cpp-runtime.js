@@ -90,7 +90,7 @@ export async function instantiateCpp(binary) {
       });
     }),
     scope_begin() {
-      if (!contractDepth) scope = { values: [], storage: new Map(), reachable: new Set() };
+      if (!contractDepth) scope = { values: [], storage: new Map(), reachable: new Set(), capturedIterators: [] };
     },
     scope_array(pointer, base, size) {
       if (contractDepth) return;
@@ -103,6 +103,11 @@ export async function instantiateCpp(binary) {
       if (contractDepth) return;
       const name = nameAt(pointer) + nameAt(member);
       scope.values.push([name, 'iterator', snapshotStorage(base, indexOf(base, last)), indexOf(base, current)]);
+    },
+    scope_captured_iterator(pointer, base, last, current) {
+      if (contractDepth) return;
+      const key = snapshotStorage(base, indexOf(base, last));
+      scope.capturedIterators.push([nameAt(pointer), key, indexOf(base, current)]);
     },
     linked_snapshot(owner, bidirectional, base, size, pointer, member, index) {
       if (contractDepth) return;
