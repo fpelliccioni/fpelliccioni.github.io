@@ -3,16 +3,17 @@
 namespace lab {
 extern "C" {
 [[clang::import_name("checkpoint")]] void checkpoint(int start, int end);
-[[clang::import_name("sequence")]] void sequence(int const* data, int size);
-[[clang::import_name("begin_position")]] void begin_position();
-[[clang::import_name("end_position")]] void end_position();
-[[clang::import_name("result_at")]] void result_at(int const* position);
-[[clang::import_name("result_boolean")]] void result_boolean(bool value);
-[[clang::import_name("integer_variable")]] void integer_variable(char const* name, int value);
-[[clang::import_name("compare")]] void compare(int const* f, int const* l);
-[[clang::import_name("read")]] void read(int const* position);
-[[clang::import_name("advance")]] void advance(int const* position);
-[[clang::import_name("predicate")]] void predicate(int value, bool result);
+[[clang::import_name("scope_begin")]] void scope_begin();
+[[clang::import_name("scope_array")]] void scope_array(char const* name, int const* first, unsigned long size);
+[[clang::import_name("scope_iterator")]] void scope_iterator(char const* name, char const* member,
+    int const* first, int const* last, int const* position);
+[[clang::import_name("scope_number")]] void scope_number(char const* name, char const* member, double value);
+[[clang::import_name("scope_boolean")]] void scope_boolean(char const* name, bool value);
+[[clang::import_name("compare")]] void compare(int const* first0, int const* last0,
+    int const* position0, int const* first1, int const* last1, int const* position1);
+[[clang::import_name("read")]] void read(int const* first, int const* last, int const* position);
+[[clang::import_name("advance")]] void advance(int const* first, int const* last, int const* position);
+[[clang::import_name("predicate")]] void predicate(char const* name, int value, bool result);
 [[clang::import_name("contract_begin")]] void contract_begin();
 [[clang::import_name("contract_end")]] void contract_end();
 [[clang::import_name("contract_failure")]] void contract_failure(bool post, int line, int start, int end);
@@ -40,17 +41,17 @@ struct Position {
     int const* last;
 
     friend bool operator==(Position f, Position l) {
-        compare(f.position, l.position);
+        compare(f.first, f.last, f.position, l.first, l.last, l.position);
         return f.position == l.position;
     }
 
     friend int source(Position f) {
-        read(f.position);
+        read(f.first, f.last, f.position);
         return *f.position;
     }
 
     friend Position successor(Position f) {
-        advance(f.position);
+        advance(f.first, f.last, f.position);
         return {f.position + 1, f.first, f.last};
     }
 
@@ -69,16 +70,39 @@ struct Position {
     }
 };
 
+template<typename Snapshot>
+void snapshot_scope(Snapshot snapshot) {
+    scope_begin();
+    snapshot();
+}
+
+template<typename Snapshot>
+void scoped_checkpoint(int start, int end, Snapshot snapshot) {
+    snapshot_scope(snapshot);
+    checkpoint(start, end);
+}
+
+template<typename T>
+void snapshot_variable(char const* name, T const& value) {
+    if constexpr (__is_same(T, bool)) {
+        scope_boolean(name, value);
+    } else if constexpr (__is_arithmetic(T)) {
+        scope_number(name, nullptr, value);
+    } else if constexpr (__is_same(T, Position)) {
+        scope_iterator(name, nullptr, value.first, value.last, value.position);
+    }
+}
+
 template<unsigned long N>
-void register_sequence(int const (&data)[N]) {
-    sequence(data, N);
+void snapshot_variable(char const* name, int const (&data)[N]) {
+    scope_array(name, data, N);
 }
 
 template<typename P>
-auto observe(P p) {
-    return [p](int value) {
+auto observe(char const* name, P p) {
+    return [name, p](int value) {
         bool const result = p(value);
-        predicate(value, result);
+        predicate(name, value, result);
         return result;
     };
 }
@@ -89,13 +113,11 @@ T&& declval();
 
 template<unsigned long N>
 lab::Position begin(int const (&data)[N]) {
-    lab::begin_position();
     return {data, data, data + N};
 }
 
 template<unsigned long N>
 lab::Position end(int const (&data)[N]) {
-    lab::end_position();
     return {data + N, data, data + N};
 }
 

@@ -1,6 +1,7 @@
-export async function instantiateCpp(binary, predicateName) {
+export async function instantiateCpp(binary) {
   let effects = [];
-  let sequencePointer;
+  let scope;
+  const registeredStorage = new Set();
   let contractDepth = 0;
   let publish;
   let pause;
@@ -9,7 +10,7 @@ export async function instantiateCpp(binary, predicateName) {
   let closed = false;
 
   function report(event) {
-    publish({ ...event, effects });
+    publish({ ...event, effects, scope });
     effects = [];
   }
 
@@ -18,7 +19,36 @@ export async function instantiateCpp(binary, predicateName) {
   }
 
   const decoder = new TextDecoder();
-  const indexOf = pointer => (pointer - sequencePointer) / Int32Array.BYTES_PER_ELEMENT;
+  const indexOf = (base, pointer) => (pointer - base) / Int32Array.BYTES_PER_ELEMENT;
+  const storageKey = (base, size) => base + ':' + size;
+  function nameAt(pointer) {
+    if (!pointer) return '';
+    const bytes = new Uint8Array(instance.exports.memory.buffer, pointer);
+    return decoder.decode(bytes.subarray(0, bytes.indexOf(0)));
+  }
+
+  function readStorage(base, size) {
+    return new Int32Array(instance.exports.memory.buffer, base, size).slice();
+  }
+
+  function registerStorage(base, size, name = '') {
+    const key = storageKey(base, size);
+    if (!registeredStorage.has(key)) {
+      registeredStorage.add(key);
+      effect('sequence', key, name, readStorage(base, size));
+    }
+    return key;
+  }
+
+  function snapshotStorage(base, size, name) {
+    const key = registerStorage(base, size, name);
+    if (!scope.storage.has(key)) scope.storage.set(key, readStorage(base, size));
+    return key;
+  }
+
+  function position(base, last, current) {
+    return [registerStorage(base, indexOf(base, last)), indexOf(base, current)];
+  }
 
   const { instance } = await WebAssembly.instantiate(binary, { env: {
     checkpoint: new WebAssembly.Suspending((start, end) => {
@@ -28,24 +58,37 @@ export async function instantiateCpp(binary, predicateName) {
         report({ point: { start, end } });
       });
     }),
-    sequence(pointer, size) {
-      if (contractDepth) return;
-      sequencePointer = pointer;
-      effect('sequence', new Int32Array(instance.exports.memory.buffer, pointer, size).slice());
+    scope_begin() {
+      if (!contractDepth) scope = { values: [], storage: new Map() };
     },
-    begin_position: () => effect('begin_position'),
-    end_position: () => effect('end_position'),
-    result_at: pointer => effect('result_ready', indexOf(pointer)),
-    result_boolean: value => effect('result_boolean', Boolean(value)),
-    integer_variable(pointer, value) {
+    scope_array(pointer, base, size) {
       if (contractDepth) return;
-      const bytes = new Uint8Array(instance.exports.memory.buffer, pointer);
-      effect('integer_variable', decoder.decode(bytes.subarray(0, bytes.indexOf(0))), value);
+      const name = nameAt(pointer);
+      scope.values.push([name, 'array', snapshotStorage(base, size, name)]);
     },
-    compare: (f, l) => effect('compare', indexOf(f), indexOf(l)),
-    read: pointer => effect('read', indexOf(pointer)),
-    advance: pointer => effect('advance', indexOf(pointer)),
-    predicate: (value, result) => effect('predicate', value, result, predicateName),
+    scope_iterator(pointer, member, base, last, current) {
+      if (contractDepth) return;
+      const name = nameAt(pointer) + nameAt(member);
+      scope.values.push([name, 'iterator', snapshotStorage(base, indexOf(base, last)), indexOf(base, current)]);
+    },
+    scope_number(pointer, member, value) {
+      if (!contractDepth) scope.values.push([nameAt(pointer) + nameAt(member), 'scalar', value]);
+    },
+    scope_boolean(pointer, value) {
+      if (!contractDepth) scope.values.push([nameAt(pointer), 'scalar', Boolean(value)]);
+    },
+    compare(base0, last0, current0, base1, last1, current1) {
+      if (!contractDepth) effect('compare', position(base0, last0, current0), position(base1, last1, current1));
+    },
+    read(base, last, current) {
+      if (!contractDepth) effect('read', position(base, last, current));
+    },
+    advance(base, last, current) {
+      if (!contractDepth) effect('advance', position(base, last, current));
+    },
+    predicate(pointer, value, result) {
+      if (!contractDepth) effect('predicate', value, result, nameAt(pointer));
+    },
     contract_begin: () => { ++contractDepth; },
     contract_end: () => { --contractDepth; },
     contract_failure(post, line, start, end) {

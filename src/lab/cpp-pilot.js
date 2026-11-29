@@ -113,7 +113,7 @@ export function signatureFor(name) {
 export async function createSession(name, initialize, draw, es) {
   if (!Object.hasOwn(examples, name)) throw new Error('Unknown C++ example: ' + name);
   const example = examples[name];
-  return visualizeSession(await instantiateCpp(example.binary, 'even'), initialize, draw, es);
+  return visualizeSession(await instantiateCpp(example.binary), initialize, draw, es);
 }
 
 export function supported() {
@@ -121,7 +121,7 @@ export function supported() {
 }
 
 function cppVisualization(initialize) {
-  const scope = { properties: Object.create(null) };
+  const scope = { properties: Object.create(null), lexical: true };
   const { properties } = scope;
   const operations = Object.create(null);
   initialize({
@@ -130,39 +130,46 @@ function cppVisualization(initialize) {
     setProperty: (_scope, name, fn) => { operations[name] = fn; },
   });
 
-  let start;
-  function iteratorAt(index) {
-    return Object.assign(Object.create(Object.getPrototypeOf(start)), start, { index });
+  const storage = new Map();
+  const names = new Set();
+  function iteratorAt(key, index) {
+    const first = storage.get(key).first;
+    return Object.assign(Object.create(Object.getPrototypeOf(first)), first, { index });
   }
 
   const effects = {
-    sequence(values) {
-      properties.data = operations.sequence_internal(
-        { properties: { ...values, length: values.length } }, 'data', undefined, 'array', false, false,
+    sequence(key, name, values) {
+      let label = name || '_array';
+      while (names.has(label) || label in Object.prototype) label += '_';
+      names.add(label);
+      const data = operations.sequence_internal(
+        { properties: { ...values, length: values.length } }, label, undefined, 'array', false, false,
       );
+      storage.set(key, { data, first: operations.begin(data) });
     },
-    begin_position() {
-      start = operations.begin(properties.data, 'f');
-      properties.f = start;
-    },
-    end_position() { properties.l = operations.end(properties.data, 'l'); },
-    result_ready(index) {
-      properties.result = iteratorAt(index);
-      properties.f = start;
-    },
-    result_boolean(value) {
-      properties.result = value;
-      properties.f = start;
-    },
-    integer_variable(name, value) { properties[name] = value; },
-    compare(first, last) { operations.equal(iteratorAt(first), iteratorAt(last)); },
-    read(index) { operations.source(iteratorAt(index)); },
-    advance(index) { properties.f = operations.successor(iteratorAt(index)); },
-    predicate(value, result, name = 'even') {
+    compare(first, last) { operations.equal(iteratorAt(...first), iteratorAt(...last)); },
+    read(position) { operations.source(iteratorAt(...position)); },
+    advance(position) { operations.successor(iteratorAt(...position)); },
+    predicate(value, result, name) {
       operations.log_predicate_call_internal(name, value, Boolean(result));
     },
   };
-  return { effects, scope };
+
+  function applyScope(snapshot) {
+    for (const key of Object.keys(properties)) delete properties[key];
+    if (!snapshot) return;
+
+    for (const [key, values] of snapshot.storage) {
+      const { data } = storage.get(key);
+      data.data = Array.from(values);
+    }
+    for (const [name, kind, value, index] of snapshot.values) {
+      if (kind === 'array') properties[name] = storage.get(value).data;
+      else if (kind === 'iterator') properties[name] = iteratorAt(value, index);
+      else properties[name] = value;
+    }
+  }
+  return { effects, scope, applyScope };
 }
 
 export async function createBrowserSession(name, source, initialize, draw, workerUrl, es) {
@@ -200,7 +207,7 @@ export async function createBrowserSession(name, source, initialize, draw, worke
 }
 
 function visualizeSession(runtime, initialize, draw, es) {
-  const { effects, scope } = cppVisualization(initialize);
+  const { effects, scope, applyScope } = cppVisualization(initialize);
   let done = false;
 
   return {
@@ -209,6 +216,7 @@ function visualizeSession(runtime, initialize, draw, es) {
       try {
         const event = await runtime.next();
         for (const [name, ...args] of event.effects) effects[name](...args);
+        applyScope(event.scope);
         draw(scope);
         done = Boolean(event.done);
         if (!event.error) return { done: event.done, point: event.point, scope };

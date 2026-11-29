@@ -506,8 +506,8 @@ test('C++ counted searches report both results and respect the requested prefix'
 
     async function assertResult(index, remaining) {
       assert.equal(await error.isVisible(), false);
-      await page.locator('svg [data-copy-value="remaining"]').getByText(String(remaining), { exact: true }).waitFor();
-      assert.equal(await page.evaluate(() => iterators_int.result.index), index);
+      await page.locator('svg [data-copy-value="result.remaining"]').getByText(String(remaining), { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => iterators_int['result.iterator'].index), index);
     }
 
     for (const [name, index, remaining] of [
@@ -539,6 +539,88 @@ test('C++ counted searches report both results and respect the requested prefix'
     await run();
     assert.match(await error.innerText(), /Postcondición incumplida/);
     assert.match(await page.locator('#codeHighlight mark').textContent(), /distance\(first, r.iterator\) == n - r.remaining/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ drawing follows the current frame, initialized declarations, and block shadowing', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp', base).href);
+    const editor = page.locator('#codeArea');
+    const next = page.locator('#stepButton');
+    const start = page.locator('#startButton:enabled');
+    await start.waitFor();
+    const original = await editor.inputValue();
+    await editor.fill(original
+      .replace('if (p(source(f))) ++count;', `if (p(source(f))) {
+            int const delta = 1;
+            count += delta;
+            {
+                int const count = 42;
+                int const copied = count;
+            }
+        }`)
+      .replace('auto const result =', 'int marker;\n    marker = 99;\n    auto const matches ='));
+
+    await start.click();
+    await next.waitFor({ timeout: 90000 });
+    const mark = page.locator('#codeHighlight mark');
+    const drawn = name => page.locator(`svg [data-copy-value="${name}"]`);
+    const scoped = async (name, value) =>
+      drawn(name).getByText(String(value), { exact: true }).first().waitFor({ timeout: 4000 });
+    const iterators = () => page.evaluate(() => Object.keys(iterators_int).sort());
+    async function stepTo(instruction) {
+      for (let i = 0; i < 40 && await next.isVisible() && await next.isEnabled(); ++i) {
+        await next.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+        if (await mark.count() && (await mark.textContent()) === instruction) return;
+      }
+      assert.fail('Did not reach ' + instruction);
+    }
+
+    await stepTo('int const data[] = {2, 3, 4, 7, 8};');
+    assert.equal(await drawn('data').count(), 0);
+    assert.deepEqual(await iterators(), []);
+    await stepTo('auto const [f, l] = rng(data);');
+    await scoped('data', 2);
+    assert.deepEqual(await iterators(), []);
+    await stepTo('marker = 99;');
+    assert.equal(await drawn('marker').count(), 0);
+    await stepTo('auto const matches = count_if(f, l, even);');
+    await scoped('marker', 99);
+    assert.deepEqual(await iterators(), ['f', 'l']);
+    assert.equal(await drawn('matches').count(), 0);
+    await stepTo('DistanceType<I> count = 0;');
+    assert.deepEqual(await iterators(), ['f', 'l']);
+    assert.equal(await drawn('count').count(), 0);
+    assert.equal(await drawn('marker').count(), 0);
+    assert.equal(await drawn('data').count(), 0);
+    await page.locator('#sequence').getByText('8', { exact: true }).waitFor();
+    assert.equal(await drawn('n').count(), 0);
+
+    await stepTo('count += delta;');
+    await scoped('count', 0);
+    await scoped('delta', 1);
+    await stepTo('int const copied = count;');
+    await scoped('count', 42);
+    assert.equal(await drawn('copied').count(), 0);
+    await stepTo('f = successor(f);');
+    await scoped('count', 1);
+    assert.equal(await drawn('delta').count(), 0);
+    assert.equal(await drawn('copied').count(), 0);
+
+    for (let i = 0; i < 50 && await next.isVisible() && await next.isEnabled(); ++i) {
+      await next.click();
+      await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    await scoped('matches', 3);
+    await scoped('marker', 99);
+    await scoped('data', 8);
+    assert.equal(await drawn('count').count(), 0);
+    assert.equal(await page.locator('#loadError').isVisible(), false);
   } finally {
     await browser.close();
   }
