@@ -7,5 +7,3 @@ void reserve_basic(array<T>& x,
     insert_range(back< array<T> >(tmp), x);
     swap(tmp, x);
 }
-
-void run() {}

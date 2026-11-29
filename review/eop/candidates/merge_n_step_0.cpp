@@ -17,5 +17,3 @@ void merge_n_step_0(I f0, DistanceType<I> n0,
     n1_0 = predecessor(n0 - n0_0);
     n1_1 = n1 - n0_1;
 }
-
-void run() {}

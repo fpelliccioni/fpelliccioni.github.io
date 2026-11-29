@@ -5,5 +5,3 @@ I reverse_n_with_buffer(I f_i, DistanceType<I> n, B f_b) {
     // Precondition: $\property{mutable\_counted\_range}(f_b, n)$
     return reverse_copy(f_b, copy_n(f_i, n, f_b).m1, f_i);
 }
-
-void run() {}

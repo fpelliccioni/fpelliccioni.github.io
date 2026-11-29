@@ -11,5 +11,3 @@ I find_adjacent_mismatch(I f, I l, R r)
     }
     return f;
 }
-
-void run() {}

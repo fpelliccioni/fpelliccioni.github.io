@@ -10,5 +10,3 @@ void set_left_successor(tree_coordinate<T> c, tree_coordinate<T> l) {
     sink(c.ptr).left_successor_link = l.ptr;
     if (!empty(l)) set_predecessor(l, c);
 }
-
-void run() {}

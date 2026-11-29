@@ -12,9 +12,3 @@ bool none(I f, I l, P p)
     pre(readable_bounded_range(f, l)) {
     return l == find_if(f, l, p);
 }
-
-void run() {
-    int const d[] = {1, 3, 5};
-    auto const [f, l] = rng(d);
-    auto const result = none(f, l, even);
-}

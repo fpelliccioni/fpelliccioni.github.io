@@ -26,5 +26,3 @@ void bifurcate_erase(C c, ND node_delete) {
         }
     }
 }
-
-void run() {}

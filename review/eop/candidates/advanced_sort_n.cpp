@@ -7,5 +7,3 @@ I advanced_sort_n(I f, DistanceType<I> n, R r) {
                                     begin(b), size(b),
                                     underlying_relation<R>(r)));
 }
-
-void run() {}

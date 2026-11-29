@@ -9,5 +9,3 @@ Domain<Op> power_accumulate_2(Domain<Op> r, Domain<Op> a, I n,
     } else if (n == I(0)) return r;
     return power_accumulate_2(r, op(a, a), n / I(2), op);
 }
-
-void run() {}

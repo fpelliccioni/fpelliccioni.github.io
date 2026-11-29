@@ -84,5 +84,3 @@ IteratorType<array<T>> begin(array<T> const& x) {
     if (x.p == P(0)) return I(0);
     return I(addressof(source(x.p).a));
 }
-
-void run() {}

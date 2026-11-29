@@ -27,5 +27,3 @@ template<typename I>
 const UnderlyingType<ValueType<I>>& source(underlying_iterator<I> const& x) {
   return underlying_ref(source(x.i));
 }
-
-void run() {}

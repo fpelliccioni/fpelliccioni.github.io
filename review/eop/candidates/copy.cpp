@@ -6,5 +6,3 @@ O copy(I f_i, I l_i, O f_o) {
     while (f_i != l_i) copy_step(f_i, f_o);
     return f_o;
 }
-
-void run() {}

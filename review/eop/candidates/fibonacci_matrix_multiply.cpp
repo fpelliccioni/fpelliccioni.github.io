@@ -6,5 +6,3 @@ pair<I, I> fibonacci_matrix_multiply(pair<I, I> const& x,
         x.m0 * (y.m1 + y.m0) + x.m1 * y.m0,
         x.m0 * y.m0 + x.m1 * y.m1);
 }
-
-void run() {}

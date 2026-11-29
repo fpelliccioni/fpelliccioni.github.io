@@ -9,5 +9,3 @@ void cycle_to(I i, F f) {
         k = f(k);
     }
 }
-
-void run() {}

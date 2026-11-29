@@ -30,5 +30,3 @@ C bifurcate_copy(C c) {
     }
     return c_new;
 }
-
-void run() {}

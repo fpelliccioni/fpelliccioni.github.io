@@ -8,5 +8,3 @@ O copy_select(I f_i, I l_i, O f_t, P p) {
         else f_i = successor(f_i);
     return f_t;
 }
-
-void run() {}

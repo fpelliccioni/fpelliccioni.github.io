@@ -75,9 +75,10 @@ await writeFile(
     notice,
 );
 await Promise.all(
-  [...definitions].map(([name, versions]) =>
-    writeFile(join(candidates, name + '.cpp'), sourceFor(versions) + '\nvoid run() {}\n'),
-  ),
+  [...definitions].flatMap(([name, versions]) => [
+    writeFile(join(candidates, name + '.cpp'), sourceFor(versions)),
+    writeFile(join(candidates, name + '__run.cpp'), 'void run() {}\n'),
+  ]),
 );
 const imported = options.install ? await install() : existing;
 const inventory = [...definitions].map(([name, versions]) => ({

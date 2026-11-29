@@ -5,5 +5,3 @@ I rotate_random_access_nontrivial(I f, I m, I l) {
     k_rotate_from_permutation_random_access<I> p(f, m, l);
     return rotate_cycles(f, m, l, p);
 }
-
-void run() {}

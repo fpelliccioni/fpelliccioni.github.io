@@ -13,5 +13,3 @@ pair<I, I> sort_linked_nonempty_n(I f, DistanceType<I> n,
     return merge_linked_nonempty(p0.m0, p0.m1,
                                  p1.m0, p1.m1, r, set_link);
 }
-
-void run() {}

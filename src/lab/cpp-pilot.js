@@ -1,7 +1,26 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
 import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
+import draftIndex from './eop-drafts.json' with { type: 'json' };
 import examples from 'cpp-example-assets';
+
+export const draftNames = Object.keys(draftIndex);
+
+export function draftNameFor(name) {
+  const candidate = Object.hasOwn(examples, name) ? cppExamples[name].algorithmName ?? name : name;
+  return Object.hasOwn(draftIndex, candidate) ? candidate : undefined;
+}
+
+export async function draftSourceFor(name, example = name) {
+  const path = '/assets/books/eop-drafts/' + name;
+  const run = '/assets/books/eop-drafts/' + example + '__run.cpp';
+  const parts = await Promise.all([path + '.cpp', run].map(async url => {
+    const response = await fetch(url + '?v=' + __EOP_DRAFT_ASSET_VERSION__);
+    if (!response.ok) throw new Error('Could not load ' + url);
+    return (await response.text()).trimEnd();
+  }));
+  return parts.join('\n\n') + '\n';
+}
 
 export function sourceFor(name) {
   if (!Object.hasOwn(examples, name)) return;

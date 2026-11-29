@@ -4,5 +4,3 @@ void reverse_n_bidirectional(I f, I l, DistanceType<I> n) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge 0 \leq n \leq l - f$
     reverse_swap_ranges_n(l, f, half_nonnegative(n));
 }
-
-void run() {}

@@ -15,5 +15,3 @@ Domain<R> const& select_1_2(Domain<R> const& a,
     if (cmp(b, a, r)) return a;
     return b;
 }
-
-void run() {}

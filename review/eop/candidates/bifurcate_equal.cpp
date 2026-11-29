@@ -3,5 +3,3 @@ template<typename C0, typename C1>
 bool bifurcate_equal(C0 c0, C1 c1) {
     return bifurcate_equivalent(c0, c1, equal<ValueType<C0>>());
 }
-
-void run() {}

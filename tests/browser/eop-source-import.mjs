@@ -27,7 +27,7 @@ test('imported EoP overloads step through both implementations in the reader', a
   try {
     const page = await browser.newPage();
     await page.goto(
-      new URL('/interactive-eop/?page=16&snippet=euclidean_norm&impl=cpp', base).href,
+      new URL('/interactive-eop/?page=16&snippet=euclidean_norm&impl=cpp&cpp=manual', base).href,
     );
     const lab = page.frameLocator('#book-lab');
     const languages = lab.getByRole('group', { name: 'Implementation language' });
@@ -63,7 +63,7 @@ test('the standalone lab links both books and records backward iterator movement
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto(new URL('/algorithms/?snippet=largest_doubling&impl=cpp', base).href);
+    await page.goto(new URL('/algorithms/?snippet=largest_doubling&impl=cpp&cpp=manual', base).href);
     const bibliography = page.locator('.editor-references');
     const eop = bibliography.getByRole('link', { name: /Elements of Programming/ });
     const fm2gp = bibliography.getByRole('link', {
@@ -71,14 +71,14 @@ test('the standalone lab links both books and records backward iterator movement
     });
     assert.equal(
       await eop.getAttribute('href'),
-      '/interactive-eop/?page=73&snippet=largest_doubling&impl=cpp',
+      '/interactive-eop/?page=73&snippet=largest_doubling&impl=cpp&cpp=manual',
     );
     assert.equal(await fm2gp.getAttribute('href'), 'https://www.fm2gp.com/code/ch04.h');
     await run(page);
     await page.locator('svg [data-copy-value="result"]').getByText('24', { exact: true }).waitFor();
 
     await page.goto(
-      new URL('/algorithms/?snippet=find_backward_if_not_unguarded&impl=cpp', base).href,
+      new URL('/algorithms/?snippet=find_backward_if_not_unguarded&impl=cpp&cpp=manual', base).href,
     );
     await run(page);
     assert.equal(await page.evaluate(() => iterators_int.result.index), 1);

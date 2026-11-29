@@ -4,7 +4,3 @@ T abs(T const& a) {
     if (a < T(0)) return -a;
     else          return  a;
 }
-
-void run() {
-    auto const result = abs(-(7));
-}

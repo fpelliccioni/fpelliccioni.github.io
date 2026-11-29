@@ -8,5 +8,3 @@ I find_last(I f, I l) {
     while (f != l);
     return t;
 }
-
-void run() {}

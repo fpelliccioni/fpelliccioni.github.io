@@ -24,5 +24,3 @@ ValueType<I> reduce(I f, I l)
     typedef ValueType<I> T;
     return reduce(f, l, plus<T>(), T(0));
 }
-
-void run() {}

@@ -15,5 +15,3 @@ int lexicographical_compare_3way(I0 f0, I0 l0, I1 f1, I1 l1, F comp)
         f1 = successor(f1);
     }
 }
-
-void run() {}

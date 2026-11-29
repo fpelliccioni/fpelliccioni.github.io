@@ -5,5 +5,3 @@ bool circular(Domain<F> const& x, F f, P p) {
     Domain<F> y = collision_point(x, f, p);
     return p(y) && x == f(y);
 }
-
-void run() {}

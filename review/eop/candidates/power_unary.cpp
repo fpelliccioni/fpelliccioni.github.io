@@ -9,5 +9,3 @@ Domain<F> power_unary(Domain<F> x, N n, F f) {
     }
     return x;
 }
-
-void run() {}

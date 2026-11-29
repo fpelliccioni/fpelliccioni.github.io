@@ -20,5 +20,3 @@ s1: if (f1 == l1)                                 goto s3;
 s2: set_link(t, f1); return T(h, t, l1);
 s3: set_link(t, f0); return T(h, t, l0);
 }
-
-void run() {}

@@ -26,5 +26,3 @@ Domain<Op> reduce_nonempty(I f, I l, Op op)
     }
     return r;
 }
-
-void run() {}

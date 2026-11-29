@@ -9,5 +9,3 @@ template<typename T>
 bool has_right_successor(tree_coordinate<T> c) {
     return !empty(right_successor(c));
 }
-
-void run() {}

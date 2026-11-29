@@ -6,5 +6,3 @@ Domain<R> const& select_1_3_ab(Domain<R> const& a,
     if (!r(c, b)) return b;     // $a$, $b$, $c$ are sorted
     return select_1_2(a, c, r); // $b$ is not the median
 }
-
-void run() {}

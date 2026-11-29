@@ -9,5 +9,3 @@ I partition_stable_iterative(I f, I l, P p) {
         pair<I, I>(f, f)
       ).m0;
 }
-
-void run() {}

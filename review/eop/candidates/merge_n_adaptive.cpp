@@ -24,5 +24,3 @@ I merge_n_adaptive(I f0, DistanceType<I> n0,
     return merge_n_adaptive(f1_0, n1_0, f1_1, n1_1,
                             f_b, n_b, r);
 }
-
-void run() {}

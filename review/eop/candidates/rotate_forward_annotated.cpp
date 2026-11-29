@@ -17,5 +17,3 @@ void rotate_forward_annotated(I f, I m, I l) {
         }
     }
 }
-
-void run() {}

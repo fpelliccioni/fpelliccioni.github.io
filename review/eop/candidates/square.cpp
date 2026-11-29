@@ -5,5 +5,3 @@ template<typename Op>
 Domain<Op> square(Domain<Op> const& x, Op op) {
     return op(x, x);
 }
-
-void run() {}

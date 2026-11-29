@@ -6,5 +6,3 @@ pair<I, I> partition_stable_singleton(I f, P p) {
     if (!p(source(f))) f = l;
     return pair<I, I>(f, l);
 }
-
-void run() {}

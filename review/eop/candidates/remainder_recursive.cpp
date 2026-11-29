@@ -8,5 +8,3 @@ T remainder_recursive(T a, T b)
     }
     return a - b;
 }
-
-void run() {}

@@ -33,5 +33,3 @@ template<typename I>
 UnderlyingType<ValueType<I>>& sink(underlying_iterator<I>& x) {
   return underlying_ref(sink(x.i));
 }
-
-void run() {}

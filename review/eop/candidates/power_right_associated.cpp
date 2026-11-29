@@ -5,5 +5,3 @@ Domain<Op> power_right_associated(Domain<Op> a, I n, Op op) {
     if (n == I(1)) return a;
     return op(a, power_right_associated(a, n - I(1), op));
 }
-
-void run() {}

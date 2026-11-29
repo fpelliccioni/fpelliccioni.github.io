@@ -15,5 +15,3 @@ template<typename I>
 underlying_iterator<I> predecessor(underlying_iterator<I> const& x) {
   return predecessor(x.i);
 }
-
-void run() {}

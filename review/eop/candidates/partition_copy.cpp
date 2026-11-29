@@ -6,5 +6,3 @@ pair<O_f, O_t> partition_copy(I f_i, I l_i, O_f f_f, O_t f_t,
     predicate_source<I, P> ps(p);
     return split_copy(f_i, l_i, f_f, f_t, ps);
 }
-
-void run() {}

@@ -20,5 +20,3 @@ bool bifurcate_compare(C0 c0, C1 c1, R r) {
         if (c0 == root0 && v0 == post) return false;
     }
 }
-
-void run() {}

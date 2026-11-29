@@ -15,5 +15,3 @@ DistanceType<I> count(I f, I l, ValueType<I> const& x)
     pre(readable_bounded_range(f, l)) {
   return count(f, l, x, DistanceType<I>(0));
 }
-
-void run() {}

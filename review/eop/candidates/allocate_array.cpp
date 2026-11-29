@@ -10,5 +10,3 @@ pointer(array_prefix<T>) allocate_array(DistanceType<T*> n) {
     sink(p).l = f + n;
     return p;
 }
-
-void run() {}

@@ -6,5 +6,3 @@ I reverse_append(I f, I l, I h, S set_link) {
     while (f != l) link_to_head(h, f);
     return h;
 }
-
-void run() {}

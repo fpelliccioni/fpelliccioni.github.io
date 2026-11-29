@@ -9,5 +9,3 @@ pair<Proc, I> for_each_n(I f, DistanceType<I> n, Proc proc) {
     }
     return pair<Proc, I>(proc, f);
 }
-
-void run() {}

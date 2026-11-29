@@ -27,5 +27,3 @@ back< array<T> > erase(back< array<T> > x) {
     }
     return x;
 }
-
-void run() {}

@@ -7,5 +7,3 @@ O combine_copy(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O f_o, R r) {
         else               copy_step(f_i0, f_o);
     return copy(f_i1, l_i1, copy(f_i0, l_i0, f_o));
 }
-
-void run() {}

@@ -6,5 +6,3 @@ I1 reverse_swap_ranges(I0 f0, I0 l0, I1 f1) {
     while (f0 != l0) reverse_swap_step(l0, f1);
     return f1;
 }
-
-void run() {}

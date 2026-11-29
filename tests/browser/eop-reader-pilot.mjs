@@ -33,7 +33,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
         });
       });
     }
-    await page.goto(new URL('/eop-interactivo/', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const views = page.getByRole('group', { name: 'Vista del lector' });
     assert.deepEqual(await views.getByRole('button').allTextContents(), ['PDF', 'Partida', 'Lab']);
     assert.equal(await views.getByRole('button', { pressed: true }).innerText(), 'Partida');
@@ -200,7 +200,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await lab.locator('#startButton:enabled').waitFor();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(new URL('/interactive-eop/?page=26', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/interactive-eop/?page=26&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.getByRole('group', { name: 'Algorithms on this page' }).count(), 1);
     await page.getByRole('button', { name: '2.3 · convergent_point_guarded' }).waitFor();
     assert.equal(await picker.inputValue(), '26');
@@ -241,7 +241,7 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-    await page.goto(new URL('/interactive-eop/?page=95', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/interactive-eop/?page=95&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const chapters = page.getByRole('dialog', { name: 'Chapters and sections' });
     const picker = page.locator('#book-page');
     const pdf = page.locator('.book-pdf-page[aria-current=page] iframe');
@@ -297,7 +297,7 @@ test('the navigator finds algorithms by name and selects them on their page', as
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(new URL('/eop-interactivo/', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     page.setDefaultTimeout(5000);
     const open = page.getByRole('button', { name: 'Buscar algoritmo', exact: true });
     const dialog = page.getByRole('dialog', { name: 'Catálogo de algoritmos' });
@@ -358,7 +358,7 @@ test('split view aligns the PDF and algorithm headers even when examples wrap', 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/interactive-eop/?page=200', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/interactive-eop/?page=200&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const examples = page.locator('#book-examples');
     await examples.getByRole('button', { name: 'merge_n_with_buffer' }).waitFor();
     const pdfToolbar = page.locator('.book-toolbar');
@@ -382,7 +382,7 @@ test('PDF text search finds phrases across the book and jumps to the printed pag
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=21', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const open = page.getByRole('button', { name: 'Buscar en el PDF', exact: true });
     await open.click();
     const dialog = page.getByRole('dialog', { name: 'Buscar en el PDF' });
@@ -418,7 +418,7 @@ test('the mobile reader renders the current PDF page and advances it with the ar
       hasTouch: true,
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     });
-    await page.goto(new URL('/eop-interactivo/?page=21', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#book-pdf-stage iframe').count(), 0);
     const sheet = page.locator('.book-pdf-page[aria-current=page]');
     const canvas = sheet.locator('canvas[data-rendered="true"]');

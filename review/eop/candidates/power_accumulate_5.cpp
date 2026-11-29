@@ -6,5 +6,3 @@ Domain<Op> power_accumulate_5(Domain<Op> r, Domain<Op> a, I n,
     if (n == I(0)) return r;
     return power_accumulate_positive_0(r, a, n, op);
 }
-
-void run() {}

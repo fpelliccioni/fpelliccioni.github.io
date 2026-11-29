@@ -21,5 +21,3 @@ bool bifurcate_equivalent_nonempty(C0 c0, C1 c1, R r) {
     else if (has_right_successor(c1)) return false;
     return true;
 }
-
-void run() {}

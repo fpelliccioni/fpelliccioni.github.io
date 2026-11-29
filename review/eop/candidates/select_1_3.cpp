@@ -6,5 +6,3 @@ Domain<R> const& select_1_3(Domain<R> const& a,
     if (r(b, a)) return select_1_3_ab(b, a, c, r);
     return              select_1_3_ab(a, b, c, r);
 }
-
-void run() {}

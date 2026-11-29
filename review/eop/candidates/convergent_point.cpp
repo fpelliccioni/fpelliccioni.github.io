@@ -8,5 +8,3 @@ Domain<F> convergent_point(Domain<F> x0, Domain<F> x1, F f) {
     }
     return x0;
 }
-
-void run() {}

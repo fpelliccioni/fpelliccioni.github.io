@@ -29,5 +29,3 @@ quotient_remainder(Domain<F> a, Domain<F> b, F quo_rem) {
     }
     return q_r;
 }
-
-void run() {}

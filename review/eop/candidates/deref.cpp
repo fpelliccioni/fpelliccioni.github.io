@@ -15,5 +15,3 @@ template<typename i>
 UnderlyingType<ValueType<i>>& deref(underlying_iterator<i>& x) {
   return underlying_ref(deref(x.i));
 }
-
-void run() {}

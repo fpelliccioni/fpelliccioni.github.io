@@ -48,12 +48,14 @@ var repo = LabLibrary.repo;
   }
   var es = document.documentElement.lang === 'es';
   var legacyCppPilot = params.get('pilot') === 'cpp';
+  var manualCpp = params.get('cpp') === 'manual' || legacyCppPilot;
   var preferredImplementation = params.get('impl') === 'cpp' || legacyCppPilot ? 'cpp' : 'ts';
   var cppPilot = false;
   var forceBrowserCpp = params.get('compile') === 'browser';
   var cppBrowserWorker = document.currentScript.dataset.cppBrowserWorker;
   var currentExample = '';
   var activeDraft = '';
+  var directDraft = false;
   var implementationSwitch = document.querySelector('.implementation-switch');
   var implementationButtons = implementationSwitch.querySelectorAll('button');
   var embeddedInBook = params.get('embed') === 'book';
@@ -127,11 +129,14 @@ var repo = LabLibrary.repo;
         url = es ? '/eop-interactivo/' : '/interactive-eop/';
         var query = new URLSearchParams();
         if (page) query.set('page', page[1]);
-        if (activeDraft) {
+        if (directDraft) {
           query.set('draft', name);
         } else if (cppPilot) {
           query.set('snippet', name);
           query.set('impl', 'cpp');
+          if (manualCpp) query.set('cpp', 'manual');
+        } else if (new URLSearchParams(location.search).get('impl') === 'ts') {
+          query.set('impl', 'ts');
         }
         if (query.size) url += '?' + query;
       } else if (reference.startsWith('From Mathematics to Generic Programming,')) {
@@ -460,7 +465,7 @@ var repo = LabLibrary.repo;
             status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
             if (!editor.getClientRects().length) editButton();
             quickSession = await LabCppPilot.createBrowserSession(
-              currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es, Boolean(activeDraft),
+              activeDraft || currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es, Boolean(activeDraft),
             );
           } else {
             quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope, es);
@@ -824,6 +829,7 @@ var repo = LabLibrary.repo;
 
   function fillExamples() {
     exampleNames = LabLibrary.examples(global_std_code, global_std_code_extra);
+    if (!manualCpp) exampleNames = [...new Set([...exampleNames, ...LabCppPilot.draftNames])].sort();
     LabCatalog.setEntries(exampleNames, global_std_code_extra, chooseAlgorithm);
     select.disabled = false;
   }
@@ -831,7 +837,7 @@ var repo = LabLibrary.repo;
     currentExample = name;
     select.value = name;
     byId('currentAlgorithm').textContent = name || t.custom;
-    if (embeddedInBook) document.body.dataset.currentExample = activeDraft ? 'draft:' + name : name || '';
+    if (embeddedInBook) document.body.dataset.currentExample = directDraft ? 'draft:' + name : name || '';
     LabCatalog.setCurrent(name);
     renderBookReferences(name);
     currentInputs = cppPilot ? [] : exampleInputs[name] ?? [];
@@ -843,9 +849,11 @@ var repo = LabLibrary.repo;
     updateImplementationSwitch();
   }
   function updateImplementationSwitch() {
-    var available = Boolean(currentExample && LabCppPilot.sourceFor(currentExample));
-    implementationSwitch.hidden = Boolean(activeDraft) ||
-      (!available && !(currentExample && preferredImplementation === 'cpp'));
+    var available = Boolean(currentExample && (manualCpp
+      ? LabCppPilot.sourceFor(currentExample)
+      : LabCppPilot.draftNameFor(currentExample)));
+    var hasScript = Boolean(currentExample && getSnippet(currentExample));
+    implementationSwitch.hidden = !available && !(currentExample && preferredImplementation === 'cpp');
     if (embeddedInBook && document.body.dataset.preferredImplementation !== preferredImplementation) {
       document.body.dataset.preferredImplementation = preferredImplementation;
     }
@@ -853,7 +861,7 @@ var repo = LabLibrary.repo;
       var isCpp = button.dataset.implementation === 'cpp';
       if (!isCpp) button.textContent = typedSources[currentExample] ? 'TypeScript' : 'JavaScript';
       button.setAttribute('aria-pressed', String(isCpp === cppPilot));
-      button.disabled = commandPending || mode === 'executing' || (isCpp && !available);
+      button.disabled = commandPending || mode === 'executing' || (isCpp ? !available : !hasScript);
       button.title = isCpp && !available
         ? (es ? 'Versión C++ pendiente' : 'C++ version pending')
         : '';
@@ -863,7 +871,7 @@ var repo = LabLibrary.repo;
     var button = event.target.closest('button[data-implementation]');
     if (!button || button.disabled || !currentExample || commandPending) return;
     var implementation = button.dataset.implementation;
-    if (implementation === preferredImplementation) return;
+    if ((implementation === 'cpp') === cppPilot) return;
     if (sourceDirty) LabCatalog.open();
     chooseAlgorithm(currentExample, false, implementation);
   });
@@ -902,14 +910,20 @@ var repo = LabLibrary.repo;
     url.searchParams.delete('pilot');
     url.searchParams.delete('draft');
     url.searchParams.set('snippet', name);
-    if (preferredImplementation === 'cpp') url.searchParams.set('impl', 'cpp');
-    else url.searchParams.delete('impl');
+    url.searchParams.set('impl', preferredImplementation);
+    if (manualCpp) url.searchParams.set('cpp', 'manual');
     return url;
   }
 
-  function showExample(name, source) {
-    activeDraft = '';
-    var cppSource = preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name);
+  async function showExample(name, source, explicitDraft = false) {
+    var draftName = !manualCpp && (explicitDraft || preferredImplementation === 'cpp' || !source)
+      ? LabCppPilot.draftNameFor(name) : '';
+    var cppSource = draftName
+      ? await LabCppPilot.draftSourceFor(draftName, name)
+      : manualCpp && preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name);
+    if (!cppSource && !source) throw new Error(t.notFound);
+    activeDraft = draftName || '';
+    directDraft = Boolean(explicitDraft && draftName);
     cppPilot = Boolean(cppSource);
     setEditorLanguage(cppPilot ? 'cpp' : typedSources[name] ? 'typescript' : 'javascript');
     editor.value = cppSource || source;
@@ -943,7 +957,7 @@ var repo = LabLibrary.repo;
         return;
       }
       sourceDirty = false;
-      showExample(name, getSnippet(name));
+      await showExample(name, getSnippet(name));
       positionEditorAtEntry();
       resizeCanvas();
       resetStatus();
@@ -951,6 +965,9 @@ var repo = LabLibrary.repo;
       updateEditor();
       history.replaceState(null, '', exampleUrl(name));
       editor.focus();
+    } catch (error) {
+      showProblem(error.message, false);
+      return false;
     } finally {
       commandPending = false;
       updateImplementationSwitch();
@@ -1022,26 +1039,15 @@ var repo = LabLibrary.repo;
         snippets[name] = typed.definition + '\n\n' + typed.usage;
       }
       var draft = params.get('draft');
-      var draftSource;
-      if (draft && /^[a-zA-Z_]\w*$/.test(draft)) {
-        var response = await fetch('/assets/books/eop-drafts/' + draft + '.cpp');
-        if (response.ok) draftSource = await response.text();
-      }
       fillExamples();
       ready = true;
       if (!sourceDirty) {
         if (draft) {
-          if (!draftSource) {
+          if (!LabCppPilot.draftNameFor(draft)) {
             showProblem(t.notFound, false);
             return;
           }
-          activeDraft = draft;
-          cppPilot = true;
-          setEditorLanguage('cpp');
-          editor.value = draftSource;
-          setCurrentAlgorithm(draft);
-          editButton();
-          setMode('ready');
+          await showExample(draft, getSnippet(draft), true);
         } else if (params.has('code')) {
           setEditorLanguage(params.get('lang') === 'ts' ? 'typescript' : 'javascript');
           editor.value = params.get('code');
@@ -1063,12 +1069,12 @@ var repo = LabLibrary.repo;
         } else {
           var name = params.get('snippet') || (legacyCppPilot ? 'find_if' : 'find');
           var source = getSnippet(name);
-          if (typeof source !== 'string' || !source) {
+          if (!source && !(manualCpp ? LabCppPilot.sourceFor(name) : LabCppPilot.draftNameFor(name))) {
             editButton();
             showProblem(t.notFound, false);
             return;
           }
-          showExample(name, source);
+          await showExample(name, source);
         }
       } else {
         editButton();

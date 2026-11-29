@@ -43,7 +43,7 @@ test('the standalone lab switches the same example between TypeScript and C++', 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto(new URL('/algorithms/?snippet=find_if', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/algorithms/?snippet=find_if&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const editor = page.locator('#codeArea');
     const languages = page.getByRole('group', { name: 'Implementation language' });
     await languages.getByRole('button', { name: 'TypeScript', pressed: true }).waitFor();
@@ -57,7 +57,7 @@ test('the standalone lab switches the same example between TypeScript and C++', 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const citation = page.locator('.editor-references a').filter({ hasText: 'Elements of Programming' });
-    assert.equal(await citation.getAttribute('href'), '/interactive-eop/?page=94&snippet=find_if&impl=cpp');
+    assert.equal(await citation.getAttribute('href'), '/interactive-eop/?page=94&snippet=find_if&impl=cpp&cpp=manual');
     const cpp = await editor.inputValue();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     assert.equal(await editor.evaluate(node => node === document.activeElement), true);
@@ -82,7 +82,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const lab = page.frameLocator('#book-lab');
     const languages = lab.getByRole('group', { name: 'Lenguaje de implementación' });
     await languages.getByRole('button', { name: 'C++', exact: true }).click();
@@ -147,7 +147,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
 
 test('the editable C++ pilot compiles in the browser and evaluates contracts quietly', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
-  const url = new URL('/algoritmos/?snippet=find_if&impl=cpp', base);
+  const url = new URL('/algoritmos/?snippet=find_if&impl=cpp&cpp=manual', base);
   try {
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -252,7 +252,7 @@ test('value searches check the range and first matching position in the C++ lab'
     }
 
     for (const [name, requestedIndex] of [['find', 1], ['find_not', 2]]) {
-      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp', base).href);
+      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp&cpp=manual', base).href);
       await start.waitFor();
       const source = await editor.inputValue();
       assert.match(source, /requires Readable<I> && EqualityComparable<ValueType<I>>/);
@@ -267,7 +267,7 @@ test('value searches check the range and first matching position in the C++ lab'
       assert.equal(operations.match(/source\(/g)?.length, requestedIndex + 1);
     }
 
-    await page.goto(new URL('/algoritmos/?snippet=find&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=find&impl=cpp&cpp=manual', base).href);
     await start.waitFor();
     const original = await editor.inputValue();
 
@@ -299,7 +299,7 @@ test('a C++ quantifier opens in the book and validates the range without recheck
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp', base).href);
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     await lab.locator('#startButton:enabled').waitFor();
@@ -311,7 +311,7 @@ test('a C++ quantifier opens in the book and validates the range without recheck
     assert.doesNotMatch(selectedSource, /post\(/);
     assert.equal(await page.locator('#book-page').inputValue(), '95');
 
-    await page.goto(new URL('/algoritmos/?snippet=all&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=all&impl=cpp&cpp=manual', base).href);
     const editor = page.locator('#codeArea');
     const start = page.locator('#startButton:enabled');
     const error = page.locator('#loadError');
@@ -357,7 +357,7 @@ test('C++ for_each returns an accumulated procedure and can run edited input', a
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto(new URL('/algoritmos/?snippet=for_each&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=for_each&impl=cpp&cpp=manual', base).href);
     const editor = page.locator('#codeArea');
     const start = page.locator('#startButton:enabled');
     const step = page.locator('#stepButton');
@@ -422,7 +422,7 @@ test('C++ counts execute once per input value and enforce range and result bound
       ['count_if_not_n', 2, 4],
     ];
     for (const [name, expected, evaluations] of counts) {
-      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp', base).href);
+      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp&cpp=manual', base).href);
       await start.waitFor();
       const highlights = await run();
       assert.equal(await error.isVisible(), false);
@@ -440,7 +440,7 @@ test('C++ counts execute once per input value and enforce range and result bound
       }
     }
 
-    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp&cpp=manual', base).href);
     await start.waitFor();
     const boundedSource = await editor.inputValue();
     assert.match(boundedSource, /count_if\(I f, I l, P p\)/);
@@ -453,7 +453,7 @@ test('C++ counts execute once per input value and enforce range and result bound
     assert.match(await error.innerText(), /Postcondición incumplida/);
     assert.equal(await markedCode.textContent(), 'post [n = distance(f, l)] (r: 0 <= r && r <= n)');
 
-    await page.goto(new URL('/algoritmos/?snippet=count_if_n&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=count_if_n&impl=cpp&cpp=manual', base).href);
     await start.waitFor();
     const source = await editor.inputValue();
     await editor.fill(source.replace('count_if_n(f, 4, even)', 'count_if_n(f, 0, even)'));
@@ -486,7 +486,7 @@ test('C++ counted searches report both results and respect the requested prefix'
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=99&snippet=all_n&impl=cpp', base).href);
+    await page.goto(new URL('/eop-interactivo/?page=99&snippet=all_n&impl=cpp&cpp=manual', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const bookSource = await lab.locator('#codeArea').evaluate(editor => editor.value.slice(editor.selectionStart));
@@ -502,7 +502,7 @@ test('C++ counted searches report both results and respect the requested prefix'
     const edit = page.getByRole('button', { name: 'Editar', exact: true });
 
     async function open(name) {
-      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp', base).href);
+      await page.goto(new URL('/algoritmos/?snippet=' + name + '&impl=cpp&cpp=manual', base).href);
       await start.waitFor();
       return editor.inputValue();
     }
@@ -560,7 +560,7 @@ test('C++ drawing follows the current frame, initialized declarations, and block
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp', base).href);
+    await page.goto(new URL('/algoritmos/?snippet=count_if&impl=cpp&cpp=manual', base).href);
     const editor = page.locator('#codeArea');
     const next = page.locator('#stepButton');
     const start = page.locator('#startButton:enabled');

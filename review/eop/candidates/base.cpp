@@ -27,5 +27,3 @@ template<typename S>
 S& base(at<S>& p) {
     return deref(p.s);
 }
-
-void run() {}

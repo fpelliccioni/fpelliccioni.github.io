@@ -11,5 +11,3 @@ Domain<R> const& select_2_5(Domain<R> const& a,
     return
         select_2_5_ab<ia,ib,ic,id,ie>(a, b, c, d, e, r);
 }
-
-void run() {}

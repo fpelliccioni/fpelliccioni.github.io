@@ -7,5 +7,3 @@ void reverse_swap_step(I0& l0, I1& f1) {
     exchange_values(l0, f1);
     f1 = successor(f1);
 }
-
-void run() {}

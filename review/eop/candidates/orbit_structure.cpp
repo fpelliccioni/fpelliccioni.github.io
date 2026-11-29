@@ -12,5 +12,3 @@ orbit_structure(Domain<F> const& x, F f, P p) {
     // Otherwise:   $m = h \wedge n = c - 1$
     return triple<N, N, Domain<F>>(m, n, y);
 }
-
-void run() {}

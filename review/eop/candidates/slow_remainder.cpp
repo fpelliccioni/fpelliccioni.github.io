@@ -5,9 +5,3 @@ T slow_remainder(T a, T b)
     while (b <= a) a = a - b;
     return a;
 }
-
-void run() {
-    auto const a = 137;
-    auto const b = 12;
-    auto const result = slow_remainder(a, b);
-}
