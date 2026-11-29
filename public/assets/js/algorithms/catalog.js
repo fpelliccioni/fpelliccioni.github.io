@@ -340,9 +340,9 @@
       current = name;
       render();
     },
-    open: function () {
+    open: function (focusSearch = true) {
       host.showModal();
-      search.focus();
+      if (focusSearch) search.focus();
     },
   };
   if (standalone) {

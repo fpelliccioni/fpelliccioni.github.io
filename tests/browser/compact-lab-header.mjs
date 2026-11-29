@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 
 const base = process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 
@@ -59,6 +59,47 @@ test('the mobile EoP editor indicates focus in the footer instead of outlining t
     await code.waitFor();
     await code.focus();
     await assertFocus(code);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('touching a language button does not focus a text field in the mobile lab', async () => {
+  const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.addInitScript(() => {
+      window.focusedFields = [];
+      document.addEventListener('focusin', ({ target }) => {
+        if (target.matches('input, textarea')) window.focusedFields.push(target.id);
+      });
+    });
+    for (const path of ['/algoritmos/?snippet=all', '/eop-interactivo/?page=95&snippet=all']) {
+      await page.goto(new URL(path, base).href);
+      const embedded = path.startsWith('/eop-interactivo/');
+      if (embedded) await page.getByRole('button', { name: 'Ver código' }).tap();
+      const lab = embedded ? page.frameLocator('#book-lab') : page;
+      const editor = lab.locator('#codeArea');
+      const languages = lab.getByRole('group', { name: 'Lenguaje de implementación' });
+      const button = name => languages.getByRole('button', { name, exact: true });
+      await button('TypeScript').waitFor();
+      await button('C++').tap();
+      await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+      assert.match(await editor.inputValue(), /void run\(\)/);
+      assert.deepEqual(await editor.evaluate(() => window.focusedFields), []);
+
+      // Replacing edited code should also leave the keyboard closed.
+      await editor.fill((await editor.inputValue()) + '\n// Cambio local');
+      await editor.evaluate(() => { window.focusedFields.length = 0; });
+      await button('TypeScript').tap();
+      await lab.getByRole('button', { name: 'Reemplazar código' }).tap();
+      await languages.getByRole('button', { name: 'TypeScript', pressed: true }).waitFor();
+      assert.match(await editor.inputValue(), /function all/);
+      assert.deepEqual(await editor.evaluate(() => window.focusedFields), []);
+
+      await editor.tap({ position: { x: 8, y: 8 } });
+      assert.equal(await editor.evaluate(node => node === document.activeElement), true);
+    }
   } finally {
     await browser.close();
   }
