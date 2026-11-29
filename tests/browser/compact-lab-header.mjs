@@ -63,3 +63,39 @@ test('the mobile EoP editor indicates focus in the footer instead of outlining t
     await browser.close();
   }
 });
+
+test('the mobile book embeds the compact lab while its initialization script is still loading', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    for (const [path, showCode, showAlgorithms] of [
+      ['/eop-interactivo/', 'Ver código', 'Ver todos los algoritmos de la página'],
+      ['/interactive-eop/', 'View code', 'Show all algorithms on this page'],
+    ]) {
+      let resume;
+      const loading = new Promise(resolve => { resume = resolve; });
+      await page.route(/\/assets\/js\/algorithms\/lab(?:\.[a-f0-9]+)?\.js$/, async route => {
+        await loading;
+        await route.continue();
+      }, { times: 1 });
+      try {
+        await page.goto(new URL(path + '?page=95&snippet=all&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+        await page.getByRole('button', { name: showCode }).tap();
+        const lab = page.frameLocator('#book-lab');
+        await lab.locator('.lab-toolbar').waitFor();
+        assert.equal(await lab.locator('body').getAttribute('data-mode'), 'loading');
+        assert.equal(await lab.locator('.lab-header').isVisible(), false);
+        assert.equal(await lab.locator('.example-control').isVisible(), false);
+        assert.equal(await page.getByRole('button', { name: showAlgorithms }).isVisible(), true);
+
+        resume();
+        await lab.locator('#startButton:enabled').waitFor();
+        assert.equal(await lab.locator('.lab-header').isVisible(), false);
+      } finally {
+        resume();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
