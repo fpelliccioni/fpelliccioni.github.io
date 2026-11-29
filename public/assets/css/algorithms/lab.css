@@ -406,7 +406,10 @@ button.primary {
   font: 11px/22px var(--mono);
   tab-size: 4;
   white-space: pre;
-  outline-offset: -3px;
+}
+#codeArea,
+#codeHighlightPre {
+  outline: none;
 }
 #codeArea.has-syntax-preview {
   position: relative;
@@ -486,6 +489,11 @@ button.primary {
   font: 9px var(--mono);
   color: var(--muted);
   background: var(--panel);
+}
+.editor-content:focus-within + .editor-footer #editorMode {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .visual-panel {
   grid-column: 2/4;
