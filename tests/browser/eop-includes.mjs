@@ -92,7 +92,7 @@ test('C++ resolves new calls recursively without importing duplicate or locally 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/algorithms/?draft=all', base).href);
+    await page.goto(new URL('/algorithms/?draft=some', base).href);
     const editor = page.locator('#codeArea');
     const start = page.locator('#startButton:enabled');
     const step = page.locator('#stepButton:enabled');
@@ -100,7 +100,10 @@ test('C++ resolves new calls recursively without importing duplicate or locally 
     const copy = page.locator('#codeHighlight');
     await start.waitFor();
     await page.locator('#showCppIncludes').check();
-    await editor.fill(`int square(int x) { return x + 39; }
+    const example = `@include find_if.cpp
+@include find_if.cpp
+
+int square(int x) { return x + 39; }
 
 void run() {
     int const data[] = {1, 4, 3};
@@ -110,7 +113,15 @@ void run() {
     bool const has_even = some(f, l, even);
     auto const result = source(first) + source(second) + square(1) + has_even;
 }
-`);
+`;
+    await editor.evaluate((node, code) => {
+      node.setSelectionRange(0, node.value.length);
+      const clipboard = new DataTransfer();
+      clipboard.setData('text/plain', code);
+      node.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: clipboard }));
+    }, example);
+    assert.match(await editor.inputValue(), /^int square/);
+    assert.doesNotMatch(await editor.inputValue(), /@include/);
     await start.click();
     await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
     assert.equal(await error.isVisible(), false, await error.textContent());

@@ -31,7 +31,7 @@ async function clang(args, files, decodeOutput = false) {
 }
 
 async function compile({ name, source, draft, hints, debugDependencies, draftVersion }) {
-  const dependencies = cppDependencyResolver(source, name + '.cpp', async filename => {
+  const dependencies = cppDependencyResolver(source, async filename => {
     const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + draftVersion);
     if (!response.ok) throw new Error('Could not load ' + filename);
     return response.text();

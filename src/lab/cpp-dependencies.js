@@ -12,7 +12,7 @@ export function cppColumnOffset(line, column) {
   return decoder.decode(encoder.encode(line).subarray(0, column - 1)).length;
 }
 
-export function cppDependencyResolver(source, entry, read, lookup, hints = []) {
+export function cppDependencyResolver(source, read, lookup, hints = []) {
   const root = { ...splitCppSource(source), dependencies: new Set(), qualified: new Set() };
   root.files.push(...hints);
   const files = new Map();
@@ -117,7 +117,7 @@ export function cppDependencyResolver(source, entry, read, lookup, hints = []) {
       }
       const hint = from.files.find(filename => filename === name + '.cpp');
       const filename = declarationFile || (!userNames.has(name) && lookup(name, hint));
-      if (!filename || filename === entry || filename === previousFile || from.dependencies.has(filename)) continue;
+      if (!filename || filename === previousFile || from.dependencies.has(filename)) continue;
       if (!files.has(filename)) {
         const file = splitCppSource(await read(filename));
         files.set(filename, { ...file, source: file.source.trimEnd(), dependencies: new Set(), qualified: new Set() });
