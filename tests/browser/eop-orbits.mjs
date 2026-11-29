@@ -114,7 +114,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     const bookLab = page.frameLocator('#book-lab');
     await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
-    assert.match(source, /Transformation<T> F, UnaryPredicate<T const&> P/);
+    assert.match(source, /template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
     const stops = await run(bookLab, [1, 2, 3], 'first', 0);
     assert.ok(stops.includes('if (!p(x))'));
     assert.ok(stops.includes('slow = f(slow);'));
@@ -128,7 +128,16 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     await page.locator('#startButton:enabled').waitFor();
     const editor = page.locator('#codeArea');
     assert.equal(await editor.inputValue(), source);
-    await editor.fill(source.replace('int const links[] = {1, 2, 3};',
+    const conceptChecks = [
+      'struct ComparableOnly {',
+      '    ComparableOnly() = delete;',
+      '    bool operator==(ComparableOnly const&) const = default;',
+      '};',
+      'static_assert(Regular<int>);',
+      'static_assert(EqualityComparable<ComparableOnly>);',
+      'static_assert(!Regular<ComparableOnly>);',
+    ].join('\n');
+    await editor.fill(conceptChecks + '\n\n' + source.replace('int const links[] = {1, 2, 3};',
       'int const links[] = {9, 1, 2, 0};\n    int const unrelated[] = {10, 20};')
       .replace('auto const first = begin(links);', 'auto const first = successor(begin(links));')
       .replace('[&](int x) { return source(successor(first, x)); }',

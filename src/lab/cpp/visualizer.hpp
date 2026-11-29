@@ -165,6 +165,14 @@ concept EqualityComparable = requires(T const& a, T const& b) {
     (a != b) ? 0 : 1;
 };
 
+template<typename T>
+concept Regular = EqualityComparable<T> && requires(T a, T const& b) {
+    T();
+    T(b);
+    a = b;
+    a.~T();
+};
+
 template<typename I>
 concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
 

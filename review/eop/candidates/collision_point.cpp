@@ -1,4 +1,4 @@
-template<EqualityComparable T, Transformation<T> F, UnaryPredicate<T const&> P>
+template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>
 T collision_point(T const& x, F f, P p) {
     // Precondition: p(x) ⇔ f(x) is defined
     if (!p(x)) return x;
