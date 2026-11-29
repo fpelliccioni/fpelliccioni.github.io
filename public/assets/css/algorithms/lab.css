@@ -299,16 +299,26 @@ button.primary {
   background: #ff9f9f;
 }
 .load-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
   padding: 13px 17px;
   border: 1px solid #8c4d4d;
   background: #321f25;
   border-radius: 5px;
   margin-bottom: 20px;
   font-size: 12px;
+}
+.load-error pre {
+  margin: 0;
+  max-height: 40vh;
+  overflow: auto;
+  font: 1em/1.6 var(--mono);
+}
+.load-error-actions {
+  display: flex;
+  gap: 8px;
 }
 .load-error button {
   white-space: nowrap;
@@ -832,7 +842,11 @@ button.primary {
     gap: 8px;
   }
   .load-error {
+    grid-template-columns: minmax(0, 1fr);
     font-size: 11px;
+  }
+  .load-error-actions {
+    justify-content: flex-end;
   }
   .load-error button {
     font-size: 10px;

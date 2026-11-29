@@ -45,16 +45,16 @@ async function compile(name, source, draft = false, sourceView) {
 let session;
 
 function describeError(error, source, view) {
-  if (!view) return error.message;
-  const lines = source.split('\n');
-  return error.message.replace(/editor\.cpp:(\d+):(\d+):/g, (location, line, column) => {
-    if (Number(line) > lines.length) return location;
+  const lines = view ? source.split('\n') : [];
+  return error.message.replace(/^editor\.cpp:[ \t]*(?:(\d+):(\d+):)?/gm, (_location, line, column) => {
+    if (!line) return '';
+    if (!view || Number(line) > lines.length) return `${line}:${column}:`;
     const offset = lines.slice(0, Number(line) - 1).join('\n').length +
       (Number(line) > 1 ? 1 : 0) + Number(column) - 1;
     const point = projectCppRange(view, offset, offset);
     const preceding = view.original.slice(0, point.start).split('\n');
-    const name = point.hidden ? point.filename + ' (@include)' : 'editor.cpp';
-    return `${name}:${preceding.length}:${preceding.at(-1).length + 1}:`;
+    const include = point.hidden ? point.filename + ' (@include):' : '';
+    return `${include}${preceding.length}:${preceding.at(-1).length + 1}:`;
   });
 }
 

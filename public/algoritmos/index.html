@@ -119,7 +119,11 @@ https://www.boost.org/LICENSE_1_0.txt
         </div>
       </section>
       <div id="loadError" class="load-error" role="alert" hidden>
-        <span id="loadErrorMessage"></span><button id="retryLoad">Reintentar</button>
+        <pre id="loadErrorMessage" tabindex="0" aria-label="Diagnóstico"></pre>
+        <div class="load-error-actions">
+          <button type="button" id="copyError">Copiar errores</button>
+          <button type="button" id="retryLoad">Reintentar</button>
+        </div>
       </div>
       <div class="lab-workspace">
         <section id="hg-left" class="editor-panel panel" aria-label="Código fuente">
