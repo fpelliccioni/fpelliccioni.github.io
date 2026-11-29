@@ -44,8 +44,8 @@ test('the operation log and variable panels swap positions across lab layouts', 
   try {
     const page = await browser.newPage();
     for (const route of ['algoritmos', 'algorithms']) {
-      for (const width of [390, 900, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
+      for (const [width, height] of [[390, 844], [900, 900], [1280, 720], [1366, 768], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
         await page.goto(new URL('/' + route + '/', base).href, { waitUntil: 'domcontentloaded' });
         const [editor, visual, log, metrics, output, variables] = await Promise.all(
           ['.editor-panel', '.visual-panel', '.log-panel', '.metrics-panel', '.console-panel', '.state-panel']
@@ -54,6 +54,7 @@ test('the operation log and variable panels swap positions across lab layouts', 
         assert.equal(log.x, visual.x);
         assert.ok(log.y >= visual.y + visual.height);
         if (width <= 700) {
+          assert.equal(visual.height, 375);
           assert.ok(metrics.y >= log.y + log.height);
           assert.ok(variables.y >= output.y + output.height);
         } else if (width <= 1050) {
@@ -61,6 +62,8 @@ test('the operation log and variable panels swap positions across lab layouts', 
           assert.equal(variables.x + variables.width, output.x + output.width);
           assert.ok(variables.y >= output.y + output.height);
         } else {
+          const logBody = await page.locator('#hg-right-b-b-data').boundingBox();
+          assert.ok(logBody.y + logBody.height <= height, `${width} × ${height}: the operation log fits in the initial viewport`);
           assert.equal(log.y, metrics.y);
           assert.equal(variables.x, metrics.x);
           assert.equal(variables.y, output.y);
@@ -76,6 +79,23 @@ test('the operation log and variable panels swap positions across lab layouts', 
         }
       }
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the operation log fits in the desktop book split view', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all', base).href);
+    const frame = page.locator('#book-lab');
+    const lab = frame.contentFrame();
+    await lab.locator('#startButton:enabled').waitFor();
+    const [viewport, logBody] = await Promise.all([
+      frame.boundingBox(), lab.locator('#hg-right-b-b-data').boundingBox(),
+    ]);
+    assert.ok(logBody.y + logBody.height <= viewport.y + viewport.height);
   } finally {
     await browser.close();
   }
