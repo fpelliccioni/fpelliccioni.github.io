@@ -255,9 +255,12 @@ var repo = LabLibrary.repo;
     byId('outputEmpty').hidden = !!byId('hg-right-y').textContent.trim();
     byId('logEmpty').hidden = !!byId('hg-right-b-b-data').value.trim();
   }
+  function displayedCode() {
+    return editor.getClientRects().length ? editor.value : quickSession?.source ?? editor.value;
+  }
   function updateEditor() {
     updateEditorSyntax();
-    var count = editor.value.split('\n').length;
+    var count = displayedCode().split('\n').length;
     byId('lineNumbers').textContent = Array.from({ length: count }, function (_, n) {
       return n + 1;
     }).join('\n');
@@ -502,7 +505,7 @@ var repo = LabLibrary.repo;
         }
         startButton(function () {
           return myInterpreter;
-        });
+        }, quickSession.source);
         two.update();
         fitCanvas();
         if (byId('hg-right-y').querySelector('[data-output-kind="error"]')) {
@@ -525,7 +528,7 @@ var repo = LabLibrary.repo;
           }
         }
         prevNode = event.point || null;
-        var code = editor.value;
+        var code = quickSession.source ?? editor.value;
         var highlighted = byId('codeHighlight');
         var contractError = event.error?.name === 'LabContractError';
         if (event.done) {
@@ -796,7 +799,7 @@ var repo = LabLibrary.repo;
     var y = event.clientY - rect.top - parseFloat(style.paddingTop) + area.scrollTop;
     measure.font = style.fontSize + ' ' + style.fontFamily;
     var column = Math.floor(x / measure.measureText('0').width);
-    var line = editor.value.split('\n')[Math.floor(y / parseFloat(style.lineHeight))];
+    var line = displayedCode().split('\n')[Math.floor(y / parseFloat(style.lineHeight))];
     if (!line || column < 0) return;
 
     var visual = 0;
@@ -874,7 +877,7 @@ var repo = LabLibrary.repo;
   });
   byId('copyCode').addEventListener('click', async function () {
     try {
-      await navigator.clipboard.writeText(editor.value);
+      await navigator.clipboard.writeText(displayedCode());
       status.textContent = t.copied;
     } catch (error) {
       status.textContent = t.copyFailed;

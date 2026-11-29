@@ -15,11 +15,13 @@ test('the included algorithm is stepped over by default and recorded in both vie
     const step = lab.locator('#stepButton');
     const start = lab.locator('#startButton:enabled');
     const error = lab.locator('#loadError');
-    const mark = lab.locator('#codeHighlight mark');
+    const debugCode = lab.locator('#codeHighlight');
+    const mark = debugCode.locator('mark');
 
     async function run() {
       await start.click();
       await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
+      assert.doesNotMatch(await debugCode.textContent(), /@include/);
       const stops = [];
       for (let i = 0; i < 32 && (await step.isEnabled()); ++i) {
         await step.click();
@@ -28,6 +30,7 @@ test('the included algorithm is stepped over by default and recorded in both vie
       }
       assert.equal(await error.isVisible(), false, await error.textContent());
       assert.equal(await step.isEnabled(), false);
+      assert.doesNotMatch(await debugCode.textContent(), /@include/);
       return {
         stops,
         trace: await lab.locator('#hg-right-b-b-data').inputValue(),
@@ -52,7 +55,9 @@ test('the included algorithm is stepped over by default and recorded in both vie
     await start.waitFor();
     await editor.waitFor();
     await lab.locator('#codeArea[readonly]').waitFor();
-    assert.match(await editor.inputValue(), /I find_if_not\(/);
+    const expandedCode = await editor.inputValue();
+    assert.match(expandedCode, /I find_if_not\(/);
+    assert.doesNotMatch(expandedCode, /@include/);
     assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
     const expanded = await run();
     assert(expanded.stops.some((stop) => stop.startsWith('while (f != l && p(source(f)))')));
@@ -75,8 +80,9 @@ test('the included algorithm is stepped over by default and recorded in both vie
       await step.click();
       await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
     }
-    assert.match(await error.innerText(), /Precondición incumplida/);
-    assert.equal(await mark.textContent(), '@include find_if_not.cpp');
+    assert.match(await error.innerText(), /Precondición incumplida · find_if_not\.cpp/);
+    assert.equal(await mark.textContent(), 'return l == find_if_not(f, l, p);');
+    assert.doesNotMatch(await debugCode.textContent(), /@include/);
   } finally {
     await browser.close();
   }
