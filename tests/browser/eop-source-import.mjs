@@ -43,12 +43,17 @@ test('imported EoP overloads step through both implementations in the reader', a
       .locator('#book-examples')
       .getByRole('button', { name: 'euclidean_norm(x, y, z)', exact: true })
       .click();
+    await lab
+      .locator('#currentAlgorithm')
+      .filter({ hasText: /^euclidean_norm_3$/ })
+      .waitFor({ state: 'attached' });
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await editor.inputValue();
     assert.match(source, /double euclidean_norm\(double x, double y, double z\)/);
+    assert.doesNotMatch(source, /double euclidean_norm\(double x, double y\)/);
     await editor.fill(source.replace('3.0, 4.0, 12.0', '0.0, 6.0, 8.0'));
     await run(lab);
-    await lab.locator('svg [data-copy-value="result"]').getByText('10', { exact: true }).waitFor();
+    assert.equal(await lab.locator('svg [data-copy-value="result"]').getByText('10', { exact: true }).count(), 1);
   } finally {
     await browser.close();
   }
