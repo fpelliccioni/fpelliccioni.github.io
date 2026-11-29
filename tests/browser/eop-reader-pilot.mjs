@@ -201,17 +201,14 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL('/interactive-eop/?page=26&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.getByRole('group', { name: 'Algorithms on this page' }).count(), 1);
+    assert.equal(await page.getByRole('group', { name: 'Algorithms on this page' }).count(), 0);
+    await page.getByRole('button', { name: 'View code' }).click();
     await page.getByRole('button', { name: '2.3 · convergent_point_guarded' }).waitFor();
     assert.equal(await picker.inputValue(), '26');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    const bookRect = await page.locator('.book').boundingBox();
-    const labRect = await page.locator('.analyzer').boundingBox();
-    assert.ok(bookRect && labRect && labRect.y >= bookRect.y + bookRect.height);
-    await page.getByRole('button', { name: 'PDF', exact: true }).click();
-    assert.equal(await layout.getAttribute('data-view'), 'pdf');
-    assert.equal(await page.getByRole('button', { name: 'Focus the lab' }).isVisible(), true);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.getByRole('button', { name: 'View PDF' }).click();
+    assert.equal(await layout.getAttribute('data-mobile-view'), 'pdf');
+    assert.equal(await pdf.isVisible(), true);
     assert.equal(await picker.inputValue(), '26');
   } finally {
     await browser.close();
@@ -431,7 +428,9 @@ test('the mobile reader renders the current PDF page and advances it with the ar
     assert.equal(await page.locator('#book-page').inputValue(), '22');
     assert.notEqual(await canvas.evaluate(element => element.toDataURL()), first);
     assert.equal(await page.locator('#book-official').getAttribute('href'), officialPdf + '#page=36');
+    await page.getByRole('button', { name: 'Ver código' }).click();
     await page.getByRole('button', { name: 'terminating', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Ver PDF' }).click();
     await page.getByRole('button', { name: 'Página anterior' }).click();
     await canvas.waitFor();
     assert.equal(await sheet.getAttribute('data-page'), '21');
@@ -439,7 +438,65 @@ test('the mobile reader renders the current PDF page and advances it with the ar
     await enterPage(page.locator('#book-page'), '200');
     await canvas.waitFor();
     assert.equal(await sheet.getAttribute('data-page'), '200');
+    await page.getByRole('button', { name: 'Ver código' }).click();
     await page.getByRole('button', { name: 'merge_n_with_buffer', exact: true }).waitFor();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('mobile switching shows one full-width panel and preserves the PDF and the running lab', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&impl=ts&cpp=manual', base).href);
+    const book = page.locator('#book-panel');
+    const analyzer = page.locator('#lab-panel');
+    const pdfStage = page.locator('#book-pdf-stage');
+    const pdfPage = book.locator('.book-pdf-page[aria-current=page]');
+    const toggle = page.locator('#book-toggle-view');
+    const lab = page.frameLocator('#book-lab');
+    const next = lab.locator('#stepButton:enabled');
+    const mark = lab.locator('#codeHighlight mark');
+
+    await pdfPage.waitFor();
+    assert.equal(await toggle.innerText(), 'Ver código');
+    assert.equal(await page.locator('.reader-views').isVisible(), false);
+    const peeks = await page.locator('.reader-view-peek').all();
+    for (const peek of peeks) assert.equal(await peek.isVisible(), false);
+    assert.equal(await analyzer.isVisible(), false);
+    assert.equal((await book.boundingBox()).width, 390);
+    const position = await pdfStage.evaluate(stage => {
+      stage.scrollTop += 30;
+      return stage.scrollTop;
+    });
+
+    await toggle.click();
+    assert.equal(await toggle.innerText(), 'Ver PDF');
+    assert.equal(await book.isVisible(), false);
+    assert.equal((await analyzer.boundingBox()).width, 390);
+    await lab.locator('#startButton:enabled').click();
+    await next.click();
+    const checkpoint = await mark.textContent();
+    await toggle.click();
+    assert.equal(await analyzer.isVisible(), false);
+    assert.equal(await pdfPage.getAttribute('data-page'), '94');
+    assert.equal(await pdfStage.evaluate(stage => stage.scrollTop), position);
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    assert.equal(await pdfPage.getAttribute('data-page'), '95');
+
+    await toggle.click();
+    await next.waitFor();
+    assert.equal(await lab.locator('#currentAlgorithm').innerText(), 'find_if');
+    assert.equal(await mark.textContent(), checkpoint);
+    await next.click();
+    assert.notEqual(await mark.textContent(), checkpoint);
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    assert.equal(await toggle.innerText(), 'Ver PDF');
+    assert.equal(await page.locator('.reader-views').isVisible(), false);
+    assert.equal(await book.isVisible(), false);
+    assert.equal((await analyzer.boundingBox()).width, 844);
   } finally {
     await browser.close();
   }
@@ -459,6 +516,7 @@ test('the mobile reader fits its title and PDF controls into two compact rows', 
       const title = header.getByRole('button', { name: 'EoP', exact: true });
       assert.equal(await title.getAttribute('title'), 'Elements of Programming');
       assert.equal((await header.getByRole('link', { name: language }).innerText()).trim(), short);
+      assert.equal(await header.locator('#book-toggle-view').innerText(), short === 'ES' ? 'View code' : 'Ver código');
       assert.ok((await header.boundingBox()).height <= 42);
       assert.ok((await toolbar.boundingBox()).height <= 45);
       assert.ok((await page.locator('#book-pdf-stage').boundingBox()).y <= 95);

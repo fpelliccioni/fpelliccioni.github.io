@@ -6,6 +6,8 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 const reader = byId<HTMLElement>('eop-reader');
 const layout = reader.querySelector<HTMLElement>('.reader-layout')!;
 const viewButtons = reader.querySelectorAll<HTMLButtonElement>('[data-reader-view]');
+const toggleView = byId<HTMLButtonElement>('book-toggle-view');
+const mobileLayout = matchMedia('(max-width: 830px), (max-width: 1024px) and (hover: none) and (pointer: coarse)');
 const bookPanel = layout.querySelector<HTMLElement>('.book')!;
 const labPanel = layout.querySelector<HTMLElement>('.analyzer')!;
 const es = document.documentElement.lang === 'es';
@@ -57,14 +59,29 @@ function draftDetail(entry: BookExample) {
 
 type ReaderView = 'split' | 'pdf' | 'lab';
 
+function updatePanelAccessibility() {
+  const view = mobileLayout.matches ? layout.dataset.mobileView : layout.dataset.view;
+  bookPanel.inert = view === 'lab';
+  labPanel.inert = view === 'pdf';
+}
+
+function setMobileView(view: Exclude<ReaderView, 'split'>) {
+  layout.dataset.mobileView = view;
+  toggleView.textContent = view === 'pdf' ? (es ? 'Ver código' : 'View code') : (es ? 'Ver PDF' : 'View PDF');
+  updatePanelAccessibility();
+}
+
+toggleView.addEventListener('click', () => setMobileView(layout.dataset.mobileView === 'pdf' ? 'lab' : 'pdf'));
+mobileLayout.addEventListener('change', updatePanelAccessibility);
+updatePanelAccessibility();
+
 function setView(view: ReaderView) {
-  if (layout.dataset.view === view) return;
+  if (mobileLayout.matches || layout.dataset.view === view) return;
   const sheet = pdfPages[page - firstPage];
   const before = sheet.getBoundingClientRect();
   const offset = before.height ? (pdfStage.getBoundingClientRect().top - before.top) / before.height : 0;
   layout.dataset.view = view;
-  bookPanel.inert = view === 'lab';
-  labPanel.inert = view === 'pdf';
+  updatePanelAccessibility();
   const after = sheet.getBoundingClientRect();
   pdfStage.scrollTop += after.top - pdfStage.getBoundingClientRect().top + after.height * offset;
   for (const button of viewButtons) {
@@ -368,7 +385,8 @@ function searchAlgorithms() {
     button.append(detail, name, action);
     button.addEventListener('click', () => {
       algorithmDialog.close();
-      if (layout.dataset.view === 'pdf') setView('split');
+      if (mobileLayout.matches) setMobileView('lab');
+      else if (layout.dataset.view === 'pdf') setView('split');
       jumpToPage(match.page, match.entry);
     });
     item.append(button);
