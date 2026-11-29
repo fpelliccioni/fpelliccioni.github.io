@@ -93,6 +93,10 @@ test('C++ quantifiers return booleans and record only the algorithm predicate ca
     ['none', 'find_if', [1, 3, 5]],
     ['not_all', 'all', [2, 3]],
     ['some', 'none', [1, 2]],
+    ['all_n', 'find_if_not_n', [2, 4, 6]],
+    ['none_n', 'find_if_n', [1, 3, 5]],
+    ['not_all_n', 'all_n', [2, 3]],
+    ['some_n', 'none_n', [1, 4]],
   ];
   for (const [name, dependency, expectedCalls] of cases) {
     const source = sourceFor(name);

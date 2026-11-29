@@ -43,6 +43,30 @@ import countIfNBinary from './cpp/count_if_n.wasm';
 import countIfNotN from './cpp/count_if_not_n.cpp';
 import countIfNotNDemo from './cpp/count_if_not_n_demo.cpp';
 import countIfNotNBinary from './cpp/count_if_not_n.wasm';
+import findIfN from './cpp/find_if_n.cpp';
+import findIfNDemo from './cpp/find_if_n_demo.cpp';
+import findIfNBinary from './cpp/find_if_n.wasm';
+import findIfNotN from './cpp/find_if_not_n.cpp';
+import findIfNotNDemo from './cpp/find_if_not_n_demo.cpp';
+import findIfNotNBinary from './cpp/find_if_not_n.wasm';
+import findN from './cpp/find_n.cpp';
+import findNDemo from './cpp/find_n_demo.cpp';
+import findNBinary from './cpp/find_n.wasm';
+import findNotN from './cpp/find_not_n.cpp';
+import findNotNDemo from './cpp/find_not_n_demo.cpp';
+import findNotNBinary from './cpp/find_not_n.wasm';
+import allN from './cpp/all_n.cpp';
+import allNDemo from './cpp/all_n_demo.cpp';
+import allNBinary from './cpp/all_n.wasm';
+import noneN from './cpp/none_n.cpp';
+import noneNDemo from './cpp/none_n_demo.cpp';
+import noneNBinary from './cpp/none_n.wasm';
+import someN from './cpp/some_n.cpp';
+import someNDemo from './cpp/some_n_demo.cpp';
+import someNBinary from './cpp/some_n.wasm';
+import notAllN from './cpp/not_all_n.cpp';
+import notAllNDemo from './cpp/not_all_n_demo.cpp';
+import notAllNBinary from './cpp/not_all_n.wasm';
 
 const examples = {
   find: { algorithm: find, demo: findDemo, binary: findBinary },
@@ -59,6 +83,14 @@ const examples = {
   count_if_for_each: { algorithm: countIfForEach, demo: countIfForEachDemo, binary: countIfForEachBinary },
   count_if_n: { algorithm: countIfN, demo: countIfNDemo, binary: countIfNBinary },
   count_if_not_n: { algorithm: countIfNotN, demo: countIfNotNDemo, binary: countIfNotNBinary },
+  find_if_n: { algorithm: findIfN, demo: findIfNDemo, binary: findIfNBinary },
+  find_if_not_n: { algorithm: findIfNotN, demo: findIfNotNDemo, binary: findIfNotNBinary },
+  find_n: { algorithm: findN, demo: findNDemo, binary: findNBinary },
+  find_not_n: { algorithm: findNotN, demo: findNotNDemo, binary: findNotNBinary },
+  all_n: { algorithm: allN, demo: allNDemo, binary: allNBinary },
+  none_n: { algorithm: noneN, demo: noneNDemo, binary: noneNBinary },
+  some_n: { algorithm: someN, demo: someNDemo, binary: someNBinary },
+  not_all_n: { algorithm: notAllN, demo: notAllNDemo, binary: notAllNBinary },
 };
 
 export function sourceFor(name) {

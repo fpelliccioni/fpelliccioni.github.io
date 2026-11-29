@@ -17,6 +17,12 @@ constexpr bool even(int value) {
     return value % 2 == 0;
 }
 
+template<Iterator I>
+struct CountedSearchResult {
+    I iterator;
+    DistanceType<I> remaining;
+};
+
 namespace contracts {
 template<Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P, ValueType<I>>

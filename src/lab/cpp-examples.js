@@ -13,6 +13,14 @@ export const cppExamples = {
   count_if_for_each: { predicate: true, result: 'integer', returnType: 'DistanceType<I>', dependencies: ['for_each'] },
   count_if_n: { predicate: true, result: 'integer', returnType: 'DistanceType<I>' },
   count_if_not_n: { predicate: true, result: 'integer', returnType: 'DistanceType<I>' },
+  find_if_n: { predicate: true, result: 'countedSearch', returnType: 'CountedSearchResult<I>' },
+  find_if_not_n: { predicate: true, result: 'countedSearch', returnType: 'CountedSearchResult<I>', dependencies: ['find_if_n'] },
+  find_n: { result: 'countedSearch', returnType: 'CountedSearchResult<I>' },
+  find_not_n: { result: 'countedSearch', returnType: 'CountedSearchResult<I>', dependencies: ['find_if_n'] },
+  all_n: { predicate: true, result: 'boolean', returnType: 'bool', dependencies: ['find_if_n', 'find_if_not_n'] },
+  none_n: { predicate: true, result: 'boolean', returnType: 'bool', dependencies: ['find_if_n'] },
+  some_n: { predicate: true, result: 'boolean', returnType: 'bool', dependencies: ['find_if_n', 'none_n'] },
+  not_all_n: { predicate: true, result: 'boolean', returnType: 'bool', dependencies: ['find_if_n', 'find_if_not_n', 'all_n'] },
 };
 
 export function algorithmsFor(name) {

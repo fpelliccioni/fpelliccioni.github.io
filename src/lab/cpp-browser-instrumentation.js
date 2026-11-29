@@ -136,7 +136,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
       edits.push({
         at: begin(statement),
         to: begin(statement) + 'return'.length,
-        text: 'auto lab_contract_result =',
+        text: `${returnTypeFor(name)} lab_contract_result =`,
       });
       insert(after, ' ' + posts.map(assertion).join('') + 'return lab_contract_result;');
     }
@@ -172,6 +172,7 @@ export function instrumentBrowserSource(source, tree, name, contracts) {
     const resultProbe = {
       boolean: ' ::lab::result_boolean(result);',
       integer: ' ::lab::integer_variable("result", result);',
+      countedSearch: ' ::lab::result_at(result.iterator.position); ::lab::integer_variable("remaining", result.remaining);',
     };
     insert(semicolon(selected), resultProbe[example.result] ?? ' ::lab::result_at(result.position);');
     if (example.predicate) {
