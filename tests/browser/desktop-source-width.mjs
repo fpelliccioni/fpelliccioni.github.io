@@ -38,3 +38,45 @@ test('the source panel gains desktop width without overflowing the page', async 
     await browser.close();
   }
 });
+
+test('the operation log and variable panels swap positions across lab layouts', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    for (const route of ['algoritmos', 'algorithms']) {
+      for (const width of [390, 900, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(new URL('/' + route + '/', base).href, { waitUntil: 'domcontentloaded' });
+        const [editor, visual, log, metrics, output, variables] = await Promise.all(
+          ['.editor-panel', '.visual-panel', '.log-panel', '.metrics-panel', '.console-panel', '.state-panel']
+            .map(selector => page.locator(selector).boundingBox()),
+        );
+        assert.equal(log.x, visual.x);
+        assert.ok(log.y >= visual.y + visual.height);
+        if (width <= 700) {
+          assert.ok(metrics.y >= log.y + log.height);
+          assert.ok(variables.y >= output.y + output.height);
+        } else if (width <= 1050) {
+          assert.equal(variables.x, editor.x);
+          assert.equal(variables.x + variables.width, output.x + output.width);
+          assert.ok(variables.y >= output.y + output.height);
+        } else {
+          assert.equal(log.y, metrics.y);
+          assert.equal(variables.x, metrics.x);
+          assert.equal(variables.y, output.y);
+          await page.locator('#startButton:enabled').waitFor();
+          const fits = await page.locator('#hg-right-x-a').evaluate((element) => {
+            const content = document.createElement('div');
+            content.style.height = '480px';
+            element.replaceChildren(content);
+            return element.scrollHeight > element.clientHeight &&
+              element.getBoundingClientRect().bottom <= element.parentElement.getBoundingClientRect().bottom;
+          });
+          assert.ok(fits, 'Long variable lists scroll within their panel');
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
