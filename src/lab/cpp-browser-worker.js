@@ -1,5 +1,7 @@
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
-import { projectCppRange } from './cpp-includes.js';
+import { cppColumnOffset, cppDependencyResolver } from './cpp-dependencies.js';
+import { plainCppOffset, projectCppRange } from './cpp-includes.js';
+import draftIndex from './eop-drafts.json' with { type: 'json' };
 import prelude from './cpp/prelude.hpp';
 import stdlib from './cpp/stdlib.hpp';
 import visualizer from './cpp/visualizer.hpp';
@@ -20,29 +22,57 @@ async function clang(args, files, decodeOutput = false) {
     });
     return { output, stdout: stdout + out.decode() };
   } catch (error) {
-    throw new Error((stderr + err.decode()).trim() || error.message);
+    const failure = new Error((stderr + err.decode()).trim() || error.message);
+    if (decodeOutput && stdout) {
+      try { failure.ast = JSON.parse(stdout + out.decode()); } catch {}
+    }
+    throw failure;
   }
 }
 
-async function compile(name, source, draft = false, sourceView) {
-  const { code, contracts } = extractContracts(source, name, draft);
+async function compile({ name, source, draft, hints, debugDependencies, draftVersion }) {
+  const dependencies = cppDependencyResolver(source, name + '.cpp', async filename => {
+    const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + draftVersion);
+    if (!response.ok) throw new Error('Could not load ' + filename);
+    return response.text();
+  }, (algorithm, hint) =>
+    Object.hasOwn(draftIndex, algorithm) ? hint ?? algorithm + '.cpp' : undefined, hints);
   const headers = { 'prelude.hpp': prelude, 'stdlib.hpp': stdlib, 'visualizer.hpp': visualizer };
   // Keep the headers' serialized declarations out of the editor's JSON AST dump.
   const { output: pch } = await clang(['-x', 'c++-header', 'prelude.hpp', '-o', 'prelude.pch'], headers);
-  const { stdout } = await clang(
-    ['-include-pch', 'prelude.pch', '-Xclang', '-ast-dump=json', '-fsyntax-only', 'editor.cpp'],
-    { ...headers, ...pch, 'editor.cpp': code },
-    true,
-  );
-  const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts, draft, sourceView);
-  const { output } = await clang([
-    '-O0', '-g', '-fno-math-errno', '-include', 'prelude.hpp', '-mexec-model=reactor',
-    '-Wl,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
-  ], {
-    ...headers,
-    'editor.cpp': generated.code + '\nextern "C" void run_pilot() { run(); }\n',
-  });
-  return output['output.wasm'];
+  for (;;) {
+    const view = dependencies.build();
+    const projection = debugDependencies
+      ? { original: view.expanded, insertions: view.insertions }
+      : view;
+    const instrumentDependencies = draft || view.includes.length > 0;
+    try {
+      const { code, contracts } = extractContracts(view.code, name, instrumentDependencies);
+      const { stdout } = await clang(
+        ['-include-pch', 'prelude.pch', '-Xclang', '-ast-dump=json', '-fsyntax-only', 'editor.cpp'],
+        { ...headers, ...pch, 'editor.cpp': code },
+        true,
+      );
+      const generated = instrumentBrowserSource(
+        code, JSON.parse(stdout), name, contracts, instrumentDependencies, projection,
+      );
+      const { output } = await clang([
+        '-O0', '-g', '-fno-math-errno', '-include', 'prelude.hpp', '-mexec-model=reactor',
+        '-Wl,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
+      ], {
+        ...headers,
+        'editor.cpp': generated.code + '\nextern "C" void run_pilot() { run(); }\n',
+      });
+      const debugSource = debugDependencies
+        ? { source: view.expanded }
+        : { source: view.original, includes: view.includes };
+      return { binary: output['output.wasm'], debugSource };
+    } catch (error) {
+      if (!await dependencies.resolve(error, view)) {
+        throw new Error(describeError(error, view.code, view));
+      }
+    }
+  }
 }
 
 let session;
@@ -53,19 +83,23 @@ function describeError(error, source, view) {
     if (!line) return '';
     if (!view || Number(line) > lines.length) return `${line}:${column}:`;
     const offset = lines.slice(0, Number(line) - 1).join('\n').length +
-      (Number(line) > 1 ? 1 : 0) + Number(column) - 1;
+      (Number(line) > 1 ? 1 : 0) + cppColumnOffset(lines[Number(line) - 1], Number(column));
     const point = projectCppRange(view, offset, offset);
     const preceding = view.original.slice(0, point.start).split('\n');
-    const include = point.hidden ? point.filename + ' (@include):' : '';
-    return `${include}${preceding.length}:${preceding.at(-1).length + 1}:`;
+    if (point.hidden) {
+      const sourceOffset = plainCppOffset(view, offset);
+      const included = view.includes.find(include => sourceOffset >= include.start && sourceOffset < include.end);
+      return `${point.filename}:${Number(line) - included.line + 1}:${column}:`;
+    }
+    return `${preceding.length - view.includes.length}:${preceding.at(-1).length + 1}:`;
   });
 }
 
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      const binary = await compile(data.name, data.source, data.draft, data.sourceView);
-      self.postMessage({ type: 'compiled', binary }, [binary.buffer]);
+      const program = await compile(data);
+      self.postMessage(program, [program.binary.buffer]);
     } else if (data.type === 'start') {
       session = await instantiateCpp(data.binary);
       self.postMessage({ type: 'ready' });
@@ -73,6 +107,6 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ type: 'step', ...await session.next() });
     }
   } catch (error) {
-    self.postMessage({ done: true, effects: [], error: { message: describeError(error, data.source, data.sourceView) } });
+    self.postMessage({ done: true, effects: [], error: { message: error.message } });
   }
 };

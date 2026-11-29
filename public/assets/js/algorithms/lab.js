@@ -55,6 +55,7 @@ var repo = LabLibrary.repo;
   var cppBrowserWorker = document.currentScript.dataset.cppBrowserWorker;
   var currentExample = '';
   var activeDraft = '';
+  var draftIncludes = [];
   var directDraft = false;
   var implementationSwitch = document.querySelector('.implementation-switch');
   var implementationButtons = implementationSwitch.querySelectorAll('button');
@@ -93,7 +94,6 @@ var repo = LabLibrary.repo;
   var status = document.getElementById('sessionStatus');
   var testInput = document.getElementById('testInput');
   var includeView = document.getElementById('showCppIncludes');
-  var collapsedCpp = null;
   var exampleInputs = Object.create(null);
   var currentInputs = [];
   var currentInput = 0;
@@ -202,16 +202,8 @@ var repo = LabLibrary.repo;
     return document.getElementById(id);
   }
   function updateIncludeView() {
-    includeView.closest('label').hidden = !activeDraft ||
-      (collapsedCpp === null && !LabCppPilot.hasCppIncludes(editor.value));
+    includeView.closest('label').hidden = !browserCppInput();
     includeView.disabled = commandPending || (mode !== 'ready' && mode !== 'error');
-  }
-  function collapseCppIncludes() {
-    if (collapsedCpp === null) return;
-    editor.value = collapsedCpp;
-    editor.readOnly = false;
-    collapsedCpp = null;
-    includeView.checked = false;
   }
   function setMode(next) {
     mode = next;
@@ -236,7 +228,7 @@ var repo = LabLibrary.repo;
     byId('editButton').disabled =
       !canFocusCppEditor && !executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none');
     byId('editorMode').textContent =
-      executing || next === 'reference' || collapsedCpp !== null ? t.viewing : t.editing;
+      executing || next === 'reference' ? t.viewing : t.editing;
     syncEmptyStates();
     if (next === 'ready') scheduleCppCompilation();
   }
@@ -415,12 +407,16 @@ var repo = LabLibrary.repo;
   function browserCppInput() {
     if (!cppPilot || !editor.value.trim()) return;
     if (!activeDraft && !forceBrowserCpp && editor.value === LabCppPilot.sourceFor(currentExample)) return;
-    return { name: activeDraft || currentExample, source: editor.value, draft: Boolean(activeDraft) };
+    return {
+      name: activeDraft || currentExample, source: editor.value, draft: Boolean(activeDraft),
+      hints: draftIncludes, debugDependencies: includeView.checked,
+    };
   }
 
   function matchesCppPreparation(input) {
     return cppPreparation?.input.name === input.name && cppPreparation.input.source === input.source &&
-      cppPreparation.input.draft === input.draft;
+      cppPreparation.input.draft === input.draft &&
+      cppPreparation.input.debugDependencies === input.debugDependencies;
   }
 
   function cancelCppPreparation() {
@@ -482,7 +478,6 @@ var repo = LabLibrary.repo;
     try {
       if (command === 'edit') {
         if (cppPilot && mode === 'ready') {
-          collapseCppIncludes();
           setMode('ready');
           updateEditor();
           editor.focus();
@@ -499,7 +494,6 @@ var repo = LabLibrary.repo;
           return;
         }
         await closeSession();
-        collapseCppIncludes();
         editButton();
         resetStatus();
         setMode('ready');
@@ -641,7 +635,7 @@ var repo = LabLibrary.repo;
     } finally {
       delete document.body.dataset.startingSession;
       if (cppPilot) byId('stepButton').removeAttribute('aria-busy');
-      editor.readOnly = collapsedCpp !== null;
+      editor.readOnly = false;
       commandPending = false;
       testInput.disabled = mode !== 'ready';
       updateImplementationSwitch();
@@ -697,35 +691,16 @@ var repo = LabLibrary.repo;
   });
   editor.addEventListener('compositionstart', cancelCppPreparation);
   editor.addEventListener('compositionend', scheduleCppCompilation);
-  includeView.addEventListener('change', async function () {
-    commandPending = true;
-    cancelCppPreparation();
-    byId('startButton').disabled = true;
-    updateIncludeView();
-    updateImplementationSwitch();
-    try {
-      clearProblem();
-      if (includeView.checked) {
-        var original = editor.value;
-        var expanded = await LabCppPilot.expandDraftSource(activeDraft, original);
-        collapsedCpp = original;
-        editor.value = expanded.expanded;
-        editor.readOnly = true;
-      } else {
-        collapseCppIncludes();
-      }
-      editButton();
-      setMode('ready');
-      updateEditor();
-    } catch (error) {
-      includeView.checked = false;
-      showProblem(error.message, false);
-    } finally {
-      commandPending = false;
-      byId('startButton').disabled = !ready || !editor.value.trim();
-      updateIncludeView();
-      updateImplementationSwitch();
-    }
+  includeView.addEventListener('change', scheduleCppCompilation);
+  editor.addEventListener('paste', function (event) {
+    if (!cppPilot || editor.readOnly || !event.clipboardData) return;
+    var pasted = event.clipboardData.getData('text/plain');
+    var source;
+    try { source = LabCppPilot.splitCppSource(pasted).source; } catch { return; }
+    if (source === pasted) return;
+    event.preventDefault();
+    editor.setRangeText(source, editor.selectionStart, editor.selectionEnd, 'end');
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }));
   });
   editor.addEventListener('keydown', function (event) {
     if (event.key === 'Tab' && !event.shiftKey && !editor.readOnly) {
@@ -1058,13 +1033,13 @@ var repo = LabLibrary.repo;
     cancelCppPreparation();
     var draftName = !manualCpp && (explicitDraft || preferredImplementation === 'cpp' || !source)
       ? LabCppPilot.draftNameFor(name) : '';
-    var cppSource = draftName
-      ? await LabCppPilot.draftSourceFor(draftName, name)
-      : manualCpp && preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name);
+    var draft = draftName ? await LabCppPilot.draftSourceFor(draftName, name) : undefined;
+    var cppSource = draft?.source ??
+      (manualCpp && preferredImplementation === 'cpp' && LabCppPilot.sourceFor(name));
     if (!cppSource && !source) throw new Error(t.notFound);
     activeDraft = draftName || '';
     directDraft = Boolean(explicitDraft && draftName);
-    collapsedCpp = null;
+    draftIncludes = draft?.files ?? [];
     includeView.checked = false;
     editor.readOnly = false;
     cppPilot = Boolean(cppSource);

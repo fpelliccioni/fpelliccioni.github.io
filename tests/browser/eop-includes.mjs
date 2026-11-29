@@ -21,7 +21,8 @@ test('the included algorithm is stepped over by default and recorded in both vie
     async function run() {
       await start.click();
       await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
-      assert.doesNotMatch(await debugCode.textContent(), /@include/);
+      const source = await debugCode.textContent();
+      assert.doesNotMatch(source, /@include/);
       const stops = [];
       for (let i = 0; i < 32 && (await step.isEnabled()); ++i) {
         await step.click();
@@ -32,6 +33,7 @@ test('the included algorithm is stepped over by default and recorded in both vie
       assert.equal(await step.isEnabled(), false);
       assert.doesNotMatch(await debugCode.textContent(), /@include/);
       return {
+        source,
         stops,
         trace: await lab.locator('#hg-right-b-b-data').inputValue(),
         counters: await lab.locator('#hg-right-x-b').innerText(),
@@ -41,10 +43,10 @@ test('the included algorithm is stepped over by default and recorded in both vie
     await checkbox.waitFor();
     await start.waitFor();
     assert.equal(await checkbox.isChecked(), false);
-    const raw = await editor.inputValue();
-    assert.match(raw, /^@include find_if_not\.cpp/);
-    assert.doesNotMatch(raw, /I find_if_not\(/);
+    const source = await editor.inputValue();
+    assert.doesNotMatch(source, /@include|I find_if_not\(/);
     const compact = await run();
+    assert.doesNotMatch(compact.source, /I find_if_not\(/);
     assert(compact.stops.includes('return l == find_if_not(f, l, p);'));
     assert(!compact.stops.some((stop) => stop.includes('while')));
     assert.equal(compact.trace.match(/even\(/g)?.length, 3);
@@ -53,24 +55,22 @@ test('the included algorithm is stepped over by default and recorded in both vie
     await page.getByRole('button', { name: 'Partida', exact: true }).click();
     await checkbox.check();
     await start.waitFor();
-    await editor.waitFor();
-    await lab.locator('#codeArea[readonly]').waitFor();
-    const expandedCode = await editor.inputValue();
-    assert.match(expandedCode, /I find_if_not\(/);
-    assert.doesNotMatch(expandedCode, /@include/);
+    assert.equal(await editor.inputValue(), source);
+    assert.equal(await editor.getAttribute('readonly'), null);
     assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
     const expanded = await run();
+    assert.match(expanded.source, /I find_if_not\(/);
     assert(expanded.stops.some((stop) => stop.startsWith('while (f != l && p(source(f)))')));
     assert(expanded.stops.length > compact.stops.length);
     assert.equal(expanded.trace, compact.trace);
     assert.equal(expanded.counters, compact.counters);
 
     await lab.getByRole('button', { name: 'Editar', exact: true }).click();
-    assert.equal(await editor.inputValue(), raw);
-    assert.equal(await checkbox.isChecked(), false);
+    assert.equal(await editor.inputValue(), source);
+    await checkbox.uncheck();
 
     await editor.fill(
-      raw
+      source
         .replace('    pre(readable_bounded_range(f, l))', '')
         .replace('all(f, l, even)', 'all(l, f, even)'),
     );
@@ -83,6 +83,51 @@ test('the included algorithm is stepped over by default and recorded in both vie
     assert.match(await error.innerText(), /Precondición incumplida · find_if_not\.cpp/);
     assert.equal(await mark.textContent(), 'return l == find_if_not(f, l, p);');
     assert.doesNotMatch(await debugCode.textContent(), /@include/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ resolves new calls recursively without importing duplicate or locally defined functions', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/algorithms/?draft=all', base).href);
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const step = page.locator('#stepButton:enabled');
+    const error = page.locator('#loadError');
+    const copy = page.locator('#codeHighlight');
+    await start.waitFor();
+    await page.locator('#showCppIncludes').check();
+    await editor.fill(`int square(int x) { return x + 39; }
+
+void run() {
+    int const data[] = {1, 4, 3};
+    auto const [f, l] = rng(data);
+    auto const first = find_if(f, l, even);
+    auto const second = find(f, l, 4);
+    bool const has_even = some(f, l, even);
+    auto const result = source(first) + source(second) + square(1) + has_even;
+}
+`);
+    await start.click();
+    await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    const compiled = await copy.textContent();
+    assert.doesNotMatch(compiled, /@include|lab::scoped_checkpoint/);
+    assert.equal(compiled.match(/I find_if\(/g)?.length, 1);
+    assert.equal(compiled.match(/bool none\(/g)?.length, 1);
+    assert.equal(compiled.match(/bool some\(/g)?.length, 1);
+    assert.equal(compiled.match(/\bsquare\(/g)?.length, 2);
+    assert.doesNotMatch(compiled, /::find\(/);
+
+    for (let i = 0; i < 50 && await step.isVisible(); ++i) {
+      await step.click();
+      await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    await page.locator('svg [data-copy-value="result"]').getByText('49', { exact: true }).waitFor();
   } finally {
     await browser.close();
   }
