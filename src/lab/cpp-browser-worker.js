@@ -1,5 +1,6 @@
 import { runClang } from './cpp-toolchain/bundle.js';
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
+import { projectCppRange } from './cpp-includes.js';
 import stdlib from './cpp/stdlib.hpp';
 import visualizer from './cpp/visualizer.hpp';
 import { instantiateCpp } from './cpp-runtime.js';
@@ -22,7 +23,7 @@ async function clang(args, files, decodeOutput = false) {
   }
 }
 
-async function compile(name, source, draft = false) {
+async function compile(name, source, draft = false, sourceView) {
   const { code, contracts } = extractContracts(source, name, draft);
   const headers = { 'stdlib.hpp': stdlib, 'visualizer.hpp': visualizer };
   const { stdout } = await clang(
@@ -30,7 +31,7 @@ async function compile(name, source, draft = false) {
     { ...headers, 'editor.cpp': code },
     true,
   );
-  const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts, draft);
+  const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts, draft, sourceView);
   const { output } = await clang([
     '-O0', '-g', '-nostdlib', '-fno-exceptions', '-fno-math-errno', '-include', 'stdlib.hpp',
     '-Wl,--no-entry,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
@@ -42,15 +43,30 @@ async function compile(name, source, draft = false) {
 }
 
 let session;
+
+function describeError(error, source, view) {
+  if (!view) return error.message;
+  const lines = source.split('\n');
+  return error.message.replace(/editor\.cpp:(\d+):(\d+):/g, (location, line, column) => {
+    if (Number(line) > lines.length) return location;
+    const offset = lines.slice(0, Number(line) - 1).join('\n').length +
+      (Number(line) > 1 ? 1 : 0) + Number(column) - 1;
+    const point = projectCppRange(view, offset, offset);
+    const preceding = view.original.slice(0, point.start).split('\n');
+    const name = point.hidden ? point.filename + ' (@include)' : 'editor.cpp';
+    return `${name}:${preceding.length}:${preceding.at(-1).length + 1}:`;
+  });
+}
+
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      session = await instantiateCpp(await compile(data.name, data.source, data.draft));
+      session = await instantiateCpp(await compile(data.name, data.source, data.draft, data.sourceView));
       self.postMessage({ type: 'ready' });
     } else {
       self.postMessage({ type: 'step', ...await session.next() });
     }
   } catch (error) {
-    self.postMessage({ done: true, effects: [], error: { message: error.message } });
+    self.postMessage({ done: true, effects: [], error: { message: describeError(error, data.source, data.sourceView) } });
   }
 };

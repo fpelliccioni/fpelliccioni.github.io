@@ -65,9 +65,9 @@ const examples = [
 ];
 
 async function compileDraft(name, original, run, findDependencies) {
-  const dependencies = new Map();
+  const dependencies = new Set();
   for (;;) {
-    const prefix = [...dependencies.values()].reverse().join('\n\n');
+    const prefix = [...dependencies].reverse().map(dependency => '@include ' + dependency + '.cpp').join('\n');
     const source = prefix ? prefix + '\n\n' + original : original;
     await writeFile(join(stage, name + '.cpp'), source + '\n' + run);
     try {
@@ -80,7 +80,7 @@ async function compileDraft(name, original, run, findDependencies) {
       return {
         source,
         algorithmStart: prefix ? prefix.length + 2 : 0,
-        dependencies: [...dependencies.keys()],
+        dependencies: [...dependencies],
       };
     } catch (error) {
       if (!findDependencies) throw error;
@@ -90,8 +90,7 @@ async function compileDraft(name, original, run, findDependencies) {
         (match) => match[1],
       ).find((target) => sources.has(target) && target !== name && !dependencies.has(target));
       if (!missing || dependencies.size === 8) throw error;
-      const source = await readFile(join(review, sources.get(missing)), 'utf8');
-      dependencies.set(missing, source.trimEnd());
+      dependencies.add(missing);
     }
   }
 }

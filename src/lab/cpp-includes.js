@@ -1,0 +1,71 @@
+// Match comments and literals first so only standalone directives are expanded.
+const includeTokens =
+  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|R"([^\s()\\]{0,16})\([\s\S]*?\)\1"|"(?:(?:\\.)|[^"\\])*"|'(?:(?:\\.)|[^'\\])*'|^[ \t]*@include\b[^\r\n]*/gm;
+
+function directives(source) {
+  return Array.from(source.matchAll(includeTokens)).filter((token) =>
+    /^[ \t]*@include\b/.test(token[0]),
+  );
+}
+
+export function hasCppIncludes(source) {
+  return directives(source).length !== 0;
+}
+
+export async function expandCppIncludes(original, read, entry) {
+  const emitted = new Set();
+  const includes = [];
+
+  async function expand(source, chain, topLevel = false) {
+    let result = '';
+    let cursor = 0;
+    for (const token of directives(source)) {
+      const filename = /^[ \t]*@include[ \t]+([A-Za-z_]\w*\.cpp)[ \t]*$/.exec(token[0])?.[1];
+      if (!filename || filename.endsWith('__run.cpp')) {
+        throw new Error('Invalid directive: ' + token[0].trim() + '. Use @include name.cpp.');
+      }
+      if (chain.includes(filename)) {
+        throw new Error('Circular @include: ' + [...chain, filename].join(' → '));
+      }
+      result += source.slice(cursor, token.index);
+      const start = result.length;
+      result += '// ' + token[0].trim();
+      if (!emitted.has(filename)) {
+        emitted.add(filename);
+        const dependency = await read(filename);
+        result += '\n' + (await expand(dependency, [...chain, filename])).trimEnd();
+      }
+      cursor = token.index + token[0].length;
+      if (topLevel) {
+        includes.push({
+          start,
+          end: result.length,
+          originalStart: token.index,
+          originalEnd: cursor,
+          filename,
+        });
+      }
+    }
+    return result + source.slice(cursor);
+  }
+
+  const expanded = await expand(original, entry ? [entry] : [], true);
+  return { expanded, original, includes };
+}
+
+export function projectCppRange(view, start, end) {
+  let difference = 0;
+  for (const include of view?.includes ?? []) {
+    if (start < include.start) break;
+    if (start < include.end) {
+      return {
+        start: include.originalStart,
+        end: include.originalEnd,
+        hidden: true,
+        filename: include.filename,
+      };
+    }
+    difference = include.end - include.originalEnd;
+  }
+  return { start: start - difference, end: end - difference, hidden: false };
+}

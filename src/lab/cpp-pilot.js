@@ -1,25 +1,36 @@
 /*! EoP examples: Copyright (c) 2009 Alexander Stepanov and Paul McJones. See Readme.md. */
 import { instantiateCpp } from './cpp-runtime.js';
 import { algorithmsFor, cppExamples, returnTypesFor } from './cpp-examples.js';
+import { expandCppIncludes, hasCppIncludes } from './cpp-includes.js';
 import draftIndex from './eop-drafts.json' with { type: 'json' };
 import examples from 'cpp-example-assets';
 
 export const draftNames = Object.keys(draftIndex);
+export { hasCppIncludes };
 
 export function draftNameFor(name) {
   const candidate = Object.hasOwn(examples, name) ? cppExamples[name].algorithmName ?? name : name;
   return Object.hasOwn(draftIndex, candidate) ? candidate : undefined;
 }
 
+async function readDraft(filename) {
+  const response = await fetch('/assets/books/eop-drafts/' + filename + '?v=' + __EOP_DRAFT_ASSET_VERSION__);
+  if (!response.ok) throw new Error('Could not load ' + filename);
+  return response.text();
+}
+
 export async function draftSourceFor(name, example = name) {
-  const path = '/assets/books/eop-drafts/' + name;
-  const run = '/assets/books/eop-drafts/' + example + '__run.cpp';
-  const parts = await Promise.all([path + '.cpp', run].map(async url => {
-    const response = await fetch(url + '?v=' + __EOP_DRAFT_ASSET_VERSION__);
-    if (!response.ok) throw new Error('Could not load ' + url);
-    return (await response.text()).trimEnd();
-  }));
-  return parts.join('\n\n') + '\n';
+  const parts = await Promise.all([name + '.cpp', example + '__run.cpp'].map(readDraft));
+  return parts.map(part => part.trimEnd()).join('\n\n') + '\n';
+}
+
+export function expandDraftSource(name, source) {
+  return expandCppIncludes(source, filename => {
+    if (!Object.hasOwn(draftIndex, filename.slice(0, -4))) {
+      throw new Error('Unknown @include file: ' + filename);
+    }
+    return readDraft(filename);
+  }, name + '.cpp');
 }
 
 export function sourceFor(name) {
@@ -107,6 +118,7 @@ function cppVisualization(initialize) {
 }
 
 export async function createBrowserSession(name, source, initialize, draw, workerUrl, es, draft = false) {
+  const sourceView = draft && hasCppIncludes(source) ? await expandDraftSource(name, source) : undefined;
   const worker = new Worker(workerUrl, { type: 'module' });
   function request(message, timeout) {
     return new Promise((resolve, reject) => {
@@ -121,7 +133,10 @@ export async function createBrowserSession(name, source, initialize, draw, worke
   }
 
   try {
-    const response = await request({ type: 'compile', name, source, draft }, 120000);
+    const response = await request({
+      type: 'compile', name, source: sourceView?.expanded ?? source, draft,
+      sourceView: sourceView && { original: sourceView.original, includes: sourceView.includes },
+    }, 120000);
     if (response.error) throw new Error(response.error.message);
   } catch (error) {
     worker.terminate();
