@@ -598,6 +598,7 @@ var repo = LabLibrary.repo;
     ValueType: ['ValueType<I> obtiene el tipo del valor leído a través de I.', 'ValueType<I> extracts the type read through I.'],
     readable_bounded_range: ['Comprueba que los extremos pertenezcan a la misma secuencia y delimiten un rango válido [f, l). Admite un rango vacío.', 'Checks that both iterators belong to the same sequence and delimit a valid [f, l) range. An empty range is valid.'],
     UnaryProcedure: ['Concept que comprueba que el procedimiento se pueda llamar con un valor del tipo indicado.', 'Concept requiring a procedure callable with a value of the given type.'],
+    CountedSearchResult: ['Devuelve la posición encontrada y la cantidad restante del rango, incluida la posición encontrada. Si no hay coincidencias, devuelve el fin del rango con cero restantes.', 'Returns the matching position and the remaining count, including the match. If there is no match, it returns the counted range end with zero remaining.'],
     DistanceType: ['Tipo que representa la distancia entre iteradores.', 'Represents the distance type of an iterator.'],
     readable_counted_range: ['Comprueba que se puedan leer n valores consecutivos a partir de f. Admite n igual a cero.', 'Checks that n consecutive values can be read starting at f. Accepts a count of zero.'],
     all_of: ['Comprueba que el predicado se cumpla para todos los valores de [f, l).', 'Checks that every value in [f, l) satisfies the predicate.'],
