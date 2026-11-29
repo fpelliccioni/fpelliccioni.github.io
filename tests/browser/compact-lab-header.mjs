@@ -33,3 +33,33 @@ test('the lab opens directly on the controls and keeps help accessible', async (
     await browser.close();
   }
 });
+
+test('the mobile EoP editor indicates focus in the footer instead of outlining the code', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
+    await page.getByRole('button', { name: 'Ver código' }).tap();
+    const lab = page.frameLocator('#book-lab');
+    const editor = lab.locator('#codeArea');
+    const start = lab.locator('#startButton:enabled');
+    const footer = lab.locator('#editorMode');
+    const assertFocus = async code => {
+      assert.equal(await code.evaluate(node => node === document.activeElement), true);
+      assert.equal(await code.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+      assert.equal(await footer.evaluate(node => getComputedStyle(node).textDecorationLine), 'underline');
+    };
+
+    await start.waitFor();
+    await editor.tap({ position: { x: 8, y: 8 } });
+    await assertFocus(editor);
+
+    await start.tap();
+    const code = lab.locator('#codeHighlightPre');
+    await code.waitFor();
+    await code.focus();
+    await assertFocus(code);
+  } finally {
+    await browser.close();
+  }
+});
