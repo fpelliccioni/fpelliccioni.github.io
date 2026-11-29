@@ -238,6 +238,7 @@ var repo = LabLibrary.repo;
     byId('editorMode').textContent =
       executing || next === 'reference' || collapsedCpp !== null ? t.viewing : t.editing;
     syncEmptyStates();
+    if (next === 'ready') scheduleCppCompilation();
   }
   function syncEmptyStates() {
     var hasScene = two && two.scene.children.length > 0;
@@ -408,6 +409,59 @@ var repo = LabLibrary.repo;
   var commandPending = false;
   var typedSources = Object.create(null);
   var editorLanguage = 'javascript';
+  var cppCompileTimer;
+  var cppPreparation;
+
+  function browserCppInput() {
+    if (!cppPilot || !editor.value.trim()) return;
+    if (!activeDraft && !forceBrowserCpp && editor.value === LabCppPilot.sourceFor(currentExample)) return;
+    return { name: activeDraft || currentExample, source: editor.value, draft: Boolean(activeDraft) };
+  }
+
+  function matchesCppPreparation(input) {
+    return cppPreparation?.input.name === input.name && cppPreparation.input.source === input.source &&
+      cppPreparation.input.draft === input.draft;
+  }
+
+  function cancelCppPreparation() {
+    clearTimeout(cppCompileTimer);
+    cppPreparation?.controller.abort();
+    cppPreparation = undefined;
+  }
+
+  function prepareCpp(input) {
+    clearTimeout(cppCompileTimer);
+    if (matchesCppPreparation(input)) return cppPreparation;
+    cancelCppPreparation();
+    var preparation = { input, controller: new AbortController(), complete: false };
+    preparation.promise = LabCppPilot.compileBrowserProgram(input, cppBrowserWorker, es, preparation.controller.signal)
+      .then(function (program) {
+        preparation.complete = true;
+        return program;
+      });
+    // Show diagnostics only when the user asks to start this source.
+    preparation.promise.catch(function () {});
+    cppPreparation = preparation;
+    return preparation;
+  }
+
+  function scheduleCppCompilation() {
+    clearTimeout(cppCompileTimer);
+    if (!ready || (mode !== 'ready' && mode !== 'error') || !LabCppPilot.supported()) return;
+    var input = browserCppInput();
+    if (input && matchesCppPreparation(input)) return;
+    cancelCppPreparation();
+    if (input && !document.hidden) {
+      cppCompileTimer = setTimeout(function () {
+        if (!commandPending && !document.hidden) prepareCpp(input);
+      }, 2500);
+    }
+  }
+
+  if (embeddedInBook) document.addEventListener('eop-page-change', scheduleCppCompilation);
+  window.addEventListener('pagehide', cancelCppPreparation);
+  window.addEventListener('pageshow', scheduleCppCompilation);
+  document.addEventListener('visibilitychange', scheduleCppCompilation);
 
   function setEditorLanguage(language) {
     editorLanguage = language;
@@ -452,6 +506,8 @@ var repo = LabLibrary.repo;
         editor.focus();
       } else if (command === 'start' || command === 'restart') {
         if (!ready || !editor.value.trim()) return;
+        clearTimeout(cppCompileTimer);
+        document.body.dataset.startingSession = 'true';
         editor.readOnly = true;
         if (editorLanguage === 'typescript' && declarations) {
           status.textContent = es ? 'Comprobando tipos…' : 'Checking types…';
@@ -488,11 +544,22 @@ var repo = LabLibrary.repo;
             );
             return;
           }
-          if (activeDraft || forceBrowserCpp || editor.value !== LabCppPilot.sourceFor(currentExample)) {
-            status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
+          var input = browserCppInput();
+          if (input) {
+            var preparation = prepareCpp(input);
+            if (!preparation.complete) {
+              status.textContent = es ? 'Compilando C++ en el navegador…' : 'Compiling C++ in the browser…';
+            }
             if (!editor.getClientRects().length) editButton();
+            var program;
+            try {
+              program = await preparation.promise;
+            } catch (error) {
+              cancelCppPreparation();
+              throw error;
+            }
             quickSession = await LabCppPilot.createBrowserSession(
-              activeDraft || currentExample, editor.value, initialize, drawLabScope, cppBrowserWorker, es, Boolean(activeDraft),
+              program, initialize, drawLabScope, cppBrowserWorker, es,
             );
           } else {
             quickSession = await LabCppPilot.createSession(currentExample, initialize, drawLabScope, es);
@@ -620,14 +687,19 @@ var repo = LabLibrary.repo;
       runCommand(action);
     });
   });
-  editor.addEventListener('input', function () {
+  editor.addEventListener('input', function (event) {
     sourceDirty = true;
     if (!cppPilot) setCurrentAlgorithm('');
     updateEditor();
     updateIncludeView();
+    if (event.isComposing) cancelCppPreparation();
+    else scheduleCppCompilation();
   });
+  editor.addEventListener('compositionstart', cancelCppPreparation);
+  editor.addEventListener('compositionend', scheduleCppCompilation);
   includeView.addEventListener('change', async function () {
     commandPending = true;
+    cancelCppPreparation();
     byId('startButton').disabled = true;
     updateIncludeView();
     updateImplementationSwitch();
@@ -662,6 +734,7 @@ var repo = LabLibrary.repo;
       sourceDirty = true;
       if (!cppPilot) setCurrentAlgorithm('');
       updateEditor();
+      scheduleCppCompilation();
     }
   });
   ['keyup', 'click', 'select'].forEach(function (name) {
@@ -982,6 +1055,7 @@ var repo = LabLibrary.repo;
   }
 
   async function showExample(name, source, explicitDraft = false) {
+    cancelCppPreparation();
     var draftName = !manualCpp && (explicitDraft || preferredImplementation === 'cpp' || !source)
       ? LabCppPilot.draftNameFor(name) : '';
     var cppSource = draftName
@@ -1078,6 +1152,7 @@ var repo = LabLibrary.repo;
   }
 
   async function loadLibrary() {
+    cancelCppPreparation();
     ready = false;
     clearProblem();
     select.disabled = true;

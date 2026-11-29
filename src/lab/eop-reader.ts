@@ -257,6 +257,7 @@ function showPdf() {
 }
 
 function setPage(value: number, selection?: BookExample) {
+  if (page !== value) lab.contentDocument?.dispatchEvent(new Event('eop-page-change'));
   page = value;
   pageInput.value = pageLabel(page);
   pageInput.setCustomValidity('');

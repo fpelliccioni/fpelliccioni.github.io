@@ -1,4 +1,3 @@
-import { runClang } from './cpp-toolchain/bundle.js';
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
 import { projectCppRange } from './cpp-includes.js';
 import prelude from './cpp/prelude.hpp';
@@ -9,6 +8,7 @@ import { instantiateCpp } from './cpp-runtime.js';
 const flags = ['clang++', '--target=wasm32-wasip1', '-std=c++26', '-fno-exceptions'];
 
 async function clang(args, files, decodeOutput = false) {
+  const { runClang } = await import('./cpp-toolchain/bundle.js');
   let stdout = '';
   let stderr = '';
   const out = new TextDecoder();
@@ -64,7 +64,10 @@ function describeError(error, source, view) {
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'compile') {
-      session = await instantiateCpp(await compile(data.name, data.source, data.draft, data.sourceView));
+      const binary = await compile(data.name, data.source, data.draft, data.sourceView);
+      self.postMessage({ type: 'compiled', binary }, [binary.buffer]);
+    } else if (data.type === 'start') {
+      session = await instantiateCpp(data.binary);
       self.postMessage({ type: 'ready' });
     } else {
       self.postMessage({ type: 'step', ...await session.next() });
