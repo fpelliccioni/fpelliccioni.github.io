@@ -6,10 +6,10 @@ P insert_range(P p, W const& w) {
 
 template<typename P, typename I>
     requires InsertPosition<P> && Readable<I> && Iterator<I>
-pair<P, I> insert_range(P p, counted_range<I> w) {
-    pair< I, insert_iterator<P> > io =
+lab::pair<P, I> insert_range(P p, counted_range<I> w) {
+    lab::pair< I, insert_iterator<P> > io =
         copy_n(begin(w), size(w), insert_iterator<P>(p));
-    return pair<P, I>(io.m1.p, io.m0);
+    return lab::pair<P, I>(io.m1.p, io.m0);
 }
 
 template<typename T, typename W>

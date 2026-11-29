@@ -19,7 +19,7 @@ void merge(list<T>& x, list<T>& y, R r) {
     bidirectional_linker<I> set_link;
     if (empty(y)) return;
     if (empty(x)) { swap(x, y); return; }
-    pair<I, I> p = merge_linked_nonempty(
+    lab::pair<I, I> p = merge_linked_nonempty(
                   begin(x), end(x), begin(y), end(y),
                   r, set_link);
     set_link(x.dummy, p.m0);

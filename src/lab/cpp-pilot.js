@@ -95,6 +95,7 @@ function cppVisualization(initialize) {
     read(position) { operations.source(iteratorAt(...position)); },
     advance(position) { operations.successor(iteratorAt(...position)); },
     retreat(position) { operations.predecessor(iteratorAt(...position)); },
+    output(text) { operations.print(text); },
     predicate(value, result, name) {
       operations.log_predicate_call_internal(name, value, Boolean(result));
     },

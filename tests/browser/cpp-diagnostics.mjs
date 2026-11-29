@@ -18,7 +18,7 @@ test('C++ diagnostics preserve their lines and can be copied without the editor 
     await editor.fill(
       (await editor.inputValue()).replace(
         'void run() {}',
-        'void run() {\n    std::array<int> const d = {2, 4, 3, 6};\n    auto const [f, l] = rng(d);\n}',
+        'void run() {\n    auto const a = missing;\n    auto const b = absent;\n}',
       ),
     );
     await start.click();
@@ -28,8 +28,8 @@ test('C++ diagnostics preserve their lines and can be copied without the editor 
     const diagnostic = panel.locator('#loadErrorMessage');
     const errors = await diagnostic.textContent();
     assert.doesNotMatch(errors, /editor\.cpp/);
-    assert.match(errors, /^\d+:\d+: error: use of undeclared identifier 'std'/m);
-    assert.match(errors, /\n\s*\d+ \|[ ]+std::array<int>/);
+    assert.match(errors, /^\d+:\d+: error: use of undeclared identifier 'missing'/m);
+    assert.match(errors, /\n\s*\d+ \|[ ]+auto const a = missing;/);
     assert.match(errors, /\n\s*\|[ ]+\^/);
     assert.ok((errors.match(/^\d+:\d+: error:/gm) ?? []).length > 1);
     assert.equal(await diagnostic.evaluate((node) => getComputedStyle(node).whiteSpace), 'pre');

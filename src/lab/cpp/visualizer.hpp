@@ -1,7 +1,6 @@
 #pragma once
 
 namespace lab {
-extern "C" {
 [[clang::import_name("checkpoint")]] void checkpoint(int start, int end);
 [[clang::import_name("scope_begin")]] void scope_begin();
 [[clang::import_name("scope_array")]] void scope_array(char const* name, int const* first, unsigned long size);
@@ -18,7 +17,6 @@ extern "C" {
 [[clang::import_name("contract_begin")]] void contract_begin();
 [[clang::import_name("contract_end")]] void contract_end();
 [[clang::import_name("contract_failure")]] void contract_failure(bool post, int line, int start, int end);
-}
 
 template<typename Condition>
 void check_contract(Condition condition, bool post, int line, int start, int end) {
@@ -76,6 +74,12 @@ struct Position {
     }
 };
 
+template<typename S>
+concept IntSequence = requires(S const& sequence) {
+    static_cast<int const*>(sequence.data());
+    static_cast<unsigned long>(sequence.size());
+};
+
 template<typename Snapshot>
 void snapshot_scope(Snapshot snapshot) {
     scope_begin();
@@ -96,6 +100,8 @@ void snapshot_variable(char const* name, T const& value) {
         scope_number(name, nullptr, value);
     } else if constexpr (__is_same(T, Position)) {
         scope_iterator(name, nullptr, value.first, value.last, value.position);
+    } else if constexpr (IntSequence<T>) {
+        scope_array(name, value.data(), value.size());
     }
 }
 

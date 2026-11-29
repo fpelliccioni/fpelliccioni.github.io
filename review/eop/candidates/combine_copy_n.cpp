@@ -7,11 +7,11 @@ triple<I0, I1, O> combine_copy_n(I0 f_i0, DistanceType<I0> n_i0,
     typedef triple<I0, I1, O> Triple;
     while (true) {
         if (zero(n_i0)) {
-            pair<I1, O> p = copy_n(f_i1, n_i1, f_o);
+            lab::pair<I1, O> p = copy_n(f_i1, n_i1, f_o);
             return Triple(f_i0, p.m0, p.m1);
         }
         if (zero(n_i1)) {
-            pair<I0, O> p = copy_n(f_i0, n_i0, f_o);
+            lab::pair<I0, O> p = copy_n(f_i0, n_i0, f_o);
             return Triple(p.m0, f_i1, p.m1);
         }
         if (r(f_i1, f_i0)) {

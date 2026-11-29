@@ -201,7 +201,10 @@ export function translateRun(name, body, source, usageName = name) {
     if (fn !== name && Object.hasOwn(binaryHelpers, fn) && args.length === 2) {
       return '(' + args.join(' ' + binaryHelpers[fn] + ' ') + ')';
     }
-    return fn + '(' + args.join(', ') + ')';
+    // Select the book's algorithm when libc++ exposes a competing overload.
+    const callee = fn === name && fn === 'find' ? '::find' :
+      fn === name && fn === 'abs' ? '::abs<>' : fn;
+    return callee + '(' + args.join(', ') + ')';
   }
 
   function expression(node) {

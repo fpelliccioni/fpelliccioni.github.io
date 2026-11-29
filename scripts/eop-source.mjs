@@ -11,7 +11,7 @@ const typeCalls = (text) => {
     previous = text;
     text = text.replace(typeApplication, '$1<$2>');
   } while (previous !== text);
-  return text;
+  return text.replace(/(?<![:\w])pair(?=\s*[<(])/g, 'lab::pair');
 };
 
 const chapterMarker = /^\/\/\s*Chapter\s+(\d+)\./;

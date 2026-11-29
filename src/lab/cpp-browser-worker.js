@@ -1,11 +1,12 @@
 import { runClang } from './cpp-toolchain/bundle.js';
 import { extractContracts, instrumentBrowserSource } from './cpp-browser-instrumentation.js';
 import { projectCppRange } from './cpp-includes.js';
+import prelude from './cpp/prelude.hpp';
 import stdlib from './cpp/stdlib.hpp';
 import visualizer from './cpp/visualizer.hpp';
 import { instantiateCpp } from './cpp-runtime.js';
 
-const flags = ['clang++', '--target=wasm32-unknown-unknown', '-std=c++26'];
+const flags = ['clang++', '--target=wasm32-wasip1', '-std=c++26', '-fno-exceptions'];
 
 async function clang(args, files, decodeOutput = false) {
   let stdout = '';
@@ -25,16 +26,18 @@ async function clang(args, files, decodeOutput = false) {
 
 async function compile(name, source, draft = false, sourceView) {
   const { code, contracts } = extractContracts(source, name, draft);
-  const headers = { 'stdlib.hpp': stdlib, 'visualizer.hpp': visualizer };
+  const headers = { 'prelude.hpp': prelude, 'stdlib.hpp': stdlib, 'visualizer.hpp': visualizer };
+  // Keep the headers' serialized declarations out of the editor's JSON AST dump.
+  const { output: pch } = await clang(['-x', 'c++-header', 'prelude.hpp', '-o', 'prelude.pch'], headers);
   const { stdout } = await clang(
-    ['-include', 'stdlib.hpp', '-Xclang', '-ast-dump=json', '-fsyntax-only', 'editor.cpp'],
-    { ...headers, 'editor.cpp': code },
+    ['-include-pch', 'prelude.pch', '-Xclang', '-ast-dump=json', '-fsyntax-only', 'editor.cpp'],
+    { ...headers, ...pch, 'editor.cpp': code },
     true,
   );
   const generated = instrumentBrowserSource(code, JSON.parse(stdout), name, contracts, draft, sourceView);
   const { output } = await clang([
-    '-O0', '-g', '-nostdlib', '-fno-exceptions', '-fno-math-errno', '-include', 'stdlib.hpp',
-    '-Wl,--no-entry,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
+    '-O0', '-g', '-fno-math-errno', '-include', 'prelude.hpp', '-mexec-model=reactor',
+    '-Wl,--export=run_pilot,--export-memory', 'editor.cpp', '-o', 'output.wasm',
   ], {
     ...headers,
     'editor.cpp': generated.code + '\nextern "C" void run_pilot() { run(); }\n',
