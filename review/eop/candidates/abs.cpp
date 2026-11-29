@@ -7,4 +7,6 @@ T abs(T const& a) {
     else          return  a;
 }
 
-void run() {}
+void run() {
+    auto const result = abs(-(7));
+}

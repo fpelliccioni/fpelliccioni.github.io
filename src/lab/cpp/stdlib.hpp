@@ -13,8 +13,17 @@ auto rng(S& sequence) {
     return Range{begin(sequence), end(sequence)};
 }
 
+template<unsigned long N>
+constexpr auto size(int const (&)[N]) {
+    return static_cast<int>(N);
+}
+
 constexpr bool even(int value) {
     return value % 2 == 0;
+}
+
+constexpr bool odd(int value) {
+    return !even(value);
 }
 
 inline double sqrt(double value) {
@@ -28,6 +37,42 @@ template<Integer T>
 constexpr T half(T n) {
     return n / 2;
 }
+
+template<Integer T>
+constexpr T twice(T n) {
+    return n + n;
+}
+
+template<Integer T>
+constexpr T predecessor(T n) {
+    return --n;
+}
+
+template<Integer T>
+constexpr bool zero(T n) {
+    return n == 0;
+}
+
+template<typename T, typename U>
+concept SameAs = __is_same(T, U) && __is_same(U, T);
+
+template<typename R, typename T>
+concept Relation = requires(R r, T a, T b) { r(a, b) ? 0 : 1; };
+
+template<typename T>
+concept OrderedAdditiveGroup = requires(T a, T b) {
+    T{0};
+    a = -a;
+    a = a + b;
+    a = a - b;
+    (a < b) ? 0 : 1;
+};
+
+template<typename T, typename U>
+struct pair {
+    T m0;
+    U m1;
+};
 
 template<Integer T>
 using QuotientType = T;

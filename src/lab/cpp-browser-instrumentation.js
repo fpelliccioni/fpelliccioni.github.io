@@ -46,8 +46,9 @@ export function extractContracts(source, name, draft = false) {
   const contracts = [];
   let code = source;
   const declarations = draft
-    ? tokens.flatMap((entry, index) => entry[0] === name && token(index + 1) === '('
-      ? [{ algorithm: name, declaration: index }]
+    ? tokens.flatMap((entry, index) => /^[a-zA-Z_]\w*$/.test(entry[0]) &&
+      !['pre', 'post'].includes(entry[0]) && token(index + 1) === '('
+      ? [{ algorithm: entry[0], declaration: index }]
       : [])
     : declarationsFor(name);
   for (const { algorithm, returnType, arity, declaration: draftDeclaration } of declarations) {
@@ -254,10 +255,13 @@ export function instrumentBrowserSource(source, tree, name, contracts, draft = f
   }
 
   if (draft) {
-    for (const algorithm of definitions(name)) {
-      const clauses = contracts.filter(clause => clause.declaration === offset(algorithm.loc.offset));
-      const type = algorithm.type.qualType.split(' (')[0];
-      instrumentAlgorithm(algorithm, type === 'auto' ? 'decltype(auto)' : type, clauses);
+    const names = new Set(tree.inner.filter(node => userDeclaration(node) && node.name !== 'run').map(node => node.name));
+    for (const algorithmName of names) {
+      for (const algorithm of definitions(algorithmName)) {
+        const clauses = contracts.filter(clause => clause.declaration === offset(algorithm.loc.offset));
+        const type = algorithm.type.qualType.split(' (')[0];
+        instrumentAlgorithm(algorithm, type === 'auto' ? 'decltype(auto)' : type, clauses);
+      }
     }
   } else {
     for (const { algorithm: algorithmName, returnType, arity } of declarationsFor(name)) {

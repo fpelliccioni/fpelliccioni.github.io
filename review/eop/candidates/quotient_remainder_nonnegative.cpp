@@ -15,4 +15,8 @@ quotient_remainder_nonnegative(T a, T b)
     else       return pair<N, T>(successor(m), a - b);
 }
 
-void run() {}
+void run() {
+    auto const a = 137;
+    auto const b = 12;
+    auto const [q, r] = quotient_remainder_nonnegative(a, b);
+}

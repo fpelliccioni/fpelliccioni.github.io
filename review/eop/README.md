@@ -4,7 +4,7 @@ Este índice reúne 282 archivos con 391 definiciones extraídas del [encabezado
 
 Son los borradores que generó `npm run import:eop` para revisión. La compilación y la integración con el lab se validan al incorporar cada ejemplo.
 
-Cada archivo incluye un `void run() {}` para completar. También podés abrirlos desde **Mostrar borradores C++** en el buscador del [EoP interactivo](https://componentsprogramming.com/eop-interactivo/?drafts=1).
+Los ejemplos que pudieron generarse y verificarse desde TypeScript incluyen su `run()`. Los demás conservan un `void run() {}` para completar. Podés abrirlos desde **Mostrar borradores C++** en el buscador del [EoP interactivo](https://componentsprogramming.com/eop-interactivo/?drafts=1).
 
 [Inventario con las líneas del original](inventory.json) · [Licencia del código fuente](NOTICE.txt)
 

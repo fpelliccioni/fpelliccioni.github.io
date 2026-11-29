@@ -1,6 +1,16 @@
 // Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
 template<typename T>
+    requires ArchimedeanMonoid<T>
+T largest_doubling(T a, T b)
+    pre(a >= b && b > 0) {
+    while (b <= a - b) b = b + b;
+    return b;
+}
+
+// Copyright (c) 2009 Alexander Stepanov and Paul McJones
+
+template<typename T>
     requires HalvableMonoid<T>
 pair<QuotientType<T>, T>
 quotient_remainder_nonnegative_iterative(T a, T b)
@@ -21,4 +31,8 @@ quotient_remainder_nonnegative_iterative(T a, T b)
     return pair<N, T>(n, a);
 }
 
-void run() {}
+void run() {
+    auto const a = 137;
+    auto const b = 12;
+    auto const [q, r] = quotient_remainder_nonnegative_iterative(a, b);
+}

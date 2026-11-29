@@ -22,7 +22,11 @@ fi
 for name in "$@"; do
   generated="$scratch/$name"
   mkdir "$generated"
-  node scripts/instrument-cpp-pilot.mjs "$name" --source > "$generated/editor.cpp"
+  if [ -n "${CPP_LAB_DRAFTS:-}" ]; then
+    cp "$CPP_LAB_DRAFTS/$name.cpp" "$generated/editor.cpp"
+  else
+    node scripts/instrument-cpp-pilot.mjs "$name" --source > "$generated/editor.cpp"
+  fi
   node scripts/instrument-cpp-pilot.mjs "$name" "$generated/editor.cpp" > "$generated/normalized.cpp"
   "$cxx" --target=wasm32 "-std=$standard" -fsyntax-only \
     -include src/lab/cpp/stdlib.hpp \
