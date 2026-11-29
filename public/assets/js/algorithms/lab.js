@@ -219,7 +219,8 @@ var repo = LabLibrary.repo;
     return document.getElementById(id);
   }
   function updateIncludeView() {
-    includeView.closest('label').hidden = !browserCppInput();
+    var typescript = ready && editorLanguage === 'typescript' && mode !== 'reference';
+    includeView.closest('label').hidden = !typescript && !browserCppInput();
     includeView.disabled = commandPending || (mode !== 'ready' && mode !== 'error');
   }
   function setMode(next) {
@@ -241,9 +242,9 @@ var repo = LabLibrary.repo;
     byId('restartButton').style.display = 'inline-flex';
     byId('restartButton').disabled = !executing;
     byId('editButton').style.display = 'inline-flex';
-    var canFocusCppEditor = cppPilot && (next === 'ready' || next === 'error');
+    var canFocusEditor = (cppPilot || dependencyPreview) && (next === 'ready' || next === 'error');
     byId('editButton').disabled =
-      !canFocusCppEditor && !executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none');
+      !canFocusEditor && !executing && next !== 'reference' && !(next === 'error' && editor.style.display === 'none');
     byId('editorMode').textContent =
       executing || next === 'reference' ? t.viewing : dependencyPreview ? t.dependencies : t.editing;
     syncEmptyStates();
@@ -489,14 +490,39 @@ var repo = LabLibrary.repo;
     highlightedCodePanel.setAttribute('aria-label', executionCodeLabel);
   }
 
+  function showDependencyPreview(source) {
+    if (source === editor.value) {
+      status.textContent = t.noDependencies;
+      return;
+    }
+    dependencyPreview = source;
+    editor.style.display = 'none';
+    highlightedCodePanel.style.display = 'block';
+    highlightedCodePanel.setAttribute('aria-label', t.dependencyCode);
+    renderLabCode(source, editorLanguage);
+    highlightedCodePanel.scrollTo(0, 0);
+    setMode('ready');
+    updateEditor();
+  }
+
   async function toggleDependencyPreview() {
     if (commandPending || (mode !== 'ready' && mode !== 'error')) return;
     closeDependencyPreview();
     clearProblem();
     setMode('ready');
     updateEditor();
+    if (!includeView.checked) return;
+    if (editorLanguage === 'typescript') {
+      try {
+        const view = LabQuickJS.typescriptDependencyView(invisibleCode(), editor.value, typedSources);
+        showDependencyPreview(view.source);
+      } catch (error) {
+        showProblem(error.message, false);
+      }
+      return;
+    }
     const input = browserCppInput();
-    if (!input?.debugDependencies) return;
+    if (!input) return;
 
     const request = {};
     dependencyPreviewRequest = request;
@@ -505,18 +531,7 @@ var repo = LabLibrary.repo;
     try {
       const { debugSource } = await preparation.promise;
       if (dependencyPreviewRequest !== request || commandPending || !matchesCppPreparation(input)) return;
-      if (debugSource.source === editor.value) {
-        status.textContent = t.noDependencies;
-        return;
-      }
-      dependencyPreview = debugSource.source;
-      editor.style.display = 'none';
-      highlightedCodePanel.style.display = 'block';
-      highlightedCodePanel.setAttribute('aria-label', t.dependencyCode);
-      renderLabCode(dependencyPreview, editorLanguage);
-      highlightedCodePanel.scrollTo(0, 0);
-      setMode('ready');
-      updateEditor();
+      showDependencyPreview(debugSource.source);
     } catch (error) {
       if (dependencyPreviewRequest === request && !commandPending && matchesCppPreparation(input)) {
         showProblem(error.message, false);
@@ -580,6 +595,7 @@ var repo = LabLibrary.repo;
           if (diagnostics.length) {
             var diagnostic = diagnostics.find(function (item) { return item.line; }) || diagnostics[0];
             var sourceLocation = diagnostic.line ? diagnostic.line + ':' + diagnostic.column + ' · ' : '';
+            closeDependencyPreview();
             if (!editor.getClientRects().length) editButton();
             showProblem(
               (es ? 'Error de tipos ' : 'Type error ') +
@@ -629,8 +645,10 @@ var repo = LabLibrary.repo;
           }
         } else {
           var prefix = invisibleCode();
+          var dependencies = editorLanguage === 'typescript' && includeView.checked
+            ? LabQuickJS.typescriptDependencyView(prefix, editor.value, typedSources) : undefined;
           quickSession = await LabQuickJS.createSession(
-            prefix + editor.value, prefix.length, initialize, drawLabScope, editorLanguage,
+            prefix + editor.value, prefix.length, initialize, drawLabScope, editorLanguage, dependencies,
           );
         }
         closeDependencyPreview();
@@ -668,7 +686,7 @@ var repo = LabLibrary.repo;
           } else if (!contractError) renderLabCode(code, editorLanguage);
           if (event.error && !contractError) showError(event.error.message || String(event.error));
         } else {
-          var offset = cppPilot ? 0 : invisibleCode().length;
+          var offset = cppPilot || quickSession.source ? 0 : invisibleCode().length;
           renderLabCode(code, editorLanguage, {
             start: event.point.start - offset,
             end: event.point.end - offset,
@@ -1067,7 +1085,8 @@ var repo = LabLibrary.repo;
     lines[index] = currentInputs[next].line;
     editor.value = lines.join('\n');
     currentInput = next;
-    updateEditor();
+    if (dependencyPreview) toggleDependencyPreview();
+    else updateEditor();
   });
   select.addEventListener('click', function () {
     LabCatalog.open();

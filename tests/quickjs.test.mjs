@@ -179,6 +179,30 @@ test('TypeScript keeps checkpoints on the typed editor source', async () => {
   }
 });
 
+test('the TypeScript dependency view finds nested calls and respects editor bindings', () => {
+  const quick = Function(
+    fs.readFileSync('dist/assets/js/algorithms/quickjs.js', 'utf8') + '\nreturn LabQuickJS;',
+  )();
+  const prefix = [
+    'function __debug_leaf(x) { return x + 1; }',
+    'function leaf(x) { return __debug_leaf(x); }',
+    'function __debug_twice(x) { return leaf(leaf(x)); }',
+    'function twice(x) { return __debug_twice(x); }',
+  ].join('\n');
+  const definitions = {
+    leaf: { definition: 'function leaf(x: number): number { return x + 1; }' },
+    twice: { definition: 'function twice(x: number): number { return leaf(leaf(x)); }' },
+  };
+  const source = 'const result = twice(1) + twice(2);';
+  const view = quick.typescriptDependencyView(prefix, source, definitions);
+  assert.equal(view.source, [definitions.leaf.definition, definitions.twice.definition, source].join('\n\n'));
+  const start = prefix.indexOf('return x + 1;');
+  const statement = view.regions[0].project({ start, end: start + 'return x + 1;'.length });
+  assert.equal(view.source.slice(statement.start, statement.end), 'return x + 1;');
+  const local = 'function twice(x: number) { return x * 2; }\n' + source;
+  assert.equal(quick.typescriptDependencyView(prefix, local, definitions).source, local);
+});
+
 test('contracts can read sequences without changing metrics, trace, output, or checkpoints', async () => {
   const panels = new Map();
   const document = {
