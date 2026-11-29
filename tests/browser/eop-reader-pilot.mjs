@@ -203,7 +203,10 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await page.goto(new URL('/interactive-eop/?page=26&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.getByRole('group', { name: 'Algorithms on this page' }).count(), 0);
     await page.getByRole('button', { name: 'View code' }).click();
-    await page.getByRole('button', { name: '2.3 · convergent_point_guarded' }).waitFor();
+    await page.getByRole('button', { name: 'Show all algorithms on this page' }).click();
+    const pageAlgorithms = page.getByRole('dialog', { name: 'Algorithms on this page' });
+    await pageAlgorithms.getByRole('button', { name: '2.3 · convergent_point_guarded' }).waitFor();
+    await pageAlgorithms.getByRole('button', { name: 'Close algorithm list' }).click();
     assert.equal(await picker.inputValue(), '26');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByRole('button', { name: 'View PDF' }).click();
@@ -497,6 +500,59 @@ test('mobile switching shows one full-width panel and preserves the PDF and the 
     assert.equal(await page.locator('.reader-views').isVisible(), false);
     assert.equal(await book.isVisible(), false);
     assert.equal((await analyzer.boundingBox()).width, 844);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the mobile page selector shows one line and opens the complete list when needed', async () => {
+  const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true });
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=ts&cpp=manual', base).href);
+    await page.getByRole('button', { name: 'Ver código' }).tap();
+    const row = page.locator('#book-examples');
+    const more = row.getByRole('button', { name: 'Ver todos los algoritmos de la página' });
+    const dialog = page.getByRole('dialog', { name: 'Algoritmos de la página' });
+    const allEntries = row.locator('[data-entry]');
+    const visibleEntries = row.locator('[data-entry]:not([hidden])');
+    await more.waitFor();
+    const narrowCount = await visibleEntries.count();
+    assert.ok(narrowCount > 0 && narrowCount < await allEntries.count());
+    assert.equal(await row.locator('[data-entry="some"]').isVisible(), false);
+    assert.equal(await row.evaluate(element => {
+      const buttons = [...element.querySelectorAll('button:not([hidden])')];
+      return new Set(buttons.map(button => button.getBoundingClientRect().top)).size === 1 &&
+        element.scrollWidth <= element.clientWidth;
+    }), true);
+
+    await more.tap();
+    await dialog.waitFor();
+    assert.deepEqual(
+      await dialog.locator('[data-entry]').allTextContents(),
+      await allEntries.allTextContents(),
+    );
+    await dialog.getByRole('button', { name: 'some', exact: true }).tap();
+    await dialog.waitFor({ state: 'hidden' });
+    await row.getByRole('button', { name: 'some', exact: true, pressed: true }).waitFor();
+    const lab = page.frameLocator('#book-lab');
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^some$/ }).waitFor({ state: 'attached' });
+    assert.equal(await page.locator('#book-page').inputValue(), '95');
+
+    await page.setViewportSize({ width: 700, height: 844 });
+    await page.waitForFunction(count =>
+      document.querySelectorAll('#book-examples [data-entry]:not([hidden])').length > count, narrowCount);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await more.waitFor({ state: 'hidden' });
+    assert.equal(await visibleEntries.count(), await allEntries.count());
+
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.getByRole('button', { name: 'Ver PDF' }).tap();
+    await enterPage(page.locator('#book-page'), '200');
+    await page.getByRole('button', { name: 'Ver código' }).tap();
+    await row.getByRole('button', { name: 'merge_n_with_buffer', exact: true }).waitFor();
+    assert.equal(await more.isVisible(), false);
   } finally {
     await browser.close();
   }
