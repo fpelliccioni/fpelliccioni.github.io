@@ -1045,10 +1045,12 @@ var repo = LabLibrary.repo;
   implementationSwitch.addEventListener('click', event => {
     var button = event.target.closest('button[data-implementation]');
     if (!button || button.disabled || !currentExample || commandPending) return;
+    var focusEditor = event.pointerType !== 'touch' && !matchMedia('(pointer: coarse)').matches;
+    if (!focusEditor) editor.blur();
     var implementation = button.dataset.implementation;
     if ((implementation === 'cpp') === cppPilot) return;
-    if (sourceDirty) LabCatalog.open();
-    chooseAlgorithm(currentExample, false, implementation);
+    if (sourceDirty) LabCatalog.open(focusEditor);
+    chooseAlgorithm(currentExample, false, implementation, focusEditor);
   });
   testInput.addEventListener('change', () => {
     if (commandPending || mode !== 'ready') {
@@ -1119,11 +1121,11 @@ var repo = LabLibrary.repo;
     editor.scrollTop = line * parseFloat(getComputedStyle(editor).lineHeight);
   }
 
-  async function chooseAlgorithm(name, confirmed, implementation = preferredImplementation) {
+  async function chooseAlgorithm(name, confirmed, implementation = preferredImplementation, focusEditor = true) {
     if (commandPending) return false;
     if (sourceDirty && !confirmed) {
       LabCatalog.confirmReplacement(name, function () {
-        return chooseAlgorithm(name, true, implementation);
+        return chooseAlgorithm(name, true, implementation, focusEditor);
       });
       return false;
     }
@@ -1144,7 +1146,7 @@ var repo = LabLibrary.repo;
       syncEmptyStates();
       updateEditor();
       history.replaceState(null, '', exampleUrl(name));
-      editor.focus();
+      if (focusEditor) editor.focus();
     } catch (error) {
       showProblem(error.message, false);
       return false;
