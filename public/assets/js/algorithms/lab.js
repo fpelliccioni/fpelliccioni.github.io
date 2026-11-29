@@ -60,7 +60,6 @@ var repo = LabLibrary.repo;
   var implementationSwitch = document.querySelector('.implementation-switch');
   var implementationButtons = implementationSwitch.querySelectorAll('button');
   var embeddedInBook = params.get('embed') === 'book';
-  if (embeddedInBook) document.body.classList.add('book-embedded-lab');
   var editor = document.getElementById('codeArea');
   var editorSyntax = document.createElement('pre');
   editorSyntax.id = 'editorSyntax';

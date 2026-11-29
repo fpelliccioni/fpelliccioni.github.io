@@ -18,6 +18,11 @@ https://www.boost.org/LICENSE_1_0.txt
     <link rel="alternate" hreflang="es" href="https://componentsprogramming.com/algoritmos/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0c1118" />
+    <script>
+      if (new URLSearchParams(location.search).get('embed') === 'book') {
+        document.documentElement.classList.add('book-embedded-lab');
+      }
+    </script>
     <link rel="stylesheet" href="/assets/css/algorithms/styles/monokai-sublime.css" />
     <link rel="stylesheet" href="/assets/css/algorithms/lab.css" />
     <script src="/assets/js/algorithms/highlight.pack.js"></script>
