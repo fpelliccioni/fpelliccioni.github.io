@@ -17,6 +17,5 @@ DistanceType<IteratorType<W>> size(W const& x) {
     return end(x) - begin(x);
 }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 DistanceType<I> size(counted_range<I> const& x) { return x.n; }

@@ -1,5 +1,4 @@
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 lab::pair<I, DistanceType<I>> find_n(I f, DistanceType<I> n,
                                 ValueType<I> const& x) {
     // Precondition: $\property{readable\_weak\_range}(f, n)$

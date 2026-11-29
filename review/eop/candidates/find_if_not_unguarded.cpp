@@ -1,5 +1,4 @@
-template<typename I, typename P>
-    requires Readable<I> && Iterator<I> && UnaryPredicate<P, ValueType<I>>
+template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>
 I find_if_not_unguarded(I f, P p) {
     // Let $l$ be the end of the implied range starting with $f$
     // Precondition:

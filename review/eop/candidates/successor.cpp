@@ -16,8 +16,7 @@ list_iterator<T> successor(list_iterator<T> const& i) {
     return list_iterator<T>(source(i.p).forward_link);
 }
 
-template<typename I>
-    requires Iterator<I>
+template<Iterator I>
 underlying_iterator<I> successor(underlying_iterator<I> const& x) {
   return successor(x.i);
 }

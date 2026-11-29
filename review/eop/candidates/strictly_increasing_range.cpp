@@ -1,5 +1,4 @@
-template<typename I, typename R>
-    requires Readable<I> && Iterator<I> && Relation<R, ValueType<I>>
+template<ReadableIterator I, Relation<ValueType<I>> R>
 bool strictly_increasing_range(I f, I l, R r) {
     // Precondition:
     // $\func{readable\_bounded\_range}(f, l) \wedge \func{weak\_ordering}(r)$

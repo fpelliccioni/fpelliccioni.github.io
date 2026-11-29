@@ -1,5 +1,5 @@
-template<typename I, typename Op, typename F>
-    requires Iterator<I> && BinaryOperation<Op> && UnaryFunction<F> && SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
+template<Iterator I, typename Op, typename F>
+    requires BinaryOperation<Op> && UnaryFunction<F> && SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
 Domain<Op> reduce_nonzeroes(I f, I l,
                             Op op, F fun, Domain<Op> const& z) {
     // Precondition: $\property{bounded\_range}(f, l)$

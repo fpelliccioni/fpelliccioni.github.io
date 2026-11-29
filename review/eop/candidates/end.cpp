@@ -10,12 +10,10 @@ const pointer(T) end(array_k<k, T> const& x) {
     return begin(x) + k;
 }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 I end(bounded_range<I> const& x) { return x.l; }
 
-template<typename I>
-    requires Readable<I> && Iterator<I>
+template<ReadableIterator I>
 I end(counted_range<I> const& x) { return x.f + x.n; }
 
 template<typename S>

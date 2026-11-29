@@ -10,8 +10,7 @@ T& deref(list_iterator<T> i) {
     return sink(i.p).value;
 }
 
-template<typename i>
-    requires Iterator<i>
+template<Iterator i>
 UnderlyingType<ValueType<i>>& deref(underlying_iterator<i>& x) {
   return underlying_ref(deref(x.i));
 }

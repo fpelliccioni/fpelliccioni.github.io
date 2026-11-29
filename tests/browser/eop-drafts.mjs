@@ -106,6 +106,33 @@ test('a generated C++ run exercises the draft with the TypeScript sample input',
   }
 });
 
+test('both count_if overloads work with constrained template parameters', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL('/algorithms/?draft=count_if', base).href);
+    const start = page.locator('#startButton:enabled');
+    const step = page.locator('#stepButton');
+    const error = page.locator('#loadError');
+    await start.waitFor();
+    const source = await page.locator('#codeArea').inputValue();
+    assert.match(source, /^template<ReadableIterator I, UnaryPredicate<ValueType<I>> P, Iterator J>\nJ count_if/m);
+    assert.match(source, /^template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nDistanceType<I> count_if/m);
+    await start.click();
+    await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
+    for (let i = 0; i < 65 && await step.isEnabled(); ++i) {
+      await step.click();
+      await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    assert.equal(await step.isEnabled(), false);
+    await page.locator('svg [data-copy-value="count"]').getByText('3', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => iterators_int.advanced.index), 3);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('interactive EoP shows candidates by default and keeps partial generated runs visible', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {

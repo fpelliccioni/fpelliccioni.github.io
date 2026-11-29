@@ -1,5 +1,5 @@
-template<typename I0, typename I1, typename R>
-    requires Readable<I0> && Iterator<I0> && Readable<I1> && Iterator<I1> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<I1>>
+template<ReadableIterator I0, ReadableIterator I1, Relation<ValueType<I0>> R>
+    requires SameAs<ValueType<I0>, ValueType<I1>>
 lab::pair<I0, I1> find_mismatch(I0 f0, I0 l0, I1 f1, I1 l1, R r)
     pre(readable_bounded_range(f0, l0))
     pre(readable_bounded_range(f1, l1)) {

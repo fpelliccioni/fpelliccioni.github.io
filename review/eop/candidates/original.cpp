@@ -1,5 +1,4 @@
-template<typename I>
-    requires Iterator<I>
+template<Iterator I>
 I original(underlying_iterator<I> const& x) {
     return x.i;
 }

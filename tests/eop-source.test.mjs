@@ -49,11 +49,11 @@ bool empty(int x) { return x == 0; }
   const code = normalizeDefinition(explicit);
   assert.match(
     code,
-    /requires Readable<I> && Iterator<I> && UnaryPredicate<P, ValueType<I>> && Iterator<J>/,
+    /template<ReadableIterator I, UnaryPredicate<ValueType<I>> P, Iterator J>\nJ count_if/,
   );
   assert.match(code, /P const& p, J j\)\n    pre\(readable_bounded_range\(f, l\)\) \{/);
   assert.match(code, /\/\/ Precondition: successor\(j\) is defined for each match\./);
   const defaultCode = normalizeDefinition(defaulted);
-  assert.match(defaultCode, /\(Arity<P> == 1\)/);
+  assert.match(defaultCode, /template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\n    requires \(Arity<P> == 1\)/);
   assert.match(defaultCode, /return count_if\(f, l, p, DistanceType<I>\(0\)\);/);
 });

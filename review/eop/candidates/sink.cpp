@@ -28,8 +28,7 @@ T& sink(tree_coordinate<T> c) {
     return sink(c.ptr).value;
 }
 
-template<typename I>
-    requires Iterator<I>
+template<Iterator I>
 UnderlyingType<ValueType<I>>& sink(underlying_iterator<I>& x) {
   return underlying_ref(sink(x.i));
 }

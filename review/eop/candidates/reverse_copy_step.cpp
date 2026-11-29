@@ -1,5 +1,5 @@
-template<typename I, typename O>
-    requires Readable<I> && BidirectionalIterator<I> && Writable<O> && Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
+template<ReadableBidirectionalIterator I, typename O>
+    requires Writable<O> && Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 void reverse_copy_step(I& l_i, O& f_o) {
     // Precondition: $\func{source}(\func{predecessor}(l_i))$ and
     //               $\func{sink}(f_o)$ are defined
