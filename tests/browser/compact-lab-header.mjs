@@ -105,6 +105,33 @@ test('touching a language button does not focus a text field in the mobile lab',
   }
 });
 
+test('the mobile algorithm catalog leaves the search field unfocused until tapped', async () => {
+  const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    for (const [path, openSelector, searchLabel] of [
+      ['/algoritmos/?snippet=all', '#exampleSelect', 'Buscar por nombre o categoría'],
+      ['/eop-interactivo/', '#book-open-algorithms', 'Buscar por nombre'],
+    ]) {
+      await page.goto(new URL(path, base).href);
+      await page.locator(openSelector).tap();
+      const catalog = page.getByRole('dialog', { name: 'Catálogo de algoritmos' });
+      const close = catalog.getByRole('button', { name: 'Cerrar catálogo' });
+      const search = catalog.getByRole('searchbox', { name: searchLabel });
+      await catalog.waitFor();
+      assert.equal(await close.evaluate(button => button === document.activeElement), true);
+      await search.tap();
+      assert.equal(await search.evaluate(input => input === document.activeElement), true);
+      await close.tap();
+      await catalog.waitFor({ state: 'hidden' });
+      await page.locator(openSelector).tap();
+      assert.equal(await close.evaluate(button => button === document.activeElement), true);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the mobile book embeds the compact lab while its initialization script is still loading', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {

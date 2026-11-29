@@ -121,11 +121,11 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
         <div class="catalog-heading">
           <h2 id="book-algorithms-title">{es ? 'Catálogo de algoritmos' : 'Algorithm catalog'}</h2>
           <form method="dialog">
-            <button class="catalog-close" aria-label={es ? 'Cerrar catálogo' : 'Close catalog'}>×</button>
+            <button class="catalog-close" aria-label={es ? 'Cerrar catálogo' : 'Close catalog'} autofocus>×</button>
           </form>
         </div>
         <label class="catalog-search-label" for="book-algorithm">{es ? 'Buscar por nombre' : 'Search by name'}</label>
-        <input class="catalog-search" id="book-algorithm" type="search" placeholder="lower_bound" autocomplete="off" autofocus />
+        <input class="catalog-search" id="book-algorithm" type="search" placeholder="lower_bound" autocomplete="off" />
         <p class="catalog-count" id="book-nav-count" role="status"></p>
         <ul class="catalog-results" id="book-nav-results"></ul>
       </dialog>

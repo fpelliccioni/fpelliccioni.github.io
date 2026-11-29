@@ -85,6 +85,7 @@
   if (!standalone) {
     var close = element('button', 'catalog-close', '×');
     close.type = 'button';
+    close.autofocus = true;
     close.setAttribute('aria-label', labels.close);
     close.addEventListener('click', function () {
       host.close();
@@ -340,9 +341,8 @@
       current = name;
       render();
     },
-    open: function (focusSearch = true) {
+    open: function () {
       host.showModal();
-      if (focusSearch) search.focus();
     },
   };
   if (standalone) {
