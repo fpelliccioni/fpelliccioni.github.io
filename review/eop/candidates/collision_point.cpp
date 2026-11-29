@@ -1,7 +1,6 @@
 template<EqualityComparable T, Transformation<T> F, UnaryPredicate<T const&> P>
 T collision_point(T const& x, F f, P p) {
-    // Precondition: f is pure, the orbit has finitely many distinct states, and p marks where f is defined.
-    // Postcondition: the result is the terminal state or the collision of the two traversals.
+    // Precondition: p(x) ⇔ f(x) is defined
     if (!p(x)) return x;
     T slow = x;
     T fast = f(x);
@@ -14,4 +13,5 @@ T collision_point(T const& x, F f, P p) {
         fast = f(fast);
     }
     return fast;
+    // Postcondition: return value is terminal point or collision point
 }
