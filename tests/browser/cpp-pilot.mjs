@@ -563,7 +563,10 @@ test('C++ drawing follows the current frame, initialized declarations, and block
                 int const copied = count;
             }
         }`)
-      .replace('auto const result =', 'int marker;\n    marker = 99;\n    auto const matches ='));
+      .replace('int const data[]', 'int const S[]')
+      .replace('auto const [f, l] = rng(data);', 'int const unrelated[] = {10, 20};\n    auto const [F, l] = rng(S);')
+      .replace('auto const result = count_if(f, l, even);',
+        'int marker;\n    marker = 99;\n    auto const matches = count_if(F, l, even);'));
 
     await start.click();
     await next.waitFor({ timeout: 90000 });
@@ -581,24 +584,28 @@ test('C++ drawing follows the current frame, initialized declarations, and block
       assert.fail('Did not reach ' + instruction);
     }
 
-    await stepTo('int const data[] = {2, 3, 4, 7, 8};');
-    assert.equal(await drawn('data').count(), 0);
+    await stepTo('int const S[] = {2, 3, 4, 7, 8};');
+    assert.equal(await drawn('S').count(), 0);
     assert.deepEqual(await iterators(), []);
-    await stepTo('auto const [f, l] = rng(data);');
-    await scoped('data', 2);
+    await stepTo('auto const [F, l] = rng(S);');
+    await scoped('S', 2);
     assert.deepEqual(await iterators(), []);
     await stepTo('marker = 99;');
     assert.equal(await drawn('marker').count(), 0);
-    await stepTo('auto const matches = count_if(f, l, even);');
+    await stepTo('auto const matches = count_if(F, l, even);');
     await scoped('marker', 99);
-    assert.deepEqual(await iterators(), ['f', 'l']);
+    await scoped('unrelated', 10);
+    assert.deepEqual(await iterators(), ['F', 'l']);
     assert.equal(await drawn('matches').count(), 0);
     await stepTo('DistanceType<I> count = 0;');
     assert.deepEqual(await iterators(), ['f', 'l']);
     assert.equal(await drawn('count').count(), 0);
     assert.equal(await drawn('marker').count(), 0);
-    assert.equal(await drawn('data').count(), 0);
-    await page.locator('#sequence').getByText('8', { exact: true }).waitFor();
+    assert.equal(await drawn('unrelated').count(), 0);
+    await scoped('S', 8);
+    await drawn('S').getByText('S:', { exact: true }).waitFor();
+    assert.equal(await drawn('S').count(), 1);
+    assert.equal(await page.evaluate(() => iterators_int.f.data.name), 'S');
     assert.equal(await drawn('n').count(), 0);
 
     await stepTo('count += delta;');
@@ -618,7 +625,7 @@ test('C++ drawing follows the current frame, initialized declarations, and block
     }
     await scoped('matches', 3);
     await scoped('marker', 99);
-    await scoped('data', 8);
+    await scoped('S', 8);
     assert.equal(await drawn('count').count(), 0);
     assert.equal(await page.locator('#loadError').isVisible(), false);
   } finally {
