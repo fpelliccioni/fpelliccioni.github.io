@@ -469,17 +469,29 @@ button.primary {
   display: block;
   white-space: pre;
 }
-#codeHighlight .hljs {
-  background: none;
-}
+.editor-content .token.keyword { color: #ff87b3; }
+.editor-content .token.class-name,
+.editor-content .token.type-name,
+.editor-content .token.builtin { color: #80dcff; }
+.editor-content .token.template-parameter { color: #afd5ee; }
+.editor-content .token.function { color: #b5ef86; }
+.editor-content .token.contract { color: #ffbf85; }
+.editor-content .token.string,
+.editor-content .token.char,
+.editor-content .token.regex,
+.editor-content .token.raw-string,
+.editor-content .token.template-string { color: #ffe28c; }
+.editor-content .token.number,
+.editor-content .token.boolean,
+.editor-content .token.constant { color: #c6a2ff; }
+.editor-content .token.comment { color: #93a9bd; }
+.editor-content .token.operator,
+.editor-content .token.punctuation { color: #a5bbd2; }
 #codeHighlight mark {
   background: #b1ed802e;
   color: inherit;
   border-bottom: 2px solid var(--accent);
   border-radius: 2px;
-}
-#codeHighlight mark span {
-  color: inherit;
 }
 .editor-footer {
   display: flex;

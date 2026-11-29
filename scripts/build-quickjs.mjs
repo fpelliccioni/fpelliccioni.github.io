@@ -23,6 +23,17 @@ await cp(draftDirectory, siteRoot + '/assets/books/eop-drafts', { recursive: tru
 const precompiledDrafts = await precompileEopCpp(draftDirectory, siteRoot);
 
 await build({
+  entryPoints: ['src/lab/syntax.js'],
+  outfile: output + '/syntax.js',
+  bundle: true,
+  format: 'iife',
+  globalName: 'LabSyntax',
+  platform: 'browser',
+  target: 'es2020',
+  minify: true,
+});
+
+await build({
   entryPoints: ['src/lab/quickjs.js'],
   outfile: output + '/quickjs.js',
   bundle: true,
