@@ -43,15 +43,18 @@ export function cppDependencyResolver(source, read, lookup, hints = []) {
       const directive = '@include ' + filename;
       const file = files.get(filename);
       const endLine = line + file.source.split('\n').length;
+      const start = expanded.length;
+      append(file);
+      // Map this extra newline with the dependency so the compact view keeps its line numbers.
+      expanded += '\n';
       includes.push({
-        filename, start: expanded.length, end: expanded.length + file.source.length,
+        filename, start, end: expanded.length,
         originalStart: original.length, originalEnd: original.length + directive.length,
         line, endLine,
       });
       original += directive + '\n';
-      append(file);
       expanded += '\n';
-      line = endLine;
+      line = endLine + 1;
     }
     const rootStart = expanded.length;
     append(root);

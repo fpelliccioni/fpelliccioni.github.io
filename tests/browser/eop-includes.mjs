@@ -56,7 +56,9 @@ test('the included algorithm is stepped over by default and recorded in both vie
     await checkbox.check();
     const preview = lab.locator('#codeHighlightPre[aria-label="Código con dependencias"]');
     await preview.waitFor();
-    assert.match(await debugCode.textContent(), /I find_if_not\(/);
+    const previewSource = await debugCode.textContent();
+    assert.match(previewSource, /I find_if_not\(/);
+    assert.match(previewSource, /return f;\n\}\n\ntemplate</);
     assert.doesNotMatch(await debugCode.textContent(), /@include/);
     assert.equal(await step.isVisible(), false);
     assert.equal(await editor.isVisible(), false);
@@ -73,7 +75,7 @@ test('the included algorithm is stepped over by default and recorded in both vie
     assert.equal(await editor.getAttribute('readonly'), null);
     assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
     const expanded = await run();
-    assert.match(expanded.source, /I find_if_not\(/);
+    assert.equal(expanded.source, previewSource);
     assert(expanded.stops.some((stop) => stop.startsWith('while (f != l && p(source(f)))')));
     assert(expanded.stops.length > compact.stops.length);
     assert.equal(expanded.trace, compact.trace);
