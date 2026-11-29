@@ -1049,7 +1049,7 @@ var repo = LabLibrary.repo;
     if (!focusEditor) editor.blur();
     var implementation = button.dataset.implementation;
     if ((implementation === 'cpp') === cppPilot) return;
-    if (sourceDirty) LabCatalog.open(focusEditor);
+    if (sourceDirty) LabCatalog.open();
     chooseAlgorithm(currentExample, false, implementation, focusEditor);
   });
   testInput.addEventListener('change', () => {

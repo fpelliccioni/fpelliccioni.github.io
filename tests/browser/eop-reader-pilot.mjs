@@ -304,8 +304,9 @@ test('the navigator finds algorithms by name and selects them on their page', as
     await open.click();
     assert.ok(await dialog.locator('.catalog-card').count() > 0);
     assert.equal(await dialog.locator('#book-page').count(), 0);
+    const close = dialog.getByRole('button', { name: 'Cerrar catálogo' });
+    assert.equal(await close.evaluate(button => button === document.activeElement), true);
     const search = dialog.getByRole('searchbox', { name: 'Buscar por nombre' });
-    assert.equal(await search.evaluate(input => input === document.activeElement), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await search.fill('missing-algorithm-123');
     await dialog.getByText('No se encontraron algoritmos.').waitFor();
