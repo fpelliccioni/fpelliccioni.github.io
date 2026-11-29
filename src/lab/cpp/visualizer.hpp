@@ -7,6 +7,8 @@ extern "C" {
 [[clang::import_name("begin_position")]] void begin_position();
 [[clang::import_name("end_position")]] void end_position();
 [[clang::import_name("result_at")]] void result_at(int const* position);
+[[clang::import_name("result_boolean")]] void result_boolean(bool value);
+[[clang::import_name("integer_variable")]] void integer_variable(char const* name, int value);
 [[clang::import_name("compare")]] void compare(int const* f, int const* l);
 [[clang::import_name("read")]] void read(int const* position);
 [[clang::import_name("advance")]] void advance(int const* position);
@@ -97,3 +99,6 @@ concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
 
 template<typename P, typename T>
 concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };
+
+template<typename Proc, typename T>
+concept UnaryProcedure = requires(Proc proc, T value) { proc(value); };

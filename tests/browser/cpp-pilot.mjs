@@ -94,19 +94,13 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(new URL(page.url()).searchParams.get('impl'), 'cpp');
 
     const examples = page.locator('#book-examples');
-    for (const name of ['find', 'find_not']) {
+    for (const name of ['find', 'find_not', 'for_each']) {
       await examples.getByRole('button', { name, exact: true }).click();
       await lab.locator('#currentAlgorithm').filter({ hasText: new RegExp('^' + name + '$') }).waitFor({ state: 'attached' });
       await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
-      assert.match(await lab.locator('#codeArea').inputValue(), new RegExp('I ' + name + '\\('));
+      assert.match(await lab.locator('#codeArea').inputValue(), new RegExp('(?:I|Proc) ' + name + '\\('));
       assert.match(await lab.locator('#codeArea').inputValue(), /pre\(readable_bounded_range/);
     }
-    await examples.getByRole('button', { name: 'for_each', exact: true }).click();
-    await lab.locator('#currentAlgorithm').filter({ hasText: /^for_each$/ }).waitFor({ state: 'attached' });
-    const fallback = languages.getByRole('button', { name: 'C++', exact: true });
-    await fallback.waitFor();
-    assert.equal(await fallback.isDisabled(), true);
-    assert.match(await lab.locator('#codeArea').inputValue(), /function for_each</);
     await examples.getByRole('button', { name: 'find_if', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.equal(await page.locator('#book-page').inputValue(), '94');
@@ -116,6 +110,12 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
     assert.equal(new URL(page.url()).searchParams.get('snippet'), 'find_if');
 
     await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await examples.getByRole('button', { name: 'count_if', exact: true }).click();
+    await lab.locator('#currentAlgorithm').filter({ hasText: /^count_if$/ }).waitFor({ state: 'attached' });
+    const fallback = languages.getByRole('button', { name: 'C++', exact: true });
+    await fallback.waitFor();
+    assert.equal(await fallback.isDisabled(), true);
+    assert.match(await lab.locator('#codeArea').inputValue(), /function count_if</);
     await examples.getByRole('button', { name: 'find_if_not', exact: true }).click();
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     assert.match(await lab.locator('#codeArea').inputValue(), /I find_if_not\(I const first, I const l, P const p\)/);
@@ -286,6 +286,99 @@ test('value searches check the range and first matching position in the C++ lab'
     await run();
     assert.match(await error.innerText(), /Postcondición incumplida/);
     assert.match(await mark.textContent(), /^post\(r: contracts::all_of/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('a C++ quantifier opens in the book and checks the boolean from edited code', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp', base).href);
+    const lab = page.frameLocator('#book-lab');
+    await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
+    await lab.locator('#startButton:enabled').waitFor();
+    assert.match(await lab.locator('#codeArea').inputValue(), /bool all\(I const f, I const l, P const p\)/);
+    const selectedSource = await lab.locator('#codeArea').evaluate(editor => editor.value.slice(editor.selectionStart));
+    assert.match(selectedSource, /^template[^]*?bool all\(/);
+    assert.doesNotMatch(selectedSource, /^template[^]*?I find_if_not\(/);
+    assert.equal(await page.locator('#book-page').inputValue(), '95');
+
+    await page.goto(new URL('/algoritmos/?snippet=all&impl=cpp', base).href);
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const error = page.locator('#loadError');
+    const step = page.locator('#stepButton');
+    await start.waitFor();
+    const original = await editor.inputValue();
+
+    async function run(source) {
+      await editor.fill(source);
+      await start.click();
+      await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+      for (let i = 0; i < 24 && await step.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+      }
+    }
+
+    const mixed = original.replace('{2, 4, 6}', '{2, 3, 4}');
+    await run(mixed);
+    assert.equal(await error.isVisible(), false);
+    await page.locator('svg [data-copy-value="result"]').getByText('false', { exact: true }).waitFor();
+    const log = await page.locator('#hg-right-b-b-data').inputValue();
+    assert.equal((log.match(/even\(/g) ?? []).length, 2);
+    assert.match(log, /even\(3\) = false/);
+
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await run(mixed.replace('all(f, l, even)', 'all(f, f, even)'));
+    assert.equal(await error.isVisible(), false);
+    await page.locator('svg [data-copy-value="result"]').getByText('true', { exact: true }).waitFor();
+    assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /even\(/);
+
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await run(mixed.replace('return l == find_if_not(f, l, p);', 'return true;'));
+    assert.match(await error.innerText(), /Postcondición incumplida/);
+    assert.match(await page.locator('#codeHighlight mark').textContent(), /^post\(r: r == contracts::all_of/);
+    assert.doesNotMatch(await page.locator('#hg-right-b-b-data').inputValue(), /even\(/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ for_each returns an accumulated procedure and can run edited input', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL('/algoritmos/?snippet=for_each&impl=cpp', base).href);
+    const editor = page.locator('#codeArea');
+    const start = page.locator('#startButton:enabled');
+    const step = page.locator('#stepButton');
+    const error = page.locator('#loadError');
+    await start.waitFor();
+    const original = await editor.inputValue();
+    assert.match(original, /requires Readable<I> && UnaryProcedure<Proc, ValueType<I>>/);
+    assert.match(original, /pre\(readable_bounded_range\(f, l\)\)/);
+    const cases = [
+      [original, 12, 20],
+      [original.replace('total += value;', 'total = 10 * total + value;'), 246, 2468],
+    ];
+    for (const [source, total, reused] of cases) {
+      await editor.fill(source);
+      await start.click();
+      await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 90000 });
+      for (let i = 0; i < 24 && await step.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await page.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+      }
+      assert.equal(await error.isVisible(), false);
+      for (const [name, value] of [['total', total], ['after_reuse', reused]]) {
+        await page.locator('svg [data-copy-value="' + name + '"]').getByText(String(value), { exact: true }).waitFor();
+      }
+      assert.equal(await page.locator('#hg-right-y').innerText(), '');
+      await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    }
   } finally {
     await browser.close();
   }

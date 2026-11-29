@@ -83,3 +83,46 @@ test('the C++ pilot suspends before reads and advances and cancels a paused run'
     await session.close();
   }
 });
+
+test('C++ quantifiers return booleans and record only the algorithm predicate calls', async () => {
+  const { sourceFor, entryOffset, createSession } = Function(
+    fs.readFileSync('dist/assets/js/algorithms/cpp-pilot.js', 'utf8') + '\nreturn LabCppPilot;',
+  )();
+  const cases = [
+    ['all', 'find_if_not', [2, 4, 6]],
+    ['none', 'find_if', [1, 3, 5]],
+    ['not_all', 'all', [2, 3]],
+    ['some', 'none', [1, 2]],
+  ];
+  for (const [name, dependency, expectedCalls] of cases) {
+    const source = sourceFor(name);
+    assert.ok(source.indexOf('bool ' + name + '(') > entryOffset(name));
+    assert.ok(source.indexOf(dependency + '(') < entryOffset(name));
+    const calls = [];
+    let drawing;
+    const operations = {
+      sequence_internal: data => data.properties,
+      begin: () => ({ index: 0 }),
+      end: data => ({ index: data.length }),
+      equal() {},
+      source() {},
+      successor: it => ({ index: it.index + 1 }),
+      log_predicate_call_internal: (_, value) => calls.push(value),
+    };
+    const session = await createSession(name, adapter => {
+      for (const [key, operation] of Object.entries(operations)) adapter.setProperty(null, key, operation);
+    }, scope => { drawing = scope.properties; });
+
+    try {
+      for (let step = 0; step < 30; ++step) {
+        const event = await session.next();
+        assert.ifError(event.error);
+        if (event.done) break;
+      }
+      assert.equal(drawing.result, true, name);
+      assert.deepEqual(calls, expectedCalls, name);
+    } finally {
+      await session.close();
+    }
+  }
+});
