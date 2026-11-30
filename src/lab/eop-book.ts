@@ -70,7 +70,6 @@ const pilotPages: Partial<Record<number, BookExample[]>> = {
   ],
   17: [{ label: '2.1 · 32-bit addition', es: '2.1 · Suma de 32 bits', example: 'addition_defined_int32' }],
   18: examples('power_unary'),
-  19: [{ label: 'distance (transformation)', es: 'distance (transformación)' }],
   21: examples('collision_point'),
   22: examples('collision_point', 'terminating'),
   23: examples('collision_point_nonterminating_orbit'),

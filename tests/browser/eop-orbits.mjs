@@ -36,9 +36,18 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
       ['collision_point', /Terminal state: 3/],
       ['terminating', /Chain terminates: true[^]*Cycle terminates: false/],
       ['collision_point_nonterminating_orbit', /Collision point: 2/],
+      ['circular', /Circular: true/],
+      ['circular_nonterminating_orbit', /Circular: false/],
       ['convergent_point', /Convergent point: 2/],
+      ['convergent_point_guarded', /Guarded convergence: 2/],
       ['connection_point', /Connection point: 1/],
       ['connection_point_nonterminating_orbit', /Connection point: 1/],
+      ['orbit_structure', /Orbit: 3, 0, 3/],
+      ['orbit_structure_nonterminating_orbit', /Orbit: 1, 2, 1/],
+      ['orbits_intersect', /Orbits intersect: true/],
+      ['orbit_reachable', /Reachable: true/],
+      ['orbit_reachable_nonempty', /Reachable after a step: false/],
+      ['power_unary', /State after 3 steps: 3/],
     ]) {
       const url = new URL('/algoritmos/', base);
       url.searchParams.set('snippet', name);
@@ -61,6 +70,71 @@ test('Elements of Programming orbit algorithms run in the lab', { timeout: 12000
     assert.match(output, /Terminal states: 2, 2/);
     assert.match(output, /Fixed point: 4/);
     assert.match(await page.locator('#loadErrorMessage').innerText(), /Precondition failed[^]*same number of steps/i);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the remaining C++ orbit examples run with their book dependencies', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const compilerRequests = [];
+    await page.route('**/cpp-toolchain/**', route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+
+    const cases = [
+      ['power_unary', { result: 3 }],
+      ['distance', { result: 3 }],
+      ['collision_point_nonterminating_orbit', { result: 2 }],
+      ['circular_nonterminating_orbit', { result: false }],
+      ['circular', { result: true }],
+      ['convergent_point', { result: 2 }],
+      ['convergent_point_guarded', { result: 2 }],
+      ['connection_point_nonterminating_orbit', { result: 1 }],
+      ['connection_point', { result: 1 }],
+      ['orbit_structure_nonterminating_orbit', { distance: 1, cycleSteps: 2, point: 1 }],
+      ['orbit_structure', { distance: 3, cycleSteps: 0, point: 3 }],
+    ];
+    async function run(lab, name, results) {
+      const step = lab.locator('#stepButton');
+      const error = lab.locator('#loadError');
+      await lab.locator('#startButton:enabled').click();
+      await step.or(error).filter({ visible: true }).first().waitFor();
+      for (let i = 0; i < 180 && !await error.isVisible() && await step.isEnabled(); ++i) {
+        await step.click();
+        await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+      }
+      assert.equal(await error.isVisible(), false, name + '\n' + await error.textContent());
+      assert.equal(await step.isEnabled(), false, name);
+      for (const [variable, value] of Object.entries(results)) {
+        await lab.locator(`svg [data-copy-value="${variable}"]`)
+          .getByText(String(value), { exact: true }).waitFor();
+      }
+    }
+
+    for (const [name, results] of cases) {
+      const url = new URL('/algoritmos/', base);
+      url.searchParams.set('snippet', name);
+      url.searchParams.set('impl', 'cpp');
+      await page.goto(url.href);
+      await page.locator('#startButton:enabled').waitFor();
+      assert.doesNotMatch(await page.locator('#codeArea').inputValue(), /@include|Domain<F>|Transformation<F>/, name);
+      await run(page, name, results);
+    }
+
+    await page.goto(new URL('/eop-interactivo/?page=27&snippet=orbit_structure&impl=cpp', base).href);
+    const book = page.frameLocator('#book-lab');
+    await book.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
+    await book.locator('#codeHighlightPre[aria-label="Código con dependencias"]').waitFor();
+    const expanded = await book.locator('#codeHighlight').textContent();
+    assert.equal((expanded.match(/OrbitDistance distance\(/g) ?? []).length, 1);
+    assert.equal((expanded.match(/T collision_point\(/g) ?? []).length, 1);
+    assert.doesNotMatch(expanded, /@include/);
+    await run(book, 'orbit_structure with dependencies', { distance: 3, cycleSteps: 0, point: 3 });
+    assert.deepEqual(compilerRequests, []);
   } finally {
     await browser.close();
   }

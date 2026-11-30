@@ -286,6 +286,15 @@ concept Transformation = requires(F f, T const& value) {
     { f(value) } -> SameAs<T>;
 };
 
+using OrbitDistance = unsigned long long;
+
+template<typename T>
+struct OrbitStructure {
+    OrbitDistance distance;
+    OrbitDistance cycleSteps;
+    T point;
+};
+
 template<typename R, typename T>
 concept Relation = requires(R r, T a, T b) { r(a, b) ? 0 : 1; };
 

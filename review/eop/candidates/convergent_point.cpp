@@ -1,7 +1,6 @@
-template<typename F>
-    requires Transformation<F>
-Domain<F> convergent_point(Domain<F> x0, Domain<F> x1, F f) {
-    // Precondition: $(\exists n \in \func{DistanceType}(F))\,n \geq 0 \wedge f^n(x0) = f^n(x1)$
+template<Regular T, Transformation<T> F>
+T convergent_point(T x0, T x1, F f) {
+    // Precondition: f^n(x0) = f^n(x1) for some n ≥ 0.
     while (x0 != x1) {
         x0 = f(x0);
         x1 = f(x1);

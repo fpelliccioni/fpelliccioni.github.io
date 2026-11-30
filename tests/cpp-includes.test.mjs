@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cppDebuggerSource, expandCppIncludes, hasCppIncludes, projectCppRange } from '../src/lab/cpp-includes.js';
+import { cppDependencyResolver } from '../src/lab/cpp-dependencies.js';
 
 test('C++ includes expand once and project checkpoints into the main source', async () => {
   const source =
@@ -54,4 +55,22 @@ test('C++ include directives ignore comments and literals and reject cycles', as
     expandCppIncludes('@include all__run.cpp', () => ''),
     /Invalid directive/,
   );
+});
+
+test('C++ resolves a missing overload from an explicit book dependency', async () => {
+  const source = 'void run() { distance(0, 3, next); }';
+  const read = (filename) => {
+    assert.equal(filename, 'distance.cpp');
+    return 'template<typename T, typename F> int distance(T x, T y, F f);';
+  };
+  const lookup = (name, hint) => hint ?? name + '.cpp';
+  const error = new Error("editor.cpp:1:14: error: no matching function for call to 'distance'");
+  const unhinted = cppDependencyResolver(source, read, lookup);
+  assert.equal(await unhinted.resolve(error, unhinted.build()), false);
+
+  const hinted = cppDependencyResolver(source, read, lookup, ['distance.cpp']);
+  assert.equal(await hinted.resolve(error, hinted.build()), true);
+  const expanded = hinted.build();
+  assert.equal(expanded.includes.length, 1);
+  assert.match(expanded.code, /int distance\([^]*void run/);
 });
