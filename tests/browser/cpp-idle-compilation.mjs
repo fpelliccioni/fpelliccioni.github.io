@@ -82,7 +82,7 @@ test('C++ waits for edits, cancels stale compilation, and retains the matching b
   }
 });
 
-test('the book compiles only the settled page and Start joins that preparation', async () => {
+test('the book compiles after scrolling settles, even with only the PDF visible', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -102,13 +102,24 @@ test('the book compiles only the settled page and Start joins that preparation',
     assert.equal(await picker.inputValue(), '94');
     await nextPage.click();
     assert.equal(await picker.inputValue(), '95');
-    await page.getByRole('button', { name: 'Ver código' }).click();
-    await start.waitFor();
+    await start.waitFor({ state: 'attached' });
+    await page.waitForTimeout(1400);
+    const stage = page.locator('#book-pdf-stage');
+    await stage.evaluate(element => { element.scrollTop += 12; });
+    await page.waitForTimeout(1400);
+    assert.equal(await picker.inputValue(), '95');
+    assert.equal(await start.isVisible(), false);
     assert.equal((await eventsOf(page, 'compile')).length, 0);
 
-    await page.waitForFunction(() => window.cppWorkerEvents.some(event => event.type === 'compile'));
-    assert.match((await eventsOf(page, 'compile'))[0].source, /bool all\(/);
+    await page.waitForFunction(() => {
+      const events = window.cppWorkerEvents;
+      const compilation = events.find(event => event.type === 'compile');
+      return compilation && events.some(event => event.type === 'terminate' && event.id === compilation.id);
+    }, undefined, { timeout: 120_000, polling: 100 });
+    const [compilation] = await eventsOf(page, 'compile');
+    assert.match(compilation.source, /bool all\(/);
     assert.equal((await eventsOf(page, 'start')).length, 0);
+    await page.getByRole('button', { name: 'Ver código' }).click();
     await start.click();
     await lab.locator('#stepButton:enabled').waitFor({ timeout: 120_000 });
     assert.equal((await eventsOf(page, 'compile')).length, 1);
