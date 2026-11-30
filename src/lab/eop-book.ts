@@ -89,8 +89,11 @@ export const pdfPage = (page: number) => page + 14;
 
 const pending = (...names: string[]): BookExample[] => names.map(label => ({ label }));
 
-// Listings and programming exercises without a matching example in the lab.
+// Book listings, exercises and projects without a matching example in the lab.
 const pendingPages: Partial<Record<number, BookExample[]>> = {
+  8: [{ label: 'Exercise 1.1 · Regularity of input/output objects', es: 'Ejercicio 1.1 · Regularidad de objetos de entrada y salida' }],
+  10: [{ label: 'Exercise 1.2 · Integer square and its bounds', es: 'Ejercicio 1.2 · Cuadrado entero y sus límites' }],
+  14: [{ label: 'Project 1.1 · Operations across distinct types', es: 'Proyecto 1.1 · Operaciones entre tipos distintos' }],
   31: pending('power_left_associated', 'power_right_associated'),
   32: pending('power_0'),
   33: pending('power_1', 'power_accumulate_0'),

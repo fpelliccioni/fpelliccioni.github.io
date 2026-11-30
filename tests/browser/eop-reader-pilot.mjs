@@ -324,6 +324,18 @@ test('the navigator finds algorithms by name and selects them on their page', as
     await dialog.getByRole('button', { name: /Pendiente.*bifurcate_compare_nonempty/ }).click();
     await page.locator('#book-notice').waitFor();
     assert.equal(await page.locator('#book-page').inputValue(), '128');
+    for (const [label, bookPage] of [
+      ['Ejercicio 1.1', '8'],
+      ['Ejercicio 1.2', '10'],
+      ['Proyecto 1.1', '14'],
+    ]) {
+      await open.click();
+      await search.fill(label);
+      await dialog.getByRole('button', { name: new RegExp(`Pendiente.*${label}`) }).click();
+      await page.getByRole('button', { name: new RegExp(`^${label}.*Pendiente`), pressed: true }).waitFor();
+      assert.equal(await page.locator('#book-page').inputValue(), bookPage);
+      await page.locator('#book-notice').waitFor();
+    }
     await open.click();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
