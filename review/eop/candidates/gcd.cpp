@@ -1,5 +1,4 @@
-template<typename T>
-    requires EuclideanSemiring<T>
+template<EuclideanSemiring T>
 T gcd(T a, T b) {
     // Precondition: $\neg(a = 0 \wedge b = 0)$
     while (true) {

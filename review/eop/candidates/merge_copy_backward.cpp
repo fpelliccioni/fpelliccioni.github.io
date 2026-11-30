@@ -1,5 +1,5 @@
-template<ReadableBidirectionalIterator I0, ReadableBidirectionalIterator I1, typename O, typename R>
-    requires Writable<O> && BidirectionalIterator<O> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>>
+template<ReadableBidirectionalIterator I0, ReadableBidirectionalIterator I1, Writable O, typename R>
+    requires BidirectionalIterator<O> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>>
 O merge_copy_backward(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O l_o,
                       R r) {
     // Precondition: in addition to that for $\func{combine\_copy\_backward}$:

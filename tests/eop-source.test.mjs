@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeDefinition, readHeader } from '../scripts/eop-source.mjs';
+import { constrainTypeParameters, normalizeDefinition, readHeader } from '../scripts/eop-source.mjs';
 
 test('the source import keeps overloads, checks and untranslatable requirements', () => {
   const fixture = String.raw`// Copyright (c) 2009 Alexander Stepanov and Paul McJones
@@ -73,4 +73,27 @@ test('the source import modernizes local aliases and preserves the EoP pair name
   assert.match(code, /using Result = pair<N, T>;/);
   assert.match(code, /\/\/ typedef QuotientType\(T\) N;/);
   assert.match(code, /return pair<N, T>\(N\(0\), a\);/);
+});
+
+test('concept applications become constrained type parameters in their original order', () => {
+  const examples = [
+    ['template<typename T>\n    requires ArchimedeanMonoid<T>\n', 'template<ArchimedeanMonoid T>\n'],
+    [
+      'template<class T, typename P>\n    requires Regular<T> && UnaryPredicate<P, T>\n',
+      'template<Regular T, UnaryPredicate<T> P>\n',
+    ],
+    [
+      'template<typename T, typename U>\n    requires Regular<T> && Constructible<T, U>\n',
+      'template<Regular T, typename U>\n    requires Constructible<T, U>\n',
+    ],
+    [
+      'template<typename T, Regular U>\n    requires Regular<T>\n',
+      'template<typename T, Regular U>\n    requires Regular<T>\n',
+    ],
+    [
+      'template<typename T>\n    requires Regular<T> || Integer<T>\n',
+      'template<typename T>\n    requires Regular<T> || Integer<T>\n',
+    ],
+  ];
+  for (const [source, expected] of examples) assert.equal(constrainTypeParameters(source), expected);
 });

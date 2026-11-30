@@ -1,11 +1,9 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 stree_coordinate<T> right_successor(stree_coordinate<T> c) {
     return source(c.ptr).right_successor_link;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 tree_coordinate<T> right_successor(tree_coordinate<T> c) {
     return source(c.ptr).right_successor_link;
 }

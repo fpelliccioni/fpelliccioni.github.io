@@ -1,7 +1,6 @@
 // Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
-template<typename T>
-    requires HalvableMonoid<T>
+template<HalvableMonoid T>
 T remainder_nonnegative_iterative(T a, T b)
     pre(a >= 0 && b > 0) {
     if (a < b) return a;

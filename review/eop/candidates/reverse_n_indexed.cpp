@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && IndexedIterator<I>
+template<Mutable I>
+    requires IndexedIterator<I>
 void reverse_n_indexed(I f, DistanceType<I> n) {
     // Precondition: $\property{mutable\_counted\_range}(f, n)$
     DistanceType<I> i(0);

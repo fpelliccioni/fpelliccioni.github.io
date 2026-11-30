@@ -1,5 +1,5 @@
-template<typename I, typename Op>
-    requires Mutable<I> && ForwardIterator<I> && BinaryOperation<Op> && SameAs<ValueType<I>, Domain<Op>>
+template<Mutable I, typename Op>
+    requires ForwardIterator<I> && BinaryOperation<Op> && SameAs<ValueType<I>, Domain<Op>>
 Domain<Op> add_to_counter(I f, I l, Op op, Domain<Op> x,
                           Domain<Op> const& z) {
     if (x == z) return z;

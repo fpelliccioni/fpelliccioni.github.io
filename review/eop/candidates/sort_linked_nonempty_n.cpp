@@ -1,5 +1,5 @@
-template<typename I, typename S, typename R>
-    requires Readable<I> && ForwardLinker<S> && SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
+template<Readable I, ForwardLinker S, typename R>
+    requires SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
 pair<I, I> sort_linked_nonempty_n(I f, DistanceType<I> n,
                                   R r, S set_link) {
     // Precondition: $\property{counted\_range}(f, n) \wedge

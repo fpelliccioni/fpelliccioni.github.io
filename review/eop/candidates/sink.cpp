@@ -1,29 +1,24 @@
-template<typename P>
-    requires InsertPosition<P>
+template<InsertPosition P>
 insert_iterator<P>& sink(insert_iterator<P>& i) {
     return i;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& sink(slist_iterator<T> i) {
     return sink(i.p).value;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& sink(list_iterator<T> i) {
     return sink(i.p).value;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& sink(stree_coordinate<T> c) {
     return sink(c.ptr).value;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& sink(tree_coordinate<T> c) {
     return sink(c.ptr).value;
 }

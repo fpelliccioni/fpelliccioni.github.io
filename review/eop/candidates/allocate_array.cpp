@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 pointer(array_prefix<T>) allocate_array(DistanceType<T*> n) {
     using P = pointer(array_prefix<T>);
     if (zero(n)) return P(0);

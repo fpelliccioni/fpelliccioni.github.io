@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 void erase(list_iterator<T> i) {
     set_link_bidirectional(predecessor(i), successor(i));
     destroy(sink(i));
@@ -7,8 +6,8 @@ void erase(list_iterator<T> i) {
     list_node_count = predecessor(list_node_count);
 }
 
-template<typename T, typename U>
-    requires Regular<T> && Destroyable<T, U>
+template<Regular T, typename U>
+    requires Destroyable<T, U>
 void erase(list_iterator<T> i, U& u) {
     set_link_bidirectional(predecessor(i), successor(i));
     destroy(sink(i), u);
@@ -16,8 +15,7 @@ void erase(list_iterator<T> i, U& u) {
     list_node_count = predecessor(list_node_count);
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 back< array<T> > erase(back< array<T> > x) {
     --sink(deref(x.s).p).m;
     destroy(sink(source(deref(x.s).p).m));

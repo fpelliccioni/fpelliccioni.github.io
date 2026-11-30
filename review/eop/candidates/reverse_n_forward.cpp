@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && ForwardIterator<I>
+template<Mutable I>
+    requires ForwardIterator<I>
 I reverse_n_forward(I f, DistanceType<I> n) {
     // Precondition: $\property{mutable\_counted\_range}(f, n)$
     using N = DistanceType<I>;

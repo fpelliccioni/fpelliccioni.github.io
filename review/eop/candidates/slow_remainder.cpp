@@ -1,5 +1,4 @@
-template<typename T>
-    requires CancellableMonoid<T>
+template<CancellableMonoid T>
 T slow_remainder(T a, T b)
     pre(a >= 0 && b > 0) {
     while (b <= a) a = a - b;

@@ -1,5 +1,5 @@
-template<typename I, typename S, typename R>
-    requires Readable<I> && ForwardLinker<S> && SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
+template<Readable I, ForwardLinker S, typename R>
+    requires SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
 pair<I, I> merge_linked_nonempty(I f0, I l0, I f1, I l1,
                                  R r, S set_link) {
     // Precondition: $f0 \neq l0 \wedge f1 \neq l1$

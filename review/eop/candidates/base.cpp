@@ -1,29 +1,24 @@
-template<typename S>
-    requires DynamicSequence<S>
+template<DynamicSequence S>
 S& base(before<S>& p) {
     return deref(p.s);
 }
 
-template<typename S>
-    requires DynamicSequence<S>
+template<DynamicSequence S>
 S& base(after<S>& p) {
     return deref(p.s);
 }
 
-template<typename S>
-    requires DynamicSequence<S>
+template<DynamicSequence S>
 S& base(front<S>& p) {
     return deref(p.s);
 }
 
-template<typename S>
-    requires DynamicSequence<S>
+template<DynamicSequence S>
 S& base(back<S>& p) {
     return deref(p.s);
 }
 
-template<typename S>
-    requires DynamicSequence<S>
+template<DynamicSequence S>
 S& base(at<S>& p) {
     return deref(p.s);
 }

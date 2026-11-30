@@ -1,5 +1,4 @@
-template<typename I, typename Op>
-    requires Integer<I> && BinaryOperation<Op>
+template<Integer I, BinaryOperation Op>
 Domain<Op> power_3(Domain<Op> a, I n, Op op) {
     // Precondition: $\func{associative}(op) \wedge n > 0$
     while (n % I(2) == I(0)) {

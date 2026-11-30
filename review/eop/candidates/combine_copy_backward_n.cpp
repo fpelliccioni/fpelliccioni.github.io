@@ -1,5 +1,5 @@
-template<ReadableBidirectionalIterator I0, ReadableBidirectionalIterator I1, typename O, typename R>
-    requires Writable<O> && BidirectionalIterator<O> && BinaryPredicate<R> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>> && SameAs<I0, InputType<R, 1>> && I1 = InputType<R, 0>
+template<ReadableBidirectionalIterator I0, ReadableBidirectionalIterator I1, Writable O, typename R>
+    requires BidirectionalIterator<O> && BinaryPredicate<R> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>> && SameAs<I0, InputType<R, 1>> && I1 = InputType<R, 0>
 triple<I0, I1, O> combine_copy_backward_n(I0 l_i0, DistanceType<I0> n_i0,
                            I1 l_i1, DistanceType<I1> n_i1, O l_o, R r) {
     // Precondition: see $\func{combine\_copy\_backward}$

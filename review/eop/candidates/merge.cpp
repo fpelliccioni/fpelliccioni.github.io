@@ -1,5 +1,5 @@
-template<typename T, typename R>
-    requires Regular<T> && Regular<R> && SameAs<Domain<R>, T>
+template<Regular T, Regular R>
+    requires SameAs<Domain<R>, T>
 void merge(slist<T>& x, slist<T>& y, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
     using I = IteratorType<slist<T>>;
@@ -11,8 +11,8 @@ void merge(slist<T>& x, slist<T>& y, R r) {
     y.first = end(y); // former nodes of y now belong to x
 }
 
-template<typename T, typename R>
-    requires Regular<T> && Regular<R> && SameAs<Domain<R>, T>
+template<Regular T, Regular R>
+    requires SameAs<Domain<R>, T>
 void merge(list<T>& x, list<T>& y, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
     using I = IteratorType<list<T>>;

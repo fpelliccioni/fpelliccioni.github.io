@@ -1,5 +1,4 @@
-template<typename R>
-    requires Relation<R>
+template<Relation R>
 Domain<R> const& select_1_4_ab_cd(Domain<R> const& a,
                                   Domain<R> const& b,
                                   Domain<R> const& c,
@@ -8,8 +7,7 @@ Domain<R> const& select_1_4_ab_cd(Domain<R> const& a,
     return              select_0_2(b, c, r);
 }
 
-template<int ia, int ib, int ic, int id, typename R>
-    requires Relation<R>
+template<int ia, int ib, int ic, int id, Relation R>
 Domain<R> const& select_1_4_ab_cd(Domain<R> const& a,
                                   Domain<R> const& b,
                                   Domain<R> const& c,

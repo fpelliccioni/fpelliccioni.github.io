@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 void reserve_basic(array<T>& x,
                    DistanceType<IteratorType<array<T>>> n) {
     if (n < size(x) || n == capacity(x)) return;

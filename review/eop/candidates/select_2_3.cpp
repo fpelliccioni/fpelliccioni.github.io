@@ -1,5 +1,4 @@
-template<typename R>
-    requires Relation<R>
+template<Relation R>
 Domain<R> const& select_2_3(Domain<R> const& a,
                             Domain<R> const& b,
                             Domain<R> const& c, R r) {

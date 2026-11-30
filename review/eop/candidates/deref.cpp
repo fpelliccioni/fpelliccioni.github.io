@@ -1,11 +1,9 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& deref(slist_iterator<T> i) {
     return sink(i.p).value;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 T& deref(list_iterator<T> i) {
     return sink(i.p).value;
 }

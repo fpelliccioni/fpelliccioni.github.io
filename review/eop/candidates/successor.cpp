@@ -1,17 +1,14 @@
-template<typename P>
-    requires InsertPosition<P>
+template<InsertPosition P>
 insert_iterator<P> successor(insert_iterator<P> const& x) {
     return x;
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 slist_iterator<T> successor(slist_iterator<T> const& i) {
     return slist_iterator<T>(source(i.p).forward_link);
 }
 
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 list_iterator<T> successor(list_iterator<T> const& i) {
     return list_iterator<T>(source(i.p).forward_link);
 }

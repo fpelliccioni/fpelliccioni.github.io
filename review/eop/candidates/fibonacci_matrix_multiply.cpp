@@ -1,5 +1,4 @@
-template<typename I>
-    requires Integer<I>
+template<Integer I>
 pair<I, I> fibonacci_matrix_multiply(pair<I, I> const& x,
                                      pair<I, I> const& y) {
     return pair<I, I>(

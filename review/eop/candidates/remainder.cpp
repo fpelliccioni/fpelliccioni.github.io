@@ -1,5 +1,5 @@
-template<typename Op>
-    requires BinaryOperation<Op> && ArchimedeanGroup<Domain<Op>>
+template<BinaryOperation Op>
+    requires ArchimedeanGroup<Domain<Op>>
 Domain<Op> remainder(Domain<Op> a, Domain<Op> b, Op rem) {
     // Precondition: $b \neq 0$
     using T = Domain<Op>;

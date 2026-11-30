@@ -1,5 +1,5 @@
-template<typename C, typename Cons>
-    requires EmptyLinkedBifurcateCoordinate<C> && TreeNodeConstructor<Cons> && SameAs<NodeType(C), NodeType(Cons)>
+template<EmptyLinkedBifurcateCoordinate C, TreeNodeConstructor Cons>
+    requires SameAs<NodeType(C), NodeType(Cons)>
 C bifurcate_copy(C c) {
     Cons construct_node;
     if (empty(c)) return c;              // Us      / Lee

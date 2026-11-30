@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Readable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Readable I, typename P>
+    requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_point_n(I f, DistanceType<I> n, P p) {
     // Precondition:
     // $\func{readable\_counted\_range}(f, n) \wedge \func{partitioned\_n}(f, n, p)$

@@ -1,5 +1,5 @@
-template<typename I, typename S, typename R>
-    requires ForwardLinker<S> && SameAs<I, IteratorType<S>> && PseudoRelation<R> && SameAs<I, Domain<R>>
+template<typename I, ForwardLinker S, typename R>
+    requires SameAs<I, IteratorType<S>> && PseudoRelation<R> && SameAs<I, Domain<R>>
 triple<I, I, I>
 combine_linked_nonempty(I f0, I l0, I f1, I l1, R r, S set_link) {
     // Precondition: $\property{bounded\_range}(f0, l0) \wedge

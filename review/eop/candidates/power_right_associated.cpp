@@ -1,5 +1,4 @@
-template<typename I, typename Op>
-    requires Integer<I> && BinaryOperation<Op>
+template<Integer I, BinaryOperation Op>
 Domain<Op> power_right_associated(Domain<Op> a, I n, Op op) {
     // Precondition: $n > 0$
     if (n == I(1)) return a;

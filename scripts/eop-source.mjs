@@ -140,31 +140,40 @@ function constraints(requirements) {
     .join(' && ');
 }
 
-export function constrainIteratorTemplates(source) {
+export function constrainTypeParameters(source) {
   return source.replace(
-    /^template<(typename \w+(?:, typename \w+)*)>\n([ \t]+)requires ([^\n]+)\n/gm,
-    (header, parameters, indent, clause) => {
+    /^([ \t]*)template[ \t]*<([^\n]+)>\n([ \t]+)requires ([^\n]+)\n/gm,
+    (header, margin, parameters, indent, clause) => {
       if (clause.includes('||')) return header;
       const terms = clause.split(' && ');
-      const declared = new Set();
-      const constrained = parameters.split(', ').map(parameter => {
-        const name = parameter.slice('typename '.length);
+      const termCount = terms.length;
+      const declarations = splitTopLevel(parameters, ',');
+      const names = declarations.map(parameter => /\b([a-zA-Z_]\w*)$/.exec(parameter)?.[1]);
+      if (names.some(name => !name)) return header;
+      const plainType = /^(?:typename|class) [a-zA-Z_]\w*$/;
+      // Constraints on the template head precede the requires-clause, in parameter order.
+      const lastConstrained = declarations.findLastIndex(parameter => !plainType.test(parameter));
+      const constrained = declarations.map((parameter, index) => {
+        if (index <= lastConstrained) return parameter;
+        const name = names[index];
         const readable = terms[0] === `Readable<${name}>`;
-        const iterator = terms[Number(readable)]?.match(/^(Iterator|BidirectionalIterator)<(\w+)>$/);
-        const callable = terms[0]?.match(/^(UnaryPredicate|UnaryProcedure|Relation)<(\w+), ValueType<(\w+)>>$/);
-        let constraint;
-        if (iterator?.[2] === name) {
-          constraint = (readable ? 'Readable' : '') + iterator[1];
-          terms.splice(0, readable ? 2 : 1);
-        } else if (callable?.[2] === name && declared.has(callable[3])) {
-          constraint = `${callable[1]}<ValueType<${callable[3]}>>`;
-          terms.shift();
+        const iterator = terms[1]?.match(/^(Iterator|BidirectionalIterator)<(\w+)>$/);
+        if (readable && iterator?.[2] === name) {
+          terms.splice(0, 2);
+          return `Readable${iterator[1]} ${name}`;
         }
-        declared.add(name);
-        return constraint ? `${constraint} ${name}` : parameter;
+        const concept = /^((?:[a-zA-Z_]\w*::)*[a-zA-Z_]\w*)<(.+)>$/.exec(terms[0] ?? '');
+        if (!concept) return parameter;
+        const [argument, ...otherArguments] = splitTopLevel(concept[2], ',');
+        if (argument !== name || otherArguments.some(other =>
+          (other.match(/\b[a-zA-Z_]\w*\b/g) ?? []).some(token => names.indexOf(token) >= index),
+        )) return parameter;
+        terms.shift();
+        const argumentsSuffix = otherArguments.length ? `<${otherArguments.join(', ')}>` : '';
+        return `${concept[1]}${argumentsSuffix} ${name}`;
       });
-      if (constrained.join(', ') === parameters) return header;
-      return `template<${constrained.join(', ')}>\n` +
+      if (terms.length === termCount) return header;
+      return `${margin}template<${constrained.join(', ')}>\n` +
         (terms.length ? `${indent}requires ${terms.join(' && ')}\n` : '');
     },
   );
@@ -191,7 +200,7 @@ function upgradeHeader(header) {
     .replace(/\bconst ((?:[\w:]+)(?:<[^<>]+>)?)\s*([&*])/g, '$1 const$2')
     .replace(/\n(\w+)\n(\w+\()/g, '\n$1 $2')
     .replace(/,\s+typename/g, ', typename');
-  return constrainIteratorTemplates(modern);
+  return constrainTypeParameters(modern);
 }
 
 function contractExpression(value) {

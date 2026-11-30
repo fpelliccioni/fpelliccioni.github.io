@@ -1,5 +1,4 @@
-template<typename T, typename P>
-    requires Regular<T> && UnaryPredicate<P, T>
+template<Regular T, UnaryPredicate<T> P>
 void partition(slist<T>& x, slist<T>& y, P p) {
     using I = IteratorType<slist<T>>;
     pair< pair<I, I>, pair<I, I> > pp =
@@ -13,8 +12,7 @@ void partition(slist<T>& x, slist<T>& y, P p) {
     }
 }
 
-template<typename T, typename P>
-    requires Regular<T> && UnaryPredicate<P, T>
+template<Regular T, UnaryPredicate<T> P>
 void partition(list<T>& x, list<T>& y, P p) {
     using I = IteratorType<list<T>>;
     bidirectional_linker<I> set_link;

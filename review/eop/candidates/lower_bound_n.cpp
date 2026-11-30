@@ -1,5 +1,5 @@
-template<typename I, typename R>
-    requires Readable<I> && ForwardIterator<I> && Relation<R, ValueType<I>>
+template<Readable I, typename R>
+    requires ForwardIterator<I> && Relation<R, ValueType<I>>
 I lower_bound_n(I f, DistanceType<I> n,
                 ValueType<I> const& a, R r) {
     // Precondition:

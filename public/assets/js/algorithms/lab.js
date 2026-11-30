@@ -897,6 +897,23 @@ var repo = LabLibrary.repo;
     print: ['Muestra un valor en la salida del laboratorio.', 'Displays a value in the lab output.'],
   };
   functionHelp.seq = functionHelp.sequence;
+  var cppFunctionHelp = {
+    twice: [
+      'Suma un valor consigo mismo y devuelve el resultado en el tipo de entrada.',
+      'Adds a value to itself and returns the result in the input type.',
+      'twice(x) = x + x',
+    ],
+    quotient_remainder_nonnegative: [
+      'Devuelve el cociente q y el resto r para a ≥ 0 y b > 0. Se cumple a = b·q + r y 0 ≤ r < b. Duplica el divisor de forma recursiva.',
+      'Returns quotient q and remainder r for a ≥ 0 and b > 0. Then a = b·q + r and 0 ≤ r < b. Doubles the divisor recursively.',
+      'quotient_remainder_nonnegative(a, b) → (q, r)',
+    ],
+    quotient_remainder_nonnegative_iterative: [
+      'Devuelve el cociente q y el resto r para a ≥ 0 y b > 0. Se cumple a = b·q + r y 0 ≤ r < b. Recorre los múltiplos del divisor de mayor a menor.',
+      'Returns quotient q and remainder r for a ≥ 0 and b > 0. Then a = b·q + r and 0 ≤ r < b. Visits the doubled divisors from largest to smallest.',
+      'quotient_remainder_nonnegative_iterative(a, b) → (q, r)',
+    ],
+  };
   var tooltip = document.createElement('div');
   tooltip.className = 'function-tooltip';
   tooltip.setAttribute('role', 'dialog');
@@ -960,12 +977,15 @@ var repo = LabLibrary.repo;
 
     var name = token[0];
     var docs = algorithmDocumentation[name];
-    var description = docs?.[es ? 0 : 1] ||
+    var cppDocs = cppPilot && Object.hasOwn(cppFunctionHelp, name) ? cppFunctionHelp[name] : undefined;
+    var description = (cppDocs || docs)?.[es ? 0 : 1] ||
       (Object.hasOwn(functionHelp, name) ? functionHelp[name][es ? 0 : 1] : '');
     var definition = Object.hasOwn(functionSources, name) ? functionSources[name].trim() : '';
     if (!description && !definition) return;
 
-    var signature = (cppPilot && LabCppPilot.signatureFor(name)) || docs?.[2] || definition.split('\n')[0].replace(/\s*\{\s*$/, '');
+    var signature = cppPilot
+      ? cppDocs?.[2] || LabCppPilot.signatureFor(name)
+      : docs?.[2] || definition.split('\n')[0].replace(/\s*\{\s*$/, '');
     var references = bookReferences[name] || [];
     helpText.textContent = [signature || name, description, ...references].filter(Boolean).join('\n');
     helpExample.hidden = !exampleNames.includes(name);

@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Mutable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Mutable I, typename P>
+    requires BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_single_cycle(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$
     f = find_if(f, l, p);

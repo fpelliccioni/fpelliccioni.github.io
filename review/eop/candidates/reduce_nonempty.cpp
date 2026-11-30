@@ -1,5 +1,5 @@
-template<Iterator I, typename Op, typename F>
-    requires BinaryOperation<Op> && UnaryFunction<F> && SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
+template<Iterator I, BinaryOperation Op, UnaryFunction F>
+    requires SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
 Domain<Op> reduce_nonempty(I f, I l, Op op, F fun) {
     // Precondition: $\property{bounded\_range}(f, l) \wedge f \neq l$
     // Precondition: $\property{partially\_associative}(op)$
@@ -13,8 +13,8 @@ Domain<Op> reduce_nonempty(I f, I l, Op op, F fun) {
     return r;
 }
 
-template<ReadableIterator I, typename Op>
-    requires BinaryOperation<Op> && SameAs<ValueType<I>, Domain<Op>>
+template<ReadableIterator I, BinaryOperation Op>
+    requires SameAs<ValueType<I>, Domain<Op>>
 Domain<Op> reduce_nonempty(I f, I l, Op op)
     pre(readable_bounded_range(f, l) && f != l) {
     // Precondition: $\property{partially\_associative}(op)$

@@ -1,5 +1,5 @@
-template<typename F>
-    requires HomogeneousFunction<F> && (Arity<F> == 2) && ArchimedeanGroup<Domain<F>> && SameAs<Codomain<F>, pair<QuotientType<Domain<F>>,
+template<HomogeneousFunction F>
+    requires (Arity<F> == 2) && ArchimedeanGroup<Domain<F>> && SameAs<Codomain<F>, pair<QuotientType<Domain<F>>,
                             Domain<F>>>
 pair<QuotientType<Domain<F>>, Domain<F>>
 quotient_remainder(Domain<F> a, Domain<F> b, F quo_rem) {

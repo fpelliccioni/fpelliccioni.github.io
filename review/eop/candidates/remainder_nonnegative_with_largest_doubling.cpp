@@ -1,5 +1,4 @@
-template<typename T>
-    requires ArchimedeanMonoid<T>
+template<ArchimedeanMonoid T>
 T remainder_nonnegative_with_largest_doubling(T a, T b) {
     // Precondition: $a \geq T(0) \wedge b > T(0)$
     while (b <= a)

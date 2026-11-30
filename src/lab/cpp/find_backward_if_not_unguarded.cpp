@@ -1,7 +1,6 @@
 // Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
-template<typename I, typename P>
-    requires Readable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<ReadableBidirectionalIterator I, UnaryPredicate<ValueType<I>> P>
 I find_backward_if_not_unguarded(I l, P p)
     post(r: !p(source(r))) {
     // Precondition:
