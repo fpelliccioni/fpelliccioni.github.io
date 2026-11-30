@@ -495,9 +495,8 @@ button.primary {
 .editor-content .token.operator,
 .editor-content .token.punctuation { color: #a5bbd2; }
 #codeHighlight mark {
-  background: #b1ed802e;
+  background: #b1ed8045;
   color: inherit;
-  border-bottom: 2px solid var(--accent);
   border-radius: 2px;
 }
 .editor-footer {
