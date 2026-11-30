@@ -1,5 +1,4 @@
-template<typename I>
-    requires ForwardIterator<I>
+template<ForwardIterator I>
 I find_last(I f, I l) {
     // Precondition: $\property{bounded\_range}(f, l) \wedge f \neq l$
     I t;

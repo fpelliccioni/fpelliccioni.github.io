@@ -1,5 +1,5 @@
-template<typename I, typename B>
-    requires Mutable<I> && ForwardIterator<I> && Mutable<B> && ForwardIterator<B>
+template<Mutable I, typename B>
+    requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B>
 I rotate_with_buffer_nontrivial(I f, I m, I l, B f_b) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$
     // Precondition: $\property{mutable\_counted\_range}(f_b, l-f)$

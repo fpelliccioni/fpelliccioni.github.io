@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && BidirectionalIterator<I>
+template<Mutable I>
+    requires BidirectionalIterator<I>
 I rotate_bidirectional_nontrivial(I f, I m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$
     reverse_bidirectional(f, m);

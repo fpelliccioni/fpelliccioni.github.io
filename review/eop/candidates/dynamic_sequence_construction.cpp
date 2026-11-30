@@ -1,5 +1,4 @@
-template<typename S, typename W>
-    requires DynamicSequence<S> && Linearizable<W>
+template<DynamicSequence S, Linearizable W>
 void dynamic_sequence_construction(S& s, W const& w) {
     construct(s);
     S tmp;

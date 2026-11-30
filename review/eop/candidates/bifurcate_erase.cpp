@@ -1,5 +1,4 @@
-template<typename C, typename ND>
-    requires BifurcateCoordinate<C> && TreeNodeDeleter<ND>
+template<BifurcateCoordinate C, TreeNodeDeleter ND>
 void bifurcate_erase(C c, ND node_delete) {
     if (empty(c)) return;
     C stack = C(0); // chained through left_successor

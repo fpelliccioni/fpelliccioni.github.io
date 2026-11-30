@@ -1,5 +1,5 @@
-template<typename I, typename B, typename R>
-    requires Mutable<I> && ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
+template<Mutable I, typename B, typename R>
+    requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
 I sort_n_with_buffer(I f, DistanceType<I> n, B f_b, R r) {
     // Property:
     // $\property{mutable\_counted\_range}(f, n) \wedge \property{weak\_ordering}(r)$

@@ -1,5 +1,5 @@
-template<ReadableIterator I, typename O>
-    requires Writable<O> && Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
+template<ReadableIterator I, Writable O>
+    requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 O copy(I f_i, I l_i, O f_o) {
     // Precondition:
     // $\property{not\_overlapped\_forward}(f_i, l_i, f_o, f_o + (l_i - f_i))$

@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && ForwardIterator<I>
+template<Mutable I>
+    requires ForwardIterator<I>
 pair<I, I> combine_ranges(pair<I, I> const& x,
                           pair<I, I> const& y) {
     // Precondition: $\property{mutable\_bounded\_range}(x.m0, y.m0)$

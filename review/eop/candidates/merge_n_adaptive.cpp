@@ -1,5 +1,5 @@
-template<typename I, typename B, typename R>
-    requires Mutable<I> && ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
+template<Mutable I, typename B, typename R>
+    requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
 I merge_n_adaptive(I f0, DistanceType<I> n0,
                    I f1, DistanceType<I> n1,
                    B f_b, DistanceType<B> n_b, R r) {

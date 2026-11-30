@@ -1,5 +1,5 @@
-template<ReadableIterator I, typename O>
-    requires Writable<O> && Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
+template<ReadableIterator I, Writable O>
+    requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 void copy_step(I& f_i, O& f_o) {
     // Precondition: $\func{source}(f_i)$ and $\func{sink}(f_o)$ are defined
     sink(f_o) = source(f_i);

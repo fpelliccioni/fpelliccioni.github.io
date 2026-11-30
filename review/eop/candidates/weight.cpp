@@ -1,5 +1,4 @@
-template<typename C>
-    requires BidirectionalBifurcateCoordinate<C>
+template<BidirectionalBifurcateCoordinate C>
 WeightType<C> weight(C c) {
     // Precondition: $\property{tree}(c)$
     using N = WeightType<C>;

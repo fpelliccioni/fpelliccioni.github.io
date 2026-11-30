@@ -1,5 +1,4 @@
-template<typename C0, typename C1>
-    requires BidirectionalBifurcateCoordinate<C0> && BidirectionalBifurcateCoordinate<C1>
+template<BidirectionalBifurcateCoordinate C0, BidirectionalBifurcateCoordinate C1>
 bool bifurcate_isomorphic(C0 c0, C1 c1) {
     // Precondition: $\property{tree}(c0) \wedge \property{tree}(c1)$
     if (empty(c0)) return empty(c1);

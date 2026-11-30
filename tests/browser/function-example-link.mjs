@@ -69,6 +69,36 @@ test('tooltips link to localized examples and protect edited source', async () =
   }
 });
 
+test('C++ division and twice tooltips describe the mathematical operations', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const name = 'quotient_remainder_nonnegative';
+    for (const [route, description] of [
+      ['/algoritmos/', 'Devuelve el cociente'],
+      ['/algorithms/', 'Returns quotient'],
+    ]) {
+      await page.goto(new URL(`${route}?snippet=${name}&impl=cpp`, base).href);
+      await page.locator('#startButton:enabled').waitFor();
+      const editor = page.locator('#codeArea');
+      const tooltip = page.locator('.function-tooltip');
+      await clickToken(editor, name);
+      await tooltip.waitFor();
+      const help = await tooltip.innerText();
+      assert.ok(help.includes(`${name}(a, b) → (q, r)`));
+      assert.ok(help.includes(description));
+      assert.ok(help.includes('a = b·q + r'));
+      assert.doesNotMatch(help, /monoid:|safe integer|entero seguro/);
+      await page.keyboard.press('Escape');
+      await clickToken(editor, 'twice');
+      await tooltip.waitFor();
+      assert.match(await tooltip.innerText(), /twice\(x\) = x \+ x/);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the EoP example button returns from an example opened through a tooltip', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {

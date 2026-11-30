@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Mutable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Mutable I, typename P>
+    requires BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_bidirectional(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$
     while (true) {

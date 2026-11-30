@@ -1,5 +1,4 @@
-template<typename T>
-    requires ArchimedeanMonoid<T>
+template<ArchimedeanMonoid T>
 QuotientType<T> slow_quotient(T a, T b)
     pre(a >= 0 && b > 0) {
     QuotientType<T> n(0);

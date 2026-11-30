@@ -1,5 +1,5 @@
-template<typename C0, typename C1, typename R>
-    requires Readable<C0> && BifurcateCoordinate<C0> && Readable<C1> && BifurcateCoordinate<C1> && SameAs<ValueType<C0>, ValueType<C1>> && Relation<R, ValueType<C0>>
+template<Readable C0, typename C1, typename R>
+    requires BifurcateCoordinate<C0> && Readable<C1> && BifurcateCoordinate<C1> && SameAs<ValueType<C0>, ValueType<C1>> && Relation<R, ValueType<C0>>
 bool bifurcate_equivalent_nonempty(C0 c0, C1 c1, R r) {
     // Precondition: $\property{readable\_tree}(c0) \wedge \property{readable\_tree}(c1)$
     // Precondition: $\neg \func{empty}(c0) \wedge \neg \func{empty}(c1)$

@@ -1,5 +1,4 @@
-template<typename T>
-    requires ArchimedeanMonoid<T>
+template<ArchimedeanMonoid T>
 T remainder_recursive(T a, T b)
     pre(a >= b && b > 0) {
     if (a - b >= b) {

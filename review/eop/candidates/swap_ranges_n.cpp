@@ -1,5 +1,5 @@
-template<typename I0, typename I1, typename N>
-    requires Mutable<I0> && ForwardIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>> && Integer<N>
+template<Mutable I0, typename I1, typename N>
+    requires ForwardIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>> && Integer<N>
 pair<I0, I1> swap_ranges_n(I0 f0, I1 f1, N n) {
     // Precondition: $\property{mutable\_counted\_range}(f_0, n)$
     // Precondition: $\property{mutable\_counted\_range}(f_1, n)$

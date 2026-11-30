@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && ForwardIterator<I>
+template<Mutable I>
+    requires ForwardIterator<I>
 I rotate(I f, I m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge m \in [f, l]$
     if (m == f) return l;

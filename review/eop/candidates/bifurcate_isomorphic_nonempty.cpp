@@ -1,5 +1,4 @@
-template<typename C0, typename C1>
-    requires BifurcateCoordinate<C0> && BifurcateCoordinate<C1>
+template<BifurcateCoordinate C0, BifurcateCoordinate C1>
 bool bifurcate_isomorphic_nonempty(C0 c0, C1 c1) {
     // Precondition:
     // $\property{tree}(c0) \wedge \property{tree}(c1) \wedge \neg \func{empty}(c0) \wedge \neg \func{empty}(c1)$

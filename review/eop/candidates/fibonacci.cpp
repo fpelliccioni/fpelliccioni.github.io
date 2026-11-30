@@ -1,5 +1,4 @@
-template<typename I>
-    requires Integer<I>
+template<Integer I>
 I fibonacci(I n) {
     // Precondition: $n \geq 0$
     if (n == I(0)) return I(0);

@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Mutable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Mutable I, typename P>
+    requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_forward(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$
     I i = count_if_not(f, l, p, f);

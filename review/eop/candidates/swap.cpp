@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 void swap(T& x, T& y) {
     UnderlyingType<T> tmp = underlying_ref(x);
     underlying_ref(x)     = underlying_ref(y);

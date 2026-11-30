@@ -1,5 +1,5 @@
-template<typename I>
-    requires Mutable<I> && ForwardIterator<I>
+template<Mutable I>
+    requires ForwardIterator<I>
 void rotate_forward_annotated(I f, I m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$
                                       DistanceType<I> a = m - f;

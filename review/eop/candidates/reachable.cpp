@@ -1,5 +1,4 @@
-template<typename C>
-    requires BidirectionalBifurcateCoordinate<C>
+template<BidirectionalBifurcateCoordinate C>
 bool reachable(C x, C y) {
     // Precondition: $\property{tree}(x)$
     if (empty(x)) return false;

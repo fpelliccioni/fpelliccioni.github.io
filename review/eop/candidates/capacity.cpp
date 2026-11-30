@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 DistanceType<IteratorType<array<T>>> capacity(array<T> const& x) {
     return end_of_storage(x) - begin(x);
 }

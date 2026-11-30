@@ -1,5 +1,4 @@
-template<typename T, typename R>
-    requires Regular<T> && Relation<R, T>
+template<Regular T, Relation<T> R>
 void sort(slist<T>& x, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
     using I = IteratorType<slist<T>>;
@@ -7,8 +6,7 @@ void sort(slist<T>& x, R r) {
     x.first = p.m0;
 }
 
-template<typename T, typename R>
-    requires Regular<T> && Relation<R, T>
+template<Regular T, Relation<T> R>
 void sort(list<T>& x, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
     using I = IteratorType<list<T>>;
@@ -23,8 +21,7 @@ void sort(list<T>& x, R r) {
     }
 }
 
-template<typename T, typename R>
-    requires Regular<T> && Relation<R, T>
+template<Regular T, Relation<T> R>
 void sort(array<T>& x, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
     advanced_sort_n(begin(x), size(x), r);

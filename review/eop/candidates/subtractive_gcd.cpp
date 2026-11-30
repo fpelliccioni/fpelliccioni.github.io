@@ -1,5 +1,4 @@
-template<typename T>
-    requires EuclideanMonoid<T>
+template<EuclideanMonoid T>
 T subtractive_gcd(T a, T b)
     pre(a >= 0 && b >= 0 && (a != 0 || b != 0)) {
     while (true) {

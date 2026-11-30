@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Mutable<I> && ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Mutable I, typename P>
+    requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 pair<I, I> advanced_partition_stable_n(I f, DistanceType<I> n, P p) {
     using U = underlying_iterator<I>;
     pair<U, U> tmp = partition_stable_n(U(f), n,

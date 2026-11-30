@@ -1,5 +1,5 @@
-template<ReadableIterator I, typename O, typename P>
-    requires Writable<O> && Iterator<O> && SameAs<ValueType<I>, ValueType<O>> && UnaryPredicate<P, I>
+template<ReadableIterator I, Writable O, typename P>
+    requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>> && UnaryPredicate<P, I>
 O copy_select(I f_i, I l_i, O f_t, P p) {
     // Precondition: $\property{not\_overlapped\_forward}(f_i, l_i, f_t, f_t+n_t)$
     // where $n_t$ is an upper bound for the number of iterators satisfying $p$

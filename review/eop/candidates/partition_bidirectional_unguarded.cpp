@@ -1,5 +1,5 @@
-template<typename I, typename P>
-    requires Mutable<I> && BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
+template<Mutable I, typename P>
+    requires BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_bidirectional_unguarded(I f, I l, P p) {
     // Precondition:
     // $(\neg \func{all}(f, l, p) \wedge \func{some}(f, l, p)) \vee

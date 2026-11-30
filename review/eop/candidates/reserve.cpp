@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 void reserve(array<T>& x, DistanceType<IteratorType<array<T>>> n) {
     reserve_basic(reinterpret_cast<array<UnderlyingType<T>>&>(x), n);
 }

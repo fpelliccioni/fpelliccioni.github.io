@@ -1,5 +1,5 @@
-template<typename O>
-    requires Writable<O> && Iterator<O> && Integer<ValueType<O>>
+template<Writable O>
+    requires Iterator<O> && Integer<ValueType<O>>
 O iota(ValueType<O> n, O o) // like APL $\iota$
 {
     // Precondition: $\property{writable\_counted\_range}(o, n) \wedge n \geq 0$

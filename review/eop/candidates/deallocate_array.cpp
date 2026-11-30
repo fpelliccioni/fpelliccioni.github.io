@@ -1,5 +1,4 @@
-template<typename T>
-    requires Regular<T>
+template<Regular T>
 void deallocate_array(pointer(array_prefix<T>) p) {
     free(p);
 }

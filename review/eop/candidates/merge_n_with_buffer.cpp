@@ -1,5 +1,5 @@
-template<typename I, typename B, typename R>
-    requires Mutable<I> && ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
+template<Mutable I, typename B, typename R>
+    requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
 I merge_n_with_buffer(I f0, DistanceType<I> n0,
                       I f1, DistanceType<I> n1, B f_b, R r) {
     // Precondition: $\func{mergeable}(f_0, n_0, f_1, n_1, r)$

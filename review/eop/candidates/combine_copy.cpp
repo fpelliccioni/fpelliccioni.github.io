@@ -1,5 +1,5 @@
-template<ReadableIterator I0, ReadableIterator I1, typename O, typename R>
-    requires Writable<O> && Iterator<O> && BinaryPredicate<R> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>> && SameAs<I0, InputType<R, 1>> && SameAs<I1, InputType<R, 0>>
+template<ReadableIterator I0, ReadableIterator I1, Writable O, typename R>
+    requires Iterator<O> && BinaryPredicate<R> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>> && SameAs<I0, InputType<R, 1>> && SameAs<I1, InputType<R, 0>>
 O combine_copy(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O f_o, R r) {
     // Precondition: see section 9.3 of Elements of Programming
     while (f_i0 != l_i0 && f_i1 != l_i1)

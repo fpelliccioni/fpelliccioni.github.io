@@ -1,5 +1,5 @@
-template<typename T, typename U>
-    requires Regular<T> && Constructible<T, U>
+template<Regular T, typename U>
+    requires Constructible<T, U>
 after< slist<T> > insert(after< slist<T> > p, U const& u) {
     slist_node_count = successor(slist_node_count);
     slist_iterator<T> i((slist_node<T>*)malloc(sizeof(slist_node<T>)));
@@ -14,8 +14,8 @@ after< slist<T> > insert(after< slist<T> > p, U const& u) {
     return after< slist<T> >(base(p), i);
 }
 
-template<typename T, typename U>
-    requires Regular<T> && Constructible<T, U>
+template<Regular T, typename U>
+    requires Constructible<T, U>
 list_iterator<T> insert(list_iterator<T> j, U const& u) {
     list_node_count = successor(list_node_count);
     list_iterator<T> i((list_node<T>*)malloc(sizeof(list_node<T>)));
@@ -25,14 +25,14 @@ list_iterator<T> insert(list_iterator<T> j, U const& u) {
     return i;
 }
 
-template<typename T, typename U>
-    requires Regular<T> && Constructible<T, U>
+template<Regular T, typename U>
+    requires Constructible<T, U>
 after< list<T> > insert(after< list<T> > p, U const& u) {
     return after< list<T> >(base(p), insert(successor(current(p)), u));
 }
 
-template<typename T, typename U>
-    requires Regular<T> && Regular<U> && Constructible<T, U>
+template<Regular T, Regular U>
+    requires Constructible<T, U>
 back< array<T> > insert(back< array<T> > p, U const& y) {
     using N = DistanceType<IteratorType<array<T>>>;
     N n = size(base(p));
