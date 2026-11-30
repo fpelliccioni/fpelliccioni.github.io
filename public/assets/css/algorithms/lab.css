@@ -1214,17 +1214,20 @@ main.catalog-page {
 }
 
 .book-embedded-lab .lab-main {
-  padding: 10px;
+  padding: 0 7px 8px;
 }
 
 .book-embedded-lab .lab-toolbar {
-  gap: 5px 10px;
-  padding: 5px 8px;
-  margin-bottom: 8px;
+  gap: 4px 8px;
+  padding: 3px 0;
+  margin-bottom: 4px;
+  background: var(--bg);
+  border: 0;
+  border-radius: 0;
 }
 
 .book-embedded-lab .execution-controls {
-  gap: 5px;
+  gap: 3px;
   flex-wrap: wrap;
 }
 
@@ -1232,6 +1235,28 @@ main.catalog-page {
   min-height: 28px;
   min-width: 0;
   padding: 4px 8px;
+}
+
+.book-embedded-lab .execution-controls button:not(.primary),
+.book-embedded-lab .implementation-switch button,
+.book-embedded-lab .lab-help summary {
+  background: transparent;
+  border-color: transparent;
+}
+
+.book-embedded-lab .execution-controls button:not(.primary):hover:not(:disabled),
+.book-embedded-lab .implementation-switch button:hover,
+.book-embedded-lab .lab-help summary:hover {
+  background: var(--surface);
+}
+
+.book-embedded-lab .implementation-switch {
+  gap: 2px;
+}
+
+.book-embedded-lab .implementation-switch button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #1d2a23;
 }
 
 .book-embedded-lab .session-status {
@@ -1258,9 +1283,88 @@ main.catalog-page {
   width: min(350px, calc(100vw - 30px));
 }
 
+.book-embedded-lab .lab-workspace {
+  gap: 6px;
+  grid-template-rows: clamp(200px, 35dvh, 320px) minmax(130px, auto) minmax(135px, auto);
+}
+
+.book-embedded-lab .panel {
+  border: 0;
+  border-radius: 4px;
+}
+
+.book-embedded-lab .panel-heading {
+  min-height: 30px;
+  padding: 5px 9px;
+  background: transparent;
+  border: 0;
+}
+
+.book-embedded-lab .panel-index {
+  display: none;
+}
+
+.book-embedded-lab .panel-content,
+.book-embedded-lab .panel-placeholder {
+  padding: 5px 9px 9px;
+}
+
+.book-embedded-lab .panel-content:empty {
+  padding: 0;
+}
+
+.book-embedded-lab .log-panel .panel-placeholder {
+  top: 30px;
+}
+
+.book-embedded-lab #hg-right-b-b-data {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding: 5px 9px 9px;
+}
+
+.book-embedded-lab .editor-content {
+  --editor-gutter: 32px;
+}
+
+.book-embedded-lab .line-numbers {
+  padding: 8px 7px 8px 0;
+  border-right: 0;
+}
+
+.book-embedded-lab :is(#codeArea, #editorSyntax, #codeHighlightPre) {
+  padding: 8px 10px;
+}
+
+.book-embedded-lab .editor-footer {
+  border-top: 0;
+  padding: 4px 9px;
+}
+
 @media (min-width: 701px) and (max-width: 1050px) {
   .book-embedded-lab .lab-workspace {
     grid-template-columns: minmax(0, 1.25fr) minmax(230px, 0.85fr);
-    grid-template-rows: clamp(235px, calc(100dvh - 345px), 360px) 230px 210px 220px;
+    grid-template-rows: clamp(200px, 34dvh, 300px) 170px minmax(120px, auto) minmax(135px, auto);
+  }
+}
+
+@media (max-width: 700px) {
+  .book-embedded-lab .editor-panel {
+    height: clamp(280px, 55dvh, 390px);
+    min-height: 0;
+  }
+
+  .book-embedded-lab .visual-panel {
+    height: clamp(210px, 42dvh, 310px);
+    min-height: 0;
+  }
+
+  .book-embedded-lab :is(.log-panel, .console-panel) {
+    height: 155px;
+  }
+
+  .book-embedded-lab :is(.state-panel, .metrics-panel) {
+    min-height: 98px;
   }
 }
