@@ -24,6 +24,9 @@ const results = byId<HTMLUListElement>('book-nav-results');
 const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
 const next = byId<HTMLButtonElement>('book-next');
+const previousExercise = byId<HTMLButtonElement>('book-previous-exercise');
+const nextExercise = byId<HTMLButtonElement>('book-next-exercise');
+const exercisePosition = byId('book-exercise-position');
 const pdfStage = byId<HTMLDivElement>('book-pdf-stage');
 // A browser can open PDFs in a tab while failing to display them in a mobile iframe.
 const mobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -151,6 +154,7 @@ function markSelected(entry?: BookExample) {
   if (entry?.draft) url.searchParams.set('draft', entry.draft);
   else url.searchParams.delete('draft');
   if (url.href !== location.href) history.replaceState(null, '', url);
+  updateExerciseNavigation(entry);
 }
 
 function syncLabState() {
@@ -412,7 +416,12 @@ const normalizeName = (name: string) => name.normalize('NFD')
   .replace(/[\s_-]+/g, ' ')
   .trim();
 
-const algorithmIndex = new Map<string, { page: number; entry: BookExample; name: string }>();
+type CatalogEntry = { page: number; entry: BookExample; name: string };
+const compareBookEntries = (left: CatalogEntry, right: CatalogEntry) => left.page - right.page ||
+  (left.entry.itemNumber ?? '').localeCompare(right.entry.itemNumber ?? '', undefined, { numeric: true }) ||
+  left.name.localeCompare(right.name);
+
+const algorithmIndex = new Map<string, CatalogEntry>();
 function indexAlgorithms() {
   algorithmIndex.clear();
   for (let number = 1; number <= lastPage; ++number) {
@@ -426,6 +435,36 @@ function indexAlgorithms() {
   }
 }
 indexAlgorithms();
+
+// Several catalog examples can be variants of the same book exercise.
+const exerciseIndex = new Map<string, CatalogEntry>();
+for (const stop of [...algorithmIndex.values()].sort(compareBookEntries)) {
+  const { kind, itemNumber } = stop.entry;
+  if (kind === 'exercise' && itemNumber && !exerciseIndex.has(itemNumber)) exerciseIndex.set(itemNumber, stop);
+}
+const exerciseStops = [...exerciseIndex.values()];
+let previousStop: CatalogEntry | undefined;
+let nextStop: CatalogEntry | undefined;
+
+function updateExerciseNavigation(selected?: BookExample) {
+  const number = selected?.kind === 'exercise' ? selected.itemNumber : undefined;
+  const current = number ? exerciseStops.findIndex(stop => stop.entry.itemNumber === number) : -1;
+  previousStop = current >= 0 ? exerciseStops[current - 1] : exerciseStops.findLast(stop => stop.page <= page);
+  nextStop = current >= 0 ? exerciseStops[current + 1] : exerciseStops.find(stop => stop.page >= page);
+  previousExercise.disabled = !previousStop;
+  nextExercise.disabled = !nextStop;
+  const position = number ?? (es ? 'Ej.' : 'Ex.');
+  if (exercisePosition.textContent !== position) exercisePosition.textContent = position;
+}
+
+function jumpToExercise(stop?: CatalogEntry) {
+  if (!stop) return;
+  if (stop.page === page) setSelection(stop.entry);
+  else jumpToPage(stop.page, stop.entry);
+}
+
+previousExercise.addEventListener('click', () => jumpToExercise(previousStop));
+nextExercise.addEventListener('click', () => jumpToExercise(nextStop));
 
 type BookKindFilter = NonNullable<BookExample['kind']> | 'all';
 let kindFilter: BookKindFilter = 'all';
@@ -442,9 +481,7 @@ function searchAlgorithms() {
     normalizeName(itemLabel(entry)).startsWith(query) || entry.itemNumber?.startsWith(query),
   ).sort((left, right) => kindFilter === 'all'
     ? rank(left.name) - rank(right.name) || left.name.localeCompare(right.name)
-    : left.page - right.page ||
-      (left.entry.itemNumber ?? '').localeCompare(right.entry.itemNumber ?? '', undefined, { numeric: true }) ||
-      left.name.localeCompare(right.name));
+    : compareBookEntries(left, right));
   const labels = es
     ? { all: 'algoritmos', project: 'proyectos', exercise: 'ejercicios' }
     : { all: 'algorithms', project: 'projects', exercise: 'exercises' };
