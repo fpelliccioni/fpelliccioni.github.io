@@ -81,7 +81,6 @@ const pilotPages: Partial<Record<number, BookExample[]>> = {
     { label: '2.3 · convergent_point_guarded', example: 'convergent_point_guarded' },
   ],
   27: examples('orbit_structure_nonterminating_orbit', 'orbit_structure'),
-  28: [{ label: '2.6 · Actions', es: '2.6 · Acciones' }],
 };
 
 // In the authors' edition, the PDF's page 15 is printed page 1.
@@ -89,8 +88,12 @@ export const pdfPage = (page: number) => page + 14;
 
 const pending = (...names: string[]): BookExample[] => names.map(label => ({ label }));
 
-// Listings and programming exercises without a matching example in the lab.
+// Book listings, exercises and projects without a matching example in the lab.
 const pendingPages: Partial<Record<number, BookExample[]>> = {
+  28: [
+    { label: '2.6 · Orbit algorithms with actions', es: '2.6 · Órbitas con acciones' },
+    { label: 'Project 2.1 · Cycle detection', es: 'Proyecto 2.1 · Detección de ciclos' },
+  ],
   31: pending('power_left_associated', 'power_right_associated'),
   32: pending('power_0'),
   33: pending('power_1', 'power_accumulate_0'),
