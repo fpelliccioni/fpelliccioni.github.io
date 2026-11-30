@@ -21,11 +21,16 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   <body>
     <main id="eop-reader" data-lab-path={labPath}>
       <header class="reader-header">
-        <h1 aria-label="Elements of Programming">
-          <span class="reader-desktop-label">Elements of Programming</span>
-          <button class="reader-mobile-label reader-title-button" type="button"
-            popovertarget="book-title-tip" title="Elements of Programming">EoP</button>
-        </h1>
+        <div class="reader-brand">
+          <a class="reader-brand-link" href={es ? '/inicio/' : '/'} aria-label={es ? 'Inicio de Components Programming' : 'Components Programming home'}>
+            <img src="/favicon.svg" width="28" height="28" alt="" />
+          </a>
+          <h1 aria-label="Elements of Programming">
+            <span class="reader-desktop-label">Elements of Programming</span>
+            <button class="reader-mobile-label reader-title-button" type="button"
+              popovertarget="book-title-tip" title="Elements of Programming">EoP</button>
+          </h1>
+        </div>
         <div id="book-title-tip" popover>Elements of Programming</div>
         <div class="reader-views" role="group" aria-label={es ? 'Vista del lector' : 'Reader view'}>
           <button type="button" data-reader-view="pdf" aria-pressed="false">PDF</button>
@@ -35,17 +40,17 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
         <button type="button" id="book-toggle-view" aria-controls="book-panel lab-panel">{es ? 'Ver código' : 'View code'}</button>
         <nav aria-label={es ? 'Navegación' : 'Navigation'}>
           <button type="button" id="book-open-algorithms" aria-label={es ? 'Buscar algoritmo' : 'Find algorithm'} title={es ? 'Buscar algoritmo' : 'Find algorithm'} aria-haspopup="dialog" aria-controls="book-algorithms">
-            <span class="reader-desktop-label">{es ? 'Buscar algoritmo' : 'Find algorithm'} <span aria-hidden="true">⌕</span></span>
+            <span class="reader-desktop-label">{es ? 'Buscar algoritmo' : 'Find algorithm'}</span>
             <span class="reader-mobile-label" aria-hidden="true">{es ? 'Alg.' : 'Algo'}</span>
+            <span class="book-search-icon" aria-hidden="true"></span>
           </button>
           <a href={labPath} aria-label={es ? 'Laboratorio' : 'Algorithm lab'}>
             <span class="reader-desktop-label">{es ? 'Laboratorio' : 'Algorithm lab'}</span>
-            <span class="reader-mobile-label" aria-hidden="true">Lab ↗</span>
+            <span class="reader-mobile-label" aria-hidden="true">Lab</span>
+            <span aria-hidden="true">↗</span>
           </a>
-          <a href={alternatePath} hreflang={es ? 'en' : 'es'} lang={es ? 'en' : 'es'} aria-label={es ? 'English' : 'Español'}>
-            <span class="reader-desktop-label">{es ? 'English' : 'Español'}</span>
-            <span class="reader-mobile-label" aria-hidden="true">{es ? 'EN' : 'ES'}</span>
-          </a>
+          <a class="reader-language" href={alternatePath} hreflang={es ? 'en' : 'es'} lang={es ? 'en' : 'es'}
+            aria-label={es ? 'English' : 'Español'} title={es ? 'English' : 'Español'}>{es ? 'EN' : 'ES'}</a>
         </nav>
       </header>
 
@@ -156,19 +161,27 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
 
 <style is:global>
   body:has(#eop-reader) { margin: 0; background: #0c1118; color: #e3edf5; }
-  #eop-reader { max-width: 1920px; margin-inline: auto; padding: 16px clamp(10px, 2vw, 28px); font: 14px/1.5 var(--sans, system-ui); }
+  #eop-reader { max-width: 1920px; margin-inline: auto; padding: 0 clamp(10px, 2vw, 28px) 12px; font: 14px/1.5 var(--sans, system-ui); }
   #eop-reader [hidden] { display: none !important; }
   #eop-reader a { color: #c4e69f; }
   #eop-reader a:hover { text-decoration: underline; }
   .reader-header, .book-toolbar { display: flex; align-items: center; gap: 9px 12px; flex-wrap: wrap; }
-  .reader-header { justify-content: space-between; padding: 0 1px 14px; }
+  .reader-header { min-height: 50px; justify-content: space-between; margin-bottom: 10px; padding: 4px 1px; border-bottom: 1px solid var(--border); }
   #eop-reader .reader-mobile-label, #book-title-tip { display: none; }
-  .reader-header h1 { font-size: clamp(21px, 2.3vw, 30px); letter-spacing: -.035em; margin: 0; }
-  .reader-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
-  .reader-views { display: flex; gap: 4px; }
+  .reader-brand { display: flex; align-items: center; gap: 8px; }
+  .reader-brand-link { display: grid; place-items: center; }
+  .reader-brand-link img { display: block; }
+  .reader-header h1 { font: 600 clamp(14px, 1.3vw, 18px)/1.25 var(--mono); letter-spacing: -.045em; margin: 0; }
+  .reader-header nav { display: flex; align-items: center; gap: 4px; }
+  #eop-reader .reader-header nav a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding-inline: 8px; color: var(--ink); }
+  #eop-reader .reader-header nav a:hover { color: var(--accent); text-decoration: none; }
+  #eop-reader .reader-language { font: 13px/1 var(--mono); border-left: 1px solid var(--border); }
+  #eop-reader #book-open-algorithms { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+  .reader-views { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+  #eop-reader .reader-views button { padding: 3px 9px; border-color: transparent; border-radius: 4px; background: transparent; }
   #book-toggle-view { display: none; }
-  #eop-reader .reader-views [aria-pressed="true"] { border-color: #b1ed80; color: #c4e69f; }
-  .reader-layout { --panel-height: max(580px, calc(100dvh - 118px)); --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 14px; }
+  #eop-reader .reader-views [aria-pressed="true"] { border-color: #4e693c; color: var(--accent); background: #1d2a23; }
+  .reader-layout { --panel-height: max(580px, calc(100dvh - 72px)); --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 14px; }
 
   #eop-reader .reader-view-peek {
     display: none;
@@ -262,7 +275,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   }
   @media (max-width: 830px), (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     #eop-reader { display: flex; flex-direction: column; height: 100dvh; padding-inline: 0; }
-    .reader-header { flex: none; padding-inline: clamp(7px, 2vw, 14px); }
+    .reader-header { flex: none; margin-bottom: 0; padding-inline: clamp(7px, 2vw, 14px); }
     .reader-views { display: none; }
     #eop-reader #book-toggle-view { display: inline-block; min-width: 9ch; border-color: var(--accent); color: #c4e69f; }
     .reader-layout { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
@@ -275,24 +288,30 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     #book-examples[data-overflow] button[data-entry] { max-width: calc(100% - var(--more-width) - var(--example-gap)); }
     #eop-reader #book-more-examples { width: var(--more-width); padding-inline: 0; text-align: center; }
   }
+  @media (max-width: 720px) {
+    #eop-reader { padding-bottom: 4px; font-size: 13px; }
+    #eop-reader .reader-header .reader-desktop-label, #eop-reader #book-open-algorithms .book-search-icon { display: none; }
+    #eop-reader .reader-header .reader-mobile-label { display: inline; }
+    .reader-header { min-height: 42px; gap: 4px; padding-block: 3px; }
+    .reader-header nav { gap: 2px; }
+    .reader-brand { gap: 3px; }
+    .reader-brand-link { min-width: 24px; min-height: 34px; }
+    .reader-brand-link img { width: 24px; height: 24px; }
+    #eop-reader .reader-header nav a { min-height: 34px; padding-inline: 5px; }
+    #eop-reader .reader-header .reader-title-button { min-height: 34px; font-weight: 650; background: transparent; border-color: transparent; padding-inline: 2px; }
+    #book-title-tip:popover-open { display: block; inset: 42px auto auto 7px; margin: 0; padding: 8px 10px; color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+  }
   @media (max-width: 560px) {
-    #eop-reader { padding-block: 6px; font-size: 13px; }
     #eop-reader .reader-desktop-label { display: none; }
     #eop-reader .reader-mobile-label { display: inline; }
-    .reader-header { gap: 4px; padding-block: 0 6px; }
-    .reader-header h1 { display: flex; font-size: 16px; }
-    .reader-header nav { gap: 3px; }
     #eop-reader .reader-header button,
-    #eop-reader .reader-header a,
     #eop-reader .book-toolbar button,
     #eop-reader .book-toolbar a,
     #eop-reader #book-page {
       min-height: 34px;
       padding: 4px 6px;
     }
-    .reader-header a, .book-toolbar a { display: inline-flex; align-items: center; }
-    #eop-reader .reader-header .reader-title-button { font-weight: 700; background: transparent; border-color: transparent; padding-inline: 0; }
-    #book-title-tip:popover-open { display: block; inset: 42px auto auto 7px; margin: 0; padding: 8px 10px; color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+    .book-toolbar a { display: inline-flex; align-items: center; }
     .book-toolbar { gap: 4px; padding: 4px 6px; }
     #book-page { width: 5.5ch; }
     #eop-reader .book-toolbar button { min-width: 34px; }
