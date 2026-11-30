@@ -80,7 +80,9 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
             </a>
           </div>
           <div id="book-pdf-stage" role="region" aria-label={es ? 'Páginas de Elements of Programming' : 'Elements of Programming pages'} tabindex="0">
-            {pages.map(page => <div class="book-pdf-page" data-page={page}></div>)}
+            {pages.map(page => (
+              <div class:list={['book-pdf-page', { 'book-pdf-page-trimmed': page >= 1 && page < 225 }]} data-page={page}></div>
+            ))}
           </div>
         </section>
 
@@ -161,7 +163,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
 
 <style is:global>
   body:has(#eop-reader) { margin: 0; background: #0c1118; color: #e3edf5; }
-  #eop-reader { max-width: 1920px; margin-inline: auto; padding: 0 clamp(10px, 2vw, 28px) 12px; font: 14px/1.5 var(--sans, system-ui); }
+  #eop-reader { max-width: 1920px; margin-inline: auto; padding: 0 clamp(6px, .7vw, 12px) 6px; font: 14px/1.5 var(--sans, system-ui); }
   #eop-reader [hidden] { display: none !important; }
   #eop-reader a { color: #c4e69f; }
   #eop-reader a:hover { text-decoration: underline; }
@@ -181,7 +183,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader .reader-views button { padding: 3px 9px; border-color: transparent; border-radius: 4px; background: transparent; }
   #book-toggle-view { display: none; }
   #eop-reader .reader-views [aria-pressed="true"] { border-color: #4e693c; color: var(--accent); background: #1d2a23; }
-  .reader-layout { --panel-height: max(580px, calc(100dvh - 72px)); --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 14px; }
+  .reader-layout { --panel-height: max(580px, calc(100dvh - 66px)); --peek: clamp(46px, 7vw, 100px); position: relative; display: grid; grid-template-columns: minmax(330px, 44fr) minmax(0, 56fr); gap: 10px; }
 
   #eop-reader .reader-view-peek {
     display: none;
@@ -232,13 +234,30 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader button:not(:disabled) { cursor: pointer; }
   #eop-reader button:disabled { opacity: .4; }
   #eop-reader :focus-visible { outline: 2px solid #b1ed80; outline-offset: 2px; }
-  #book-pdf-stage { flex: 1; overflow: auto; min-height: 0; background: var(--panel); border-radius: 4px; }
-  .book-pdf-page { aspect-ratio: 2 / 3; }
-  .book-pdf-page + .book-pdf-page { margin-top: 8px; }
-  .book-pdf-page canvas, .book-pdf-page iframe, #book-lab { border: 0; display: block; width: 100%; }
-  .book-pdf-page canvas, .book-pdf-page iframe { height: 100%; pointer-events: none; }
+  #book-pdf-stage { flex: 1; overflow: auto; min-height: 0; background: var(--bg); }
+  .book-pdf-page {
+    --pdf-width: 1;
+    --pdf-height: 1;
+    --pdf-trim-top: 0%;
+    position: relative;
+    overflow: clip;
+    aspect-ratio: calc(2 * var(--pdf-width)) / calc(3 * var(--pdf-height));
+  }
+  /* Trim the main chapters' margins while preserving the printed headings and folios. */
+  .book-pdf-page-trimmed { --pdf-width: .86; --pdf-height: .95; --pdf-trim-top: 2%; }
+  .book-pdf-page + .book-pdf-page { margin-top: 4px; }
+  .book-pdf-page canvas, .book-pdf-page iframe, #book-lab { border: 0; display: block; }
+  .book-pdf-page canvas, .book-pdf-page iframe {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--pdf-trim-top) / var(--pdf-height));
+    inset-inline-start: 50%;
+    width: calc(100% / var(--pdf-width));
+    height: calc(100% / var(--pdf-height));
+    translate: -50% 0;
+    pointer-events: none;
+  }
   .analyzer-content { display: flex; flex: 1; min-height: 0; flex-direction: column; }
-  #book-lab { flex: 1; min-height: 0; background: #0c1118; }
+  #book-lab { flex: 1; width: 100%; min-height: 0; background: #0c1118; }
   #book-examples { --more-width: 36px; display: flex; min-width: 0; overflow: hidden; }
   #book-examples button { flex: none; min-height: 32px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; font: 12px/1.55 var(--mono, monospace); border-color: transparent; background: transparent; }
   #book-examples button:hover { background: var(--surface); }
