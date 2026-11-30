@@ -191,8 +191,8 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await lab.locator('#startButton:enabled').waitFor();
     assert.doesNotMatch(await lab.locator('#hg-right-y').innerText(), /2147483646/);
 
-    await enterPage(picker, '19');
-    await page.getByRole('button', { name: /distance \(transformación\)/ }).click();
+    await enterPage(picker, '28');
+    await page.getByRole('button', { name: /2\.5 · Tamaños de órbita de generadores/ }).click();
     assert.match(await page.locator('#book-notice').innerText(), /todavía no está disponible/);
     assert.equal(await page.locator('#book-lab').isVisible(), false);
 
