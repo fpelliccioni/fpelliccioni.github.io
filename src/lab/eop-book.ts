@@ -106,6 +106,7 @@ const pendingPages: Partial<Record<number, BookExample[]>> = {
   40: pending('power (with identity)'),
   43: pending('fibonacci_matrix_multiply'),
   44: [...pending('fibonacci'), { label: '3.3 · Accumulate-based rewrites', es: '3.3 · Variantes con acumulación' }],
+  45: [{ label: 'Project 3.2 · Linear recurrence sequences', es: 'Proyecto 3.2 · Sucesiones de recurrencia lineal' }],
   61: [{ label: '4.8 · Three-way comparison', es: '4.8 · Comparación de tres vías' }],
   115: pending('weight_recursive', 'height_recursive'),
   116: pending('traverse_nonempty'),
