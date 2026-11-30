@@ -360,7 +360,7 @@ test('the navigator finds algorithms by name and selects them on their page', as
     }
     await open.click();
     await search.fill('find_subsequence_n_naive_1');
-    await dialog.getByRole('button', { name: /^pág\. 110 find_subsequence_n_naive_1 / }).click();
+    await dialog.getByRole('button', { name: 'pág. 110 find_subsequence_n_naive_1', exact: true }).click();
     await lab.locator('#startButton:enabled').waitFor();
     assert.equal(await lab.locator('#currentAlgorithm').innerText(), 'find_subsequence_n_naive_1');
     await open.click();
@@ -384,11 +384,11 @@ test('the book catalog filters projects and exercises alongside the search query
       await page.getByRole('button', { name: open, exact: true }).click();
       const dialog = page.locator('#book-algorithms');
       const search = dialog.getByRole('searchbox', { name: searchLabel });
-      const ordinary = dialog.getByRole('button', { name: /\bcollision_point (?:Ir a la página|Go to page)/i });
+      const ordinary = dialog.getByRole('button', { name: /^(?:pág|p)\. \d+ collision_point$/ });
       const pendingProject = dialog.getByRole('button', { name: /Pro(?:ject|yecto) 2\.1/i });
-      const exampleProject = dialog.getByRole('button', { name: /find_subsequence_n_naive_1 / });
+      const exampleProject = dialog.getByRole('button', { name: /find_subsequence_n_naive_1$/ });
       const pendingExercise = dialog.getByRole('button', { name: /\b2\.5 ·/ });
-      const exampleExercise = dialog.getByRole('button', { name: /median_5_adaptive / });
+      const exampleExercise = dialog.getByRole('button', { name: /median_5_adaptive$/ });
 
       assert.equal(await dialog.getByRole('button', { name: all, exact: true }).getAttribute('aria-pressed'), 'true');
       await ordinary.waitFor();
