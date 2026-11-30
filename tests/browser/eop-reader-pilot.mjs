@@ -332,6 +332,18 @@ test('the navigator finds algorithms by name and selects them on their page', as
       ['proyecto 3.2', 'Proyecto 3.2 · Sucesiones de recurrencia lineal', '45'],
       ['proyecto 4.2', 'Proyecto 4.2 · Ordenamiento y fusión estables', '58'],
       ['comparacion de tres vias', '4.8 · Comparación de tres vías', '61'],
+      ['proyecto 6.2', 'Proyecto 6.2 · Búsqueda de subsecuencias', '110'],
+      ['proyecto 7.1', 'Proyecto 7.1 · Algoritmos para coordenadas bifurcadas', '121'],
+      ['proyecto 7.2', 'Proyecto 7.2 · Iterador para coordenadas bifurcadas', '121'],
+      ['proyecto 7.3', 'Proyecto 7.3 · Estructura de coordenadas y comparaciones', '129'],
+      ['proyecto 8.1', 'Proyecto 8.1 · Comparación de árboles mediante rotaciones', '146'],
+      ['proyecto 9.1', 'Proyecto 9.1 · Copia optimizada con algoritmos abstractos', '162'],
+      ['proyecto 10.1', 'Proyecto 10.1 · Selección adaptativa de rotación', '186'],
+      ['proyecto 10.2', 'Proyecto 10.2 · Biblioteca de reordenamientos por posición', '186'],
+      ['proyecto 11.1', 'Proyecto 11.1 · Biblioteca de ordenamiento por componentes', '205'],
+      ['proyecto 12.2', 'Proyecto 12.2 · Interfaces para secuencias dinámicas', '220'],
+      ['proyecto 12.3', 'Proyecto 12.3 · Biblioteca de secuencias dinámicas', '220'],
+      ['proyecto 12.5', 'Proyecto 12.5 · Biblioteca basada en tipos subyacentes', '223'],
     ]) {
       await open.click();
       await search.fill(query);
@@ -340,6 +352,11 @@ test('the navigator finds algorithms by name and selects them on their page', as
       assert.equal(await page.locator('#book-page').inputValue(), bookPage);
       await page.locator('#book-notice').waitFor();
     }
+    await open.click();
+    await search.fill('find_subsequence_n_naive_1');
+    await dialog.getByRole('button', { name: /^pág\. 110 find_subsequence_n_naive_1 / }).click();
+    await lab.locator('#startButton:enabled').waitFor();
+    assert.equal(await lab.locator('#currentAlgorithm').innerText(), 'find_subsequence_n_naive_1');
     await open.click();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
