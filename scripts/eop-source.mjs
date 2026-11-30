@@ -11,7 +11,7 @@ const typeCalls = (text) => {
     previous = text;
     text = text.replace(typeApplication, '$1<$2>');
   } while (previous !== text);
-  return text.replace(/(?<![:\w])pair(?=\s*[<(])/g, 'lab::pair');
+  return text;
 };
 
 const chapterMarker = /^\/\/\s*Chapter\s+(\d+)\./;
@@ -237,7 +237,10 @@ export function normalizeDefinition(definition) {
     )
     .replace(
       /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^/"'\n]+|./g,
-      (chunk) => (/^(?:\/[/\*]|["'])/.test(chunk) ? chunk : typeCalls(chunk)),
+      (chunk) => (/^(?:\/[/\*]|["'])/.test(chunk) ? chunk : typeCalls(chunk).replace(
+        /\btypedef[ \t]+([^;\r\n]+?)[ \t]+([a-zA-Z_]\w*)[ \t]*;/g,
+        'using $2 = $1;',
+      )),
     );
   return [header, ...clauses].join('\n') + ' ' + body;
 }

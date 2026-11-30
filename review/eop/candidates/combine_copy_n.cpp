@@ -4,14 +4,14 @@ triple<I0, I1, O> combine_copy_n(I0 f_i0, DistanceType<I0> n_i0,
                                  I1 f_i1, DistanceType<I1> n_i1,
                                  O f_o, R r) {
     // Precondition: see $\func{combine_copy}$
-    typedef triple<I0, I1, O> Triple;
+    using Triple = triple<I0, I1, O>;
     while (true) {
         if (zero(n_i0)) {
-            lab::pair<I1, O> p = copy_n(f_i1, n_i1, f_o);
+            pair<I1, O> p = copy_n(f_i1, n_i1, f_o);
             return Triple(f_i0, p.m0, p.m1);
         }
         if (zero(n_i1)) {
-            lab::pair<I0, O> p = copy_n(f_i0, n_i0, f_o);
+            pair<I0, O> p = copy_n(f_i0, n_i0, f_o);
             return Triple(p.m0, f_i1, p.m1);
         }
         if (r(f_i1, f_i0)) {

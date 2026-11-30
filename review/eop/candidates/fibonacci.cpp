@@ -3,7 +3,7 @@ template<typename I>
 I fibonacci(I n) {
     // Precondition: $n \geq 0$
     if (n == I(0)) return I(0);
-    return power(lab::pair<I, I>(I(1), I(0)),
+    return power(pair<I, I>(I(1), I(0)),
                  n,
                  fibonacci_matrix_multiply<I>).m0;
 }

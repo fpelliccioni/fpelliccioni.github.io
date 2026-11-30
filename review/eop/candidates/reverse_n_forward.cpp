@@ -2,7 +2,7 @@ template<typename I>
     requires Mutable<I> && ForwardIterator<I>
 I reverse_n_forward(I f, DistanceType<I> n) {
     // Precondition: $\property{mutable\_counted\_range}(f, n)$
-    typedef DistanceType<I> N;
+    using N = DistanceType<I>;
     if (n < N(2)) return f + n;
     N h = half_nonnegative(n);
     N n_mod_2 = n - twice(h);

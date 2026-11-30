@@ -3,14 +3,14 @@ template<ReadableBidirectionalIterator I0, ReadableBidirectionalIterator I1, typ
 triple<I0, I1, O> combine_copy_backward_n(I0 l_i0, DistanceType<I0> n_i0,
                            I1 l_i1, DistanceType<I1> n_i1, O l_o, R r) {
     // Precondition: see $\func{combine\_copy\_backward}$
-    typedef triple<I0, I1, O> Triple;
+    using Triple = triple<I0, I1, O>;
     while (true) {
         if (zero(n_i0)) {
-            lab::pair<I1, O> p = copy_backward_n(l_i1, n_i1, l_o);
+            pair<I1, O> p = copy_backward_n(l_i1, n_i1, l_o);
             return Triple(l_i0, p.m0, p.m1);
         }
         if (zero(n_i1)) {
-            lab::pair<I0, O> p = copy_backward_n(l_i0, n_i0, l_o);
+            pair<I0, O> p = copy_backward_n(l_i0, n_i0, l_o);
             return Triple(p.m0, l_i1, p.m1);
         }
         if (r(predecessor(l_i1), predecessor(l_i0))) {

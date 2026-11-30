@@ -61,8 +61,8 @@ IteratorType<list<T>> end(list<T> const& x) {
 template<typename T>
     requires Regular<T>
 IteratorType<array<T>> end(array<T> const& x) {
-    typedef pointer(array_prefix<T>) P;
-    typedef IteratorType<array<T>> I;
+    using P = pointer(array_prefix<T>);
+    using I = IteratorType<array<T>>;
     if (x.p == P(0)) return I(0);
     return I(source(x.p).m);
 }

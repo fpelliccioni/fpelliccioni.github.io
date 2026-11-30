@@ -2,7 +2,7 @@ template<typename I, typename P>
     requires Mutable<I> && IndexedIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_indexed(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$
-    typedef DistanceType<I> N;
+    using N = DistanceType<I>;
     N i(0);
     N j = l - f;
     while (true) {

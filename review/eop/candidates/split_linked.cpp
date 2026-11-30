@@ -1,9 +1,9 @@
 template<typename I, typename S, typename Pred>
     requires ForwardLinker<S> && SameAs<I, IteratorType<S>> && UnaryPseudoPredicate<Pred> && SameAs<I, Domain<Pred>>
-lab::pair< lab::pair<I, I>, lab::pair<I, I> >
+pair< pair<I, I>, pair<I, I> >
 split_linked(I f, I l, Pred p, S set_link) {
     // Precondition: $\property{bounded\_range}(f, l)$
-    typedef lab::pair<I, I> P;
+    using P = pair<I, I>;
     linker_to_tail<S> link_to_tail(set_link);
     I h0 = l; I t0 = l;
     I h1 = l; I t1 = l;
@@ -22,5 +22,5 @@ s2: if (f == l)                              goto s4;
 s3: if (f == l)                              goto s4;
     if (p(f)) {         advance_tail(t1, f); goto s3; }
     else      {         link_to_tail(t0, f); goto s2; }
-s4: return lab::pair<P, P>(P(h0, t0), P(h1, t1));
+s4: return pair<P, P>(P(h0, t0), P(h1, t1));
 }

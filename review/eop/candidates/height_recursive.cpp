@@ -2,7 +2,7 @@ template<typename C>
     requires BifurcateCoordinate<C>
 WeightType<C> height_recursive(C c) {
     // Precondition: $\property{tree}(c)$
-    typedef WeightType<C> N;
+    using N = WeightType<C>;
     if (empty(c)) return N(0);
     N l(0);
     N r(0);

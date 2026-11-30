@@ -4,7 +4,7 @@ I reverse_n_adaptive(I f_i, DistanceType<I> n_i,
                      B f_b, DistanceType<I> n_b) {
     // Precondition: $\property{mutable\_counted\_range}(f_i, n_i)$
     // Precondition: $\property{mutable\_counted\_range}(f_b, n_b)$
-    typedef DistanceType<I> N;
+    using N = DistanceType<I>;
     if (n_i < N(2))
         return f_i + n_i;
     if (n_i <= n_b)

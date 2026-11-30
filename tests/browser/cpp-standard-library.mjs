@@ -21,14 +21,17 @@ test('C++ examples can use standard containers and lab iterators in the same pro
     array<int, 4> const data = {1, 3, 8, 6};
     auto const [f, l] = rng(data);
     auto const match = find_if(f, l, even);
-    std::vector<int> values = {source(match)};
+    vector<int> values = {source(match)};
     values.push_back(13);
     string const label = string(64, 'a') + "bc";
+    string_view const text = label;
     pair<int, int> const ends = {values.front(), values.back()};
+    std::pair<int, int> const standard = {ends.m0, ends.m1};
+    auto const [head, tail] = tuple{standard.first, standard.second};
     auto const [v, last] = rng(values);
     auto const total = accumulate(values.begin(), values.end(), 0);
-    auto const length = label.size();
-    auto const ready = source(v) == ends.first && ends.second == 13;
+    auto const length = text.size();
+    auto const ready = source(v) == head && tail == 13;
 }
 `));
 
@@ -94,6 +97,36 @@ test('C++ all draws and tracks the standard singly and doubly linked lists', asy
     await drawing('tail').getByText('6', { exact: true }).waitFor();
     assert.deepEqual(await page.evaluate(() => [iterators_int.f.data.type, iterators_int.first.data.type]), ['dll', 'sll']);
     assert.equal((await page.locator('#hg-right-b-b-data').inputValue()).match(/even\(/g)?.length, 5);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('C++ quotient and remainder run with the EoP pair and a using alias', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/interactive-eop/?page=79&snippet=quotient_remainder_nonnegative&impl=cpp', base).href);
+    const lab = page.frameLocator('#book-lab');
+    const start = lab.locator('#startButton:enabled');
+    const step = lab.locator('#stepButton');
+    const error = lab.locator('#loadError');
+    await start.waitFor();
+    const source = await lab.locator('#codeArea').inputValue();
+    assert.match(source, /\busing N = QuotientType<T>;/);
+    assert.match(source, /\bpair<QuotientType<T>, T>/);
+    assert.doesNotMatch(source, /\btypedef\b|lab::pair/);
+
+    await start.click();
+    await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 120_000 });
+    for (let i = 0; i < 80 && await step.isEnabled(); ++i) {
+      await step.click();
+      await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    assert.equal(await step.isEnabled(), false);
+    await lab.locator('svg [data-copy-value="q"]').getByText('11', { exact: true }).waitFor();
+    await lab.locator('svg [data-copy-value="r"]').getByText('5', { exact: true }).waitFor();
   } finally {
     await browser.close();
   }

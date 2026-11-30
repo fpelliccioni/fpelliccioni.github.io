@@ -6,6 +6,6 @@ I partition_stable_iterative(I f, I l, P p) {
         f, l,
         combine_ranges<I>,
         partition_trivial<I, P>(p),
-        lab::pair<I, I>(f, f)
+        pair<I, I>(f, f)
       ).m0;
 }

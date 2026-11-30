@@ -1,8 +1,8 @@
 template<typename T, typename P>
     requires Regular<T> && UnaryPredicate<P, T>
 void partition(slist<T>& x, slist<T>& y, P p) {
-    typedef IteratorType<slist<T>> I;
-    lab::pair< lab::pair<I, I>, lab::pair<I, I> > pp =
+    using I = IteratorType<slist<T>>;
+    pair< pair<I, I>, pair<I, I> > pp =
         partition_linked(begin(x), end(x), p, forward_linker<I>());
     x.first = pp.m0.m0;
     if (pp.m0.m0 != end(x))
@@ -16,9 +16,9 @@ void partition(slist<T>& x, slist<T>& y, P p) {
 template<typename T, typename P>
     requires Regular<T> && UnaryPredicate<P, T>
 void partition(list<T>& x, list<T>& y, P p) {
-    typedef IteratorType<list<T>> I;
+    using I = IteratorType<list<T>>;
     bidirectional_linker<I> set_link;
-    lab::pair< lab::pair<I, I>, lab::pair<I, I> > pp =
+    pair< pair<I, I>, pair<I, I> > pp =
         partition_linked(begin(x), end(x), p, set_link);
     set_link(pp.m0.m1, x.dummy);
     set_link(x.dummy, pp.m0.m0);

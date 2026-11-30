@@ -21,6 +21,6 @@ template<ReadableIterator I>
     requires AdditiveMonoid<ValueType<I>>
 ValueType<I> reduce(I f, I l)
     pre(readable_bounded_range(f, l)) {
-    typedef ValueType<I> T;
+    using T = ValueType<I>;
     return reduce(f, l, plus<T>(), T(0));
 }

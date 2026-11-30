@@ -2,7 +2,7 @@ template<typename C>
     requires BidirectionalBifurcateCoordinate<C>
 WeightType<C> height(C c) {
     // Precondition: $\property{tree}(c)$
-    typedef WeightType<C> N;
+    using N = WeightType<C>;
     if (empty(c)) return N(0);
     C root = c;
     visit v = pre;
