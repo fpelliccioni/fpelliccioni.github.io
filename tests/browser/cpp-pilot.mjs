@@ -23,6 +23,10 @@ test('C++ find_if steps through the example and algorithm using standard lab hel
       assert.equal(await highlighted.innerText(), expected);
     };
     await next('int const data[] = {1, 3, 8, 5, 6};');
+    assert.deepEqual(await highlighted.evaluate(mark => {
+      const style = getComputedStyle(mark);
+      return [style.borderBottomWidth, style.textDecorationLine, style.backgroundColor];
+    }), ['0px', 'none', 'rgba(177, 237, 128, 0.27)']);
     await next('auto const [f, l] = rng(data);');
     await page.locator('svg [data-copy-value="data"]').getByText('8', { exact: true }).waitFor();
     await next('auto const result = find_if(f, l, even);');

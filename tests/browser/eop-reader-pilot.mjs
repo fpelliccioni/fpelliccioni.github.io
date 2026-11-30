@@ -843,9 +843,13 @@ test('the reader header stays compact on desktop and mobile', async () => {
       assert.ok((await page.locator('#book-pdf-stage').boundingBox()).y <= 95);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await title.click();
-      await page.locator('#book-title-tip').waitFor();
+      const about = page.getByRole('dialog', { name: /About Interactive EoP|Acerca de EoP interactivo/ });
+      await about.waitFor();
+      assert.match(await about.innerText(), /Alexander Stepanov.*Paul McJones/);
+      assert.equal(await about.getByRole('link').getAttribute('href'), 'https://elementsofprogramming.com/');
+      assert.ok((await about.boundingBox()).width <= 304);
       await page.keyboard.press('Escape');
-      await page.locator('#book-title-tip').waitFor({ state: 'hidden' });
+      await about.waitFor({ state: 'hidden' });
     }
 
     for (const width of [831, 1440]) {
@@ -860,6 +864,11 @@ test('the reader header stays compact on desktop and mobile', async () => {
       assert.ok((await header.boundingBox()).height <= 54);
       assert.ok((await page.locator('.reader-layout').boundingBox()).y <= 66);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await header.getByRole('button', { name: 'Elements of Programming', exact: true }).click();
+      const about = page.getByRole('dialog', { name: 'Acerca de EoP interactivo' });
+      await about.getByRole('link', { name: 'Sitio oficial del libro' }).waitFor();
+      await about.getByRole('button', { name: 'Cerrar', exact: true }).click();
+      await about.waitFor({ state: 'hidden' });
     }
   } finally {
     await browser.close();
