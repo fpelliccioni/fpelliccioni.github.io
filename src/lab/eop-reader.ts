@@ -323,7 +323,7 @@ function showPdf() {
 }
 
 function setPage(value: number, selection?: BookExample) {
-  if (page !== value) lab.contentDocument?.dispatchEvent(new Event('eop-page-change'));
+  if (page !== value) lab.contentDocument?.dispatchEvent(new Event('eop-navigation'));
   page = value;
   pageInput.value = pageLabel(page);
   pageInput.setCustomValidity('');
@@ -358,6 +358,7 @@ pdfStage.addEventListener('scroll', () => {
     }
     const value = firstPage + low;
     if (value !== page) setPage(value);
+    else lab.contentDocument?.dispatchEvent(new Event('eop-navigation'));
   });
 }, { passive: true });
 

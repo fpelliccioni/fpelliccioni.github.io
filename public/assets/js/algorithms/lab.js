@@ -420,8 +420,10 @@ var repo = LabLibrary.repo;
   var commandPending = false;
   var typedSources = Object.create(null);
   var editorLanguage = 'javascript';
+  var cppIdleDelay = 2500;
   var cppCompileTimer;
   var cppPreparation;
+  var composingSource = false;
 
   function browserCppInput() {
     if (!cppPilot || !editor.value.trim()) return;
@@ -470,15 +472,20 @@ var repo = LabLibrary.repo;
 
   function scheduleCppCompilation() {
     clearTimeout(cppCompileTimer);
-    if (!ready || (mode !== 'ready' && mode !== 'error') || !LabCppPilot.supported()) return;
     var input = browserCppInput();
     if (input && matchesCppPreparation(input)) return;
-    cancelCppPreparation();
-    if (input && !document.hidden) {
-      cppCompileTimer = setTimeout(function () {
-        if (!commandPending && !document.hidden) prepareCpp(input);
-      }, 2500);
-    }
+    if (cppPreparation) cancelCppPreparation();
+    if (!input || !canPrepareCpp()) return;
+    cppCompileTimer = setTimeout(function () {
+      if (!canPrepareCpp()) return;
+      var current = browserCppInput();
+      if (current) prepareCpp(current);
+    }, cppIdleDelay);
+  }
+
+  function canPrepareCpp() {
+    return ready && !commandPending && !composingSource && !document.hidden &&
+      (mode === 'ready' || mode === 'error') && LabCppPilot.supported();
   }
 
   function closeDependencyPreview() {
@@ -541,7 +548,7 @@ var repo = LabLibrary.repo;
     }
   }
 
-  if (embeddedInBook) document.addEventListener('eop-page-change', scheduleCppCompilation);
+  if (embeddedInBook) document.addEventListener('eop-navigation', scheduleCppCompilation);
   window.addEventListener('pagehide', cancelCppPreparation);
   window.addEventListener('pageshow', scheduleCppCompilation);
   document.addEventListener('visibilitychange', scheduleCppCompilation);
@@ -718,6 +725,7 @@ var repo = LabLibrary.repo;
       testInput.disabled = mode !== 'ready';
       updateImplementationSwitch();
       updateIncludeView();
+      if (command === 'edit') scheduleCppCompilation();
     }
     syncEmptyStates();
     updateEditor();
@@ -768,11 +776,17 @@ var repo = LabLibrary.repo;
     if (!cppPilot) setCurrentAlgorithm('');
     updateEditor();
     updateIncludeView();
-    if (event.isComposing) cancelCppPreparation();
+    if (composingSource || event.isComposing) cancelCppPreparation();
     else scheduleCppCompilation();
   });
-  editor.addEventListener('compositionstart', cancelCppPreparation);
-  editor.addEventListener('compositionend', scheduleCppCompilation);
+  editor.addEventListener('compositionstart', function () {
+    composingSource = true;
+    cancelCppPreparation();
+  });
+  editor.addEventListener('compositionend', function () {
+    composingSource = false;
+    scheduleCppCompilation();
+  });
   includeView.addEventListener('change', toggleDependencyPreview);
   editor.addEventListener('paste', function (event) {
     if (!cppPilot || editor.readOnly || !event.clipboardData) return;
@@ -1151,6 +1165,7 @@ var repo = LabLibrary.repo;
       return false;
     }
     commandPending = true;
+    cancelCppPreparation();
     try {
       await closeSession();
       clearProblem();
@@ -1175,6 +1190,7 @@ var repo = LabLibrary.repo;
       commandPending = false;
       updateImplementationSwitch();
       updateIncludeView();
+      scheduleCppCompilation();
     }
   }
   function renderReference(name) {
