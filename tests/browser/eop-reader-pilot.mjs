@@ -39,6 +39,11 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     assert.equal(await views.getByRole('button', { pressed: true }).innerText(), 'Partida');
     const pdf = page.locator('.book-pdf-page[aria-current=page] iframe');
     await page.waitForFunction(url => document.querySelector('.book-pdf-page[aria-current=page] iframe')?.getAttribute('src')?.startsWith(url + '#page=35'), officialPdf);
+    const printedPage = await pdf.locator('..').boundingBox();
+    const renderedPage = await pdf.boundingBox();
+    assert.ok(renderedPage.width > printedPage.width * 1.14);
+    assert.ok(renderedPage.y < printedPage.y);
+    assert.equal(await page.locator('#book-pdf-stage').evaluate(node => node.scrollWidth <= node.clientWidth), true);
     const picker = page.locator('#book-page');
     assert.equal(await picker.inputValue(), '21');
     const lab = page.frameLocator('#book-lab');
@@ -472,6 +477,8 @@ test('the mobile reader renders the current PDF page and advances it with the ar
     const canvas = sheet.locator('canvas[data-rendered="true"]');
     await canvas.waitFor();
     assert.equal(await sheet.getAttribute('data-page'), '21');
+    assert.ok((await canvas.boundingBox()).width > (await sheet.boundingBox()).width * 1.14);
+    assert.equal(await page.locator('#book-pdf-stage').evaluate(node => node.scrollWidth <= node.clientWidth), true);
     const first = await canvas.evaluate(element => element.toDataURL());
     await page.getByRole('button', { name: 'Página siguiente' }).click();
     await canvas.waitFor();
