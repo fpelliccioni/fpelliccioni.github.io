@@ -57,17 +57,19 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
       <div class="reader-layout" data-view="split" data-mobile-view="pdf">
         <section id="book-panel" class="reader-panel book" aria-label={es ? 'Libro' : 'Book'}>
           <div class="book-toolbar">
-            <button type="button" id="book-previous" aria-label={es ? 'Página anterior' : 'Previous page'}>←</button>
-            <form class="book-page-form">
+            <form class="book-nav-control" aria-label={es ? 'Navegación por páginas' : 'Page navigation'}>
+              <button type="button" id="book-previous" aria-label={es ? 'Página anterior' : 'Previous page'}
+                title={es ? 'Página anterior' : 'Previous page'}>‹</button>
               <input id="book-page" name="page" type="text" value={pageLabel(firstExamplePage)}
-                aria-label={es ? 'Página' : 'Page'} autocomplete="off" spellcheck="false" required
+                class="book-nav-value" aria-label={es ? 'Página' : 'Page'} autocomplete="off" spellcheck="false" required
                 title={es ? 'Escribí una página y presioná Enter' : 'Type a page and press Enter'} />
+              <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}
+                title={es ? 'Página siguiente' : 'Next page'}>›</button>
             </form>
-            <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}>→</button>
-            <div class="book-algorithm-nav" role="group" aria-label={es ? 'Navegación por algoritmos' : 'Algorithm navigation'}>
+            <div class="book-nav-control" role="group" aria-label={es ? 'Navegación por algoritmos' : 'Algorithm navigation'}>
               <button type="button" id="book-previous-algorithm" disabled
                 aria-label={es ? 'Algoritmo anterior' : 'Previous algorithm'} title={es ? 'Algoritmo anterior' : 'Previous algorithm'}>‹</button>
-              <span id="book-algorithm-position" aria-live="polite">{es ? 'Alg.' : 'Algo'}</span>
+              <span id="book-algorithm-position" class="book-nav-value" aria-live="polite">{es ? 'Alg.' : 'Algo'}</span>
               <button type="button" id="book-next-algorithm" disabled
                 aria-label={es ? 'Algoritmo siguiente' : 'Next algorithm'} title={es ? 'Algoritmo siguiente' : 'Next algorithm'}>›</button>
             </div>
@@ -222,14 +224,14 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     #eop-reader .reader-layout:is([data-view="split"], [data-view="lab"]) #book-official .reader-desktop-label { display: none; }
     #eop-reader .reader-layout:is([data-view="split"], [data-view="lab"]) #book-official .reader-mobile-label { display: inline; }
   }
-  #eop-reader button, #book-page { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
+  #eop-reader button { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
   #eop-reader .book-toolbar button { min-height: 32px; border-color: transparent; background: transparent; white-space: nowrap; }
   #eop-reader .book-toolbar button:hover:not(:disabled) { background: var(--surface); }
-  .book-algorithm-nav { display: flex; align-items: center; flex: none; color: var(--muted); font-size: 11px; }
-  #book-algorithm-position { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
-  #eop-reader .book-algorithm-nav button { min-width: 28px; padding-inline: 4px; font-size: 19px; line-height: 1; }
-  .book-page-form { display: flex; align-items: center; gap: 6px; }
-  #book-page { width: 7ch; min-height: 32px; border-color: transparent; background: var(--panel); text-align: center; }
+  .book-nav-control { display: grid; grid-template-columns: 28px 44px 28px; flex: none; align-items: stretch; height: 34px; border-radius: 5px; background: var(--panel); }
+  #eop-reader .book-toolbar .book-nav-control button { min-width: 0; padding: 0; border: 0; font-size: 20px; line-height: 1; }
+  .book-nav-value { display: grid; place-items: center; width: 100%; padding: 0; border: 0; border-radius: 4px; color: inherit; background: transparent; font: 13px/1 var(--mono); text-align: center; font-variant-numeric: tabular-nums; }
+  #eop-reader .book-nav-control :is(button, input):focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+  #book-page:hover { background: var(--surface); }
   #eop-reader .catalog-results, .book-chapter-list { list-style: none; margin: 0; padding: 0; }
   #eop-reader dialog button { border-color: transparent; background: var(--surface); }
   #eop-reader dialog button:hover { background: #1d2b37; }
@@ -341,16 +343,13 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     #eop-reader .reader-mobile-label { display: inline; }
     #eop-reader .reader-header button,
     #eop-reader .book-toolbar button,
-    #eop-reader .book-toolbar a,
-    #eop-reader #book-page {
+    #eop-reader .book-toolbar a {
       min-height: 34px;
       padding: 4px 6px;
     }
     .book-toolbar a { display: inline-flex; align-items: center; }
     .book-toolbar { gap: 4px; padding: 4px 6px; }
-    #book-page { width: 5.5ch; }
     #eop-reader .book-toolbar button { min-width: 34px; }
-    #eop-reader .book-toolbar .book-algorithm-nav button { min-width: 28px; }
     #book-official { justify-content: center; min-width: 34px; }
     #book-examples { padding: 4px 6px; }
   }
