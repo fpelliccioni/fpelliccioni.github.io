@@ -372,6 +372,49 @@ test('the navigator finds algorithms by name and selects them on their page', as
   }
 });
 
+test('the book catalog filters projects and exercises alongside the search query', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    for (const [path, open, searchLabel, all, projects, exercises] of [
+      ['/eop-interactivo/', 'Buscar algoritmo', 'Buscar por nombre', 'Todos', 'Proyectos', 'Ejercicios'],
+      ['/interactive-eop/', 'Find algorithm', 'Search by name', 'All', 'Projects', 'Exercises'],
+    ]) {
+      await page.goto(new URL(path + '?cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: open, exact: true }).click();
+      const dialog = page.locator('#book-algorithms');
+      const search = dialog.getByRole('searchbox', { name: searchLabel });
+      const ordinary = dialog.getByRole('button', { name: /\bcollision_point (?:Ir a la página|Go to page)/i });
+      const pendingProject = dialog.getByRole('button', { name: /Pro(?:ject|yecto) 2\.1/i });
+      const exampleProject = dialog.getByRole('button', { name: /find_subsequence_n_naive_1 / });
+      const pendingExercise = dialog.getByRole('button', { name: /\b2\.5 ·/ });
+      const exampleExercise = dialog.getByRole('button', { name: /median_5_adaptive / });
+
+      assert.equal(await dialog.getByRole('button', { name: all, exact: true }).getAttribute('aria-pressed'), 'true');
+      await ordinary.waitFor();
+      await dialog.getByRole('button', { name: projects, exact: true }).click();
+      await pendingProject.waitFor();
+      await exampleProject.waitFor();
+      assert.equal(await pendingExercise.count(), 0);
+      assert.equal(await ordinary.count(), 0);
+
+      await search.fill('median_5_adaptive');
+      assert.equal(await exampleExercise.count(), 0);
+      await dialog.getByRole('button', { name: exercises, exact: true }).click();
+      await exampleExercise.waitFor();
+      assert.equal(await search.inputValue(), 'median_5_adaptive');
+      await search.clear();
+      await pendingExercise.waitFor();
+      assert.equal(await pendingProject.count(), 0);
+      assert.equal(await ordinary.count(), 0);
+      await dialog.getByRole('button', { name: all, exact: true }).click();
+      await ordinary.waitFor();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('lab references link to the corresponding edition and printed page', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
