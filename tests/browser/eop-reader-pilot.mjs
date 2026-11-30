@@ -64,9 +64,8 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await help.locator('summary').click();
     assert.equal(await help.locator('div').isVisible(), true);
     await help.locator('summary').click();
-    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'lab');
+    assert.equal(await page.locator('.reader-layout').getAttribute('data-view'), 'split');
     const splitView = page.getByRole('button', { name: 'Partida', exact: true });
-    await splitView.click();
     if (process.env.EOP_NATIVE_SCREENSHOT) await page.screenshot({ path: process.env.EOP_NATIVE_SCREENSHOT });
 
     await page.getByRole('button', { name: 'Página siguiente' }).click();
@@ -427,6 +426,56 @@ test('the book catalog filters projects and exercises alongside the search query
       await dialog.getByRole('button', { name: all, exact: true }).click();
       await ordinary.waitFor();
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('lab controls keep split view and empty toolbar space expands the lab', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1000 } });
+    await page.goto(new URL('/interactive-eop/?page=95&snippet=all&impl=cpp', base).href, { waitUntil: 'domcontentloaded' });
+    const layout = page.locator('.reader-layout');
+    const lab = page.frameLocator('#book-lab');
+    const start = lab.locator('#startButton:enabled');
+    const step = lab.locator('#stepButton:enabled');
+    const checkSplit = async () => assert.equal(await layout.getAttribute('data-view'), 'split');
+
+    await start.waitFor();
+    await lab.getByRole('button', { name: 'Copy code' }).click();
+    await checkSplit();
+    const help = lab.locator('.lab-help');
+    await help.locator('summary').click();
+    assert.equal(await help.getAttribute('open'), '');
+    await checkSplit();
+    await help.locator('summary').click();
+
+    await lab.getByRole('button', { name: 'TypeScript', exact: true }).click();
+    await lab.getByRole('button', { name: 'TypeScript', exact: true, pressed: true }).waitFor();
+    await checkSplit();
+    await lab.getByRole('button', { name: 'C++', exact: true }).click();
+    await lab.getByRole('button', { name: 'C++', exact: true, pressed: true }).waitFor();
+    await checkSplit();
+    const dependencies = lab.getByRole('checkbox', { name: 'Show and step into dependencies' });
+    await dependencies.check();
+    await lab.locator('#codeHighlightPre[aria-label="Code with dependencies"]').waitFor();
+    await checkSplit();
+
+    await start.click();
+    await step.waitFor();
+    await checkSplit();
+    await step.click();
+    await checkSplit();
+    await lab.locator('#restartButton:enabled').click();
+    await step.waitFor();
+    await checkSplit();
+    await lab.locator('#editButton:enabled').click();
+    await start.waitFor();
+    await checkSplit();
+
+    await lab.locator('.lab-toolbar').click({ position: { x: 2, y: 2 } });
+    assert.equal(await layout.getAttribute('data-view'), 'lab');
   } finally {
     await browser.close();
   }
