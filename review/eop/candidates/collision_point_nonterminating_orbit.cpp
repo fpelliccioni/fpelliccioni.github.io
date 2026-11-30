@@ -1,16 +1,14 @@
-template<typename F>
-    requires Transformation<F>
-Domain<F>
-collision_point_nonterminating_orbit(Domain<F> const& x, F f) {
-    Domain<F> slow = x;        // $slow = f^0(x)$
-    Domain<F> fast = f(x);     // $fast = f^1(x)$
-                               // $n \gets 0$ (completed iterations)
-    while (fast != slow) {     // $slow = f^n(x) \wedge fast = f^{2 n + 1}(x)$
-        slow = f(slow);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 1}(x)$
-        fast = f(fast);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 2}(x)$
-        fast = f(fast);        // $slow = f^{n+1}(x) \wedge fast = f^{2 n + 3}(x)$
-                               // $n \gets n + 1$
+template<Regular T, Transformation<T> F>
+T collision_point_nonterminating_orbit(T const& x, F f) {
+    // Precondition: the orbit from x eventually cycles.
+    T slow = x;
+    T fast = f(x);
+    // At the start of iteration n, slow is f^n(x) and fast is f^(2n + 1)(x).
+    while (fast != slow) {
+        slow = f(slow);
+        fast = f(fast);
+        fast = f(fast);
     }
-    return fast;               // $slow = f^n(x) \wedge fast = f^{2 n + 1}(x)$
+    return fast;
     // Postcondition: return value is collision point
 }

@@ -40,20 +40,20 @@ Las versiones manuales anteriores están en [src/lab/cpp](../../src/lab/cpp). Po
 
 | Archivo | Ejemplo C++ | Definiciones | Páginas verificadas |
 | --- | --- | ---: | --- |
-| [circular.cpp](candidates/circular.cpp) | [run()](candidates/circular__run.cpp) · Compilación pendiente | 1 | 25 |
-| [circular_nonterminating_orbit.cpp](candidates/circular_nonterminating_orbit.cpp) | [run()](candidates/circular_nonterminating_orbit__run.cpp) · Compilación pendiente | 1 | 24 |
-| [collision_point.cpp](candidates/collision_point.cpp) | [run()](candidates/collision_point__run.cpp) · Compilación pendiente | 1 | 21 |
-| [collision_point_nonterminating_orbit.cpp](candidates/collision_point_nonterminating_orbit.cpp) | [run()](candidates/collision_point_nonterminating_orbit__run.cpp) · Compilación pendiente | 1 | 23 |
-| [connection_point.cpp](candidates/connection_point.cpp) | [run()](candidates/connection_point__run.cpp) · Compilación pendiente | 1 | 26 |
-| [connection_point_nonterminating_orbit.cpp](candidates/connection_point_nonterminating_orbit.cpp) | [run()](candidates/connection_point_nonterminating_orbit__run.cpp) · Compilación pendiente | 1 | 25, 26 |
-| [convergent_point.cpp](candidates/convergent_point.cpp) | [run()](candidates/convergent_point__run.cpp) · Compilación pendiente | 1 | 25 |
-| [convergent_point_guarded.cpp](candidates/convergent_point_guarded.cpp) | [run()](candidates/convergent_point_guarded__run.cpp) · Compilación pendiente | 1 | 26 |
-| [distance.cpp](candidates/distance.cpp) | [run()](candidates/distance__run.cpp) · Vacío | 1 |  |
+| [circular.cpp](candidates/circular.cpp) | [run()](candidates/circular__run.cpp) · Validado | 1 | 25 |
+| [circular_nonterminating_orbit.cpp](candidates/circular_nonterminating_orbit.cpp) | [run()](candidates/circular_nonterminating_orbit__run.cpp) · Validado | 1 | 24 |
+| [collision_point.cpp](candidates/collision_point.cpp) | [run()](candidates/collision_point__run.cpp) · Validado | 1 | 21 |
+| [collision_point_nonterminating_orbit.cpp](candidates/collision_point_nonterminating_orbit.cpp) | [run()](candidates/collision_point_nonterminating_orbit__run.cpp) · Validado | 1 | 23 |
+| [connection_point.cpp](candidates/connection_point.cpp) | [run()](candidates/connection_point__run.cpp) · Validado | 1 | 26 |
+| [connection_point_nonterminating_orbit.cpp](candidates/connection_point_nonterminating_orbit.cpp) | [run()](candidates/connection_point_nonterminating_orbit__run.cpp) · Validado | 1 | 25, 26 |
+| [convergent_point.cpp](candidates/convergent_point.cpp) | [run()](candidates/convergent_point__run.cpp) · Validado | 1 | 25 |
+| [convergent_point_guarded.cpp](candidates/convergent_point_guarded.cpp) | [run()](candidates/convergent_point_guarded__run.cpp) · Validado | 1 | 26 |
+| [distance.cpp](candidates/distance.cpp) | [run()](candidates/distance__run.cpp) · Validado | 1 | 19 |
 | [euclidean_norm.cpp](candidates/euclidean_norm.cpp) | [run()](candidates/euclidean_norm__run.cpp) · Validado | 2 | 16 |
-| [orbit_structure.cpp](candidates/orbit_structure.cpp) | [run()](candidates/orbit_structure__run.cpp) · Compilación pendiente | 1 | 27 |
-| [orbit_structure_nonterminating_orbit.cpp](candidates/orbit_structure_nonterminating_orbit.cpp) | [run()](candidates/orbit_structure_nonterminating_orbit__run.cpp) · Compilación pendiente | 1 | 27 |
-| [power_unary.cpp](candidates/power_unary.cpp) | [run()](candidates/power_unary__run.cpp) · Compilación pendiente | 1 | 18 |
-| [terminating.cpp](candidates/terminating.cpp) | [run()](candidates/terminating__run.cpp) · Compilación pendiente | 1 | 23 |
+| [orbit_structure.cpp](candidates/orbit_structure.cpp) | [run()](candidates/orbit_structure__run.cpp) · Validado | 1 | 27 |
+| [orbit_structure_nonterminating_orbit.cpp](candidates/orbit_structure_nonterminating_orbit.cpp) | [run()](candidates/orbit_structure_nonterminating_orbit__run.cpp) · Validado | 1 | 27 |
+| [power_unary.cpp](candidates/power_unary.cpp) | [run()](candidates/power_unary__run.cpp) · Validado | 1 | 18 |
+| [terminating.cpp](candidates/terminating.cpp) | [run()](candidates/terminating__run.cpp) · Validado | 1 | 22, 23 |
 
 ## Capítulo 3
 

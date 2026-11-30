@@ -3,6 +3,7 @@ import { plainCppOffset, splitCppSource } from './cpp-includes.js';
 const diagnostic = /^editor\.cpp:(\d+):(\d+): (error|note): (.*)$/gm;
 const missingName = /^(?:use of undeclared identifier|call to undeclared function) '([A-Za-z_]\w*)'|^no member named '([A-Za-z_]\w*)' in the global namespace/;
 const lateName = /^call to function '([A-Za-z_]\w*)' that is neither visible/;
+const overloadName = /^no matching function for call to '([A-Za-z_]\w*)'/;
 const stdName = /^in instantiation of function template specialization 'std::([A-Za-z_]\w*)<[^']*\blab::(?:Position|LinkedPosition)\b/;
 const declaredLater = /^'([A-Za-z_]\w*)' should be declared prior to the call site/;
 const encoder = new TextEncoder();
@@ -94,8 +95,9 @@ export function cppDependencyResolver(source, read, lookup, hints = []) {
     for (const [, line, column, severity, text] of errors) {
       const missing = severity === 'error' && missingName.exec(text);
       const late = severity === 'error' && lateName.exec(text)?.[1];
+      const overload = severity === 'error' && overloadName.exec(text)?.[1];
       const standard = severity === 'note' && stdName.exec(text)?.[1];
-      const name = missing?.[1] || missing?.[2] || late || standard;
+      const name = missing?.[1] || missing?.[2] || late || overload || standard;
       if (!name) continue;
       const declared = late && later.get(name);
       const previousFile = owner(Number(line));
@@ -119,6 +121,8 @@ export function cppDependencyResolver(source, read, lookup, hints = []) {
         }
       }
       const hint = from.files.find(filename => filename === name + '.cpp');
+      // A standard-library overload can hide a missing book overload.
+      if (overload && !hint) continue;
       const filename = declarationFile || (!userNames.has(name) && lookup(name, hint));
       if (!filename || filename === previousFile || from.dependencies.has(filename)) continue;
       if (!files.has(filename)) {

@@ -11,7 +11,10 @@ import { encodeCppProgram } from '../src/lab/cpp-program.js';
 const examples = [
   'all', 'all_n', 'none', 'not_all', 'some', 'find', 'find_not', 'find_if', 'find_if_not',
   'for_each', 'count_if', 'count_if_not', 'euclidean_norm', 'euclidean_norm_3',
-  'collision_point', 'terminating',
+  'power_unary', 'distance', 'collision_point', 'terminating', 'collision_point_nonterminating_orbit',
+  'circular_nonterminating_orbit', 'circular', 'convergent_point', 'convergent_point_guarded',
+  'connection_point_nonterminating_orbit', 'connection_point',
+  'orbit_structure_nonterminating_orbit', 'orbit_structure',
 ];
 
 export async function precompileEopCpp(draftDirectory, siteRoot) {
