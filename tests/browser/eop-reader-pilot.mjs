@@ -166,7 +166,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await page.mouse.move(stageBounds.x + stageBounds.width / 2, stageBounds.y + stageBounds.height / 2);
     await page.mouse.wheel(0, currentHeight + 8);
     await page.waitForFunction(() => document.querySelector('#book-page')?.value === '17');
-    await page.getByRole('button', { name: '2.1 · Suma de 32 bits', pressed: true }).waitFor();
+    await page.getByRole('button', { name: 'Suma de 32 bits', pressed: true }).waitFor();
     await lab.locator('#currentAlgorithm').filter({ hasText: /^addition_defined_int32$/ }).waitFor({ state: 'attached' });
     await lab.locator('#startButton:enabled').click();
     const additionStep = lab.locator('#stepButton');
@@ -192,7 +192,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     assert.doesNotMatch(await lab.locator('#hg-right-y').innerText(), /2147483646/);
 
     await enterPage(picker, '28');
-    await page.getByRole('button', { name: /2\.5 · Tamaños de órbita de generadores/ }).click();
+    await page.getByRole('button', { name: /Tamaños de órbita de generadores/ }).click();
     assert.match(await page.locator('#book-notice').innerText(), /todavía no está disponible/);
     assert.equal(await page.locator('#book-lab').isVisible(), false);
 
@@ -210,7 +210,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await page.getByRole('button', { name: 'View code' }).click();
     await page.getByRole('button', { name: 'Show all algorithms on this page' }).click();
     const pageAlgorithms = page.getByRole('dialog', { name: 'Algorithms on this page' });
-    await pageAlgorithms.getByRole('button', { name: '2.3 · convergent_point_guarded' }).waitFor();
+    await pageAlgorithms.getByRole('button', { name: 'convergent_point_guarded' }).waitFor();
     await pageAlgorithms.getByRole('button', { name: 'Close algorithm list' }).click();
     assert.equal(await picker.inputValue(), '26');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -330,37 +330,37 @@ test('the navigator finds algorithms by name and selects them on their page', as
     await page.locator('#book-notice').waitFor();
     assert.equal(await page.locator('#book-page').inputValue(), '128');
     for (const [query, label, bookPage] of [
-      ['2.5', '2.5 · Tamaños de órbita de generadores', '28'],
-      ['orbitas con acciones', '2.6 · Órbitas con acciones', '28'],
-      ['proyecto 2.1', 'Proyecto 2.1 · Detección de ciclos', '28'],
-      ['especializaciones para enteros', '3.2 · Especializaciones para enteros', '38'],
-      ['variantes con acumulacion', '3.3 · Variantes con acumulación', '44'],
-      ['proyecto 3.2', 'Proyecto 3.2 · Sucesiones de recurrencia lineal', '45'],
-      ['proyecto 4.2', 'Proyecto 4.2 · Ordenamiento y fusión estables', '58'],
-      ['comparacion de tres vias', '4.8 · Comparación de tres vías', '61'],
-      ['proyecto 6.2', 'Proyecto 6.2 · Búsqueda de subsecuencias', '110'],
-      ['proyecto 7.1', 'Proyecto 7.1 · Algoritmos para coordenadas bifurcadas', '121'],
-      ['proyecto 7.2', 'Proyecto 7.2 · Iterador para coordenadas bifurcadas', '121'],
-      ['proyecto 7.3', 'Proyecto 7.3 · Estructura de coordenadas y comparaciones', '129'],
-      ['proyecto 8.1', 'Proyecto 8.1 · Comparación de árboles mediante rotaciones', '146'],
-      ['proyecto 9.1', 'Proyecto 9.1 · Copia optimizada con algoritmos abstractos', '162'],
-      ['proyecto 10.1', 'Proyecto 10.1 · Selección adaptativa de rotación', '186'],
-      ['proyecto 10.2', 'Proyecto 10.2 · Biblioteca de reordenamientos por posición', '186'],
-      ['proyecto 11.1', 'Proyecto 11.1 · Biblioteca de ordenamiento por componentes', '205'],
-      ['proyecto 12.2', 'Proyecto 12.2 · Interfaces para secuencias dinámicas', '220'],
-      ['proyecto 12.3', 'Proyecto 12.3 · Biblioteca de secuencias dinámicas', '220'],
-      ['proyecto 12.5', 'Proyecto 12.5 · Biblioteca basada en tipos subyacentes', '223'],
+      ['2.5', 'Tamaños de órbita de generadores', '28'],
+      ['orbitas con acciones', 'Órbitas con acciones', '28'],
+      ['proyecto 2.1', 'Detección de ciclos', '28'],
+      ['especializaciones para enteros', 'Especializaciones para enteros', '38'],
+      ['variantes con acumulacion', 'Variantes con acumulación', '44'],
+      ['proyecto 3.2', 'Sucesiones de recurrencia lineal', '45'],
+      ['proyecto 4.2', 'Ordenamiento y fusión estables', '58'],
+      ['comparacion de tres vias', 'Comparación de tres vías', '61'],
+      ['proyecto 6.2', 'Búsqueda de subsecuencias', '110'],
+      ['proyecto 7.1', 'Algoritmos para coordenadas bifurcadas', '121'],
+      ['proyecto 7.2', 'Iterador para coordenadas bifurcadas', '121'],
+      ['proyecto 7.3', 'Estructura de coordenadas y comparaciones', '129'],
+      ['proyecto 8.1', 'Comparación de árboles mediante rotaciones', '146'],
+      ['proyecto 9.1', 'Copia optimizada con algoritmos abstractos', '162'],
+      ['proyecto 10.1', 'Selección adaptativa de rotación', '186'],
+      ['proyecto 10.2', 'Biblioteca de reordenamientos por posición', '186'],
+      ['proyecto 11.1', 'Biblioteca de ordenamiento por componentes', '205'],
+      ['proyecto 12.2', 'Interfaces para secuencias dinámicas', '220'],
+      ['proyecto 12.3', 'Biblioteca de secuencias dinámicas', '220'],
+      ['proyecto 12.5', 'Biblioteca basada en tipos subyacentes', '223'],
     ]) {
       await open.click();
       await search.fill(query);
-      await dialog.getByRole('button', { name: new RegExp(`pág\\. ${bookPage} · Pendiente.*${label}`) }).click();
+      await dialog.getByRole('button', { name: new RegExp(`pág\\. ${bookPage} · Cap\\. [0-9]+ · (?:Ejercicio|Proyecto) [0-9.]+ · Pendiente.*${label}`) }).click();
       await page.getByRole('button', { name: `${label} Pendiente`, pressed: true, exact: true }).waitFor();
       assert.equal(await page.locator('#book-page').inputValue(), bookPage);
       await page.locator('#book-notice').waitFor();
     }
     await open.click();
     await search.fill('find_subsequence_n_naive_1');
-    await dialog.getByRole('button', { name: 'pág. 110 find_subsequence_n_naive_1', exact: true }).click();
+    await dialog.getByRole('button', { name: 'pág. 110 · Cap. 6 · Proyecto 6.2 find_subsequence_n_naive_1', exact: true }).click();
     await lab.locator('#startButton:enabled').waitFor();
     assert.equal(await lab.locator('#currentAlgorithm').innerText(), 'find_subsequence_n_naive_1');
     await open.click();
@@ -376,9 +376,9 @@ test('the book catalog filters projects and exercises alongside the search query
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    for (const [path, open, searchLabel, all, projects, exercises] of [
-      ['/eop-interactivo/', 'Buscar algoritmo', 'Buscar por nombre', 'Todos', 'Proyectos', 'Ejercicios'],
-      ['/interactive-eop/', 'Find algorithm', 'Search by name', 'All', 'Projects', 'Exercises'],
+    for (const [path, open, searchLabel, all, projects, exercises, chapterLabel] of [
+      ['/eop-interactivo/', 'Buscar algoritmo', 'Buscar por nombre', 'Todos', 'Proyectos', 'Ejercicios', 'Cap.'],
+      ['/interactive-eop/', 'Find algorithm', 'Search by name', 'All', 'Projects', 'Exercises', 'Ch.'],
     ]) {
       await page.goto(new URL(path + '?cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: open, exact: true }).click();
@@ -387,14 +387,30 @@ test('the book catalog filters projects and exercises alongside the search query
       const ordinary = dialog.getByRole('button', { name: /^(?:pág|p)\. \d+ collision_point$/ });
       const pendingProject = dialog.getByRole('button', { name: /Pro(?:ject|yecto) 2\.1/i });
       const exampleProject = dialog.getByRole('button', { name: /find_subsequence_n_naive_1$/ });
-      const pendingExercise = dialog.getByRole('button', { name: /\b2\.5 ·/ });
+      const pendingExercise = dialog.getByRole('button', { name: /(?:Ejercicio|Exercise) 2\.5 ·/ });
       const exampleExercise = dialog.getByRole('button', { name: /median_5_adaptive$/ });
+
+      async function checkBookOrder() {
+        const metadata = await dialog.locator('.catalog-category').allTextContents();
+        const pages = metadata.map(detail => Number(detail.match(/^p(?:ág)?\. (\d+) ·/)?.[1]));
+        assert.ok(pages.length > 0 && pages.every(Number.isInteger));
+        assert.deepEqual(pages, [...pages].sort((left, right) => left - right));
+        for (const detail of metadata) {
+          assert.ok(detail.includes(' · ' + chapterLabel + ' '));
+          const chapter = detail.match(/ (\d+) · (?:Proyecto|Project|Ejercicio|Exercise) (\d+)\.\d+/);
+          assert.ok(chapter);
+          assert.equal(chapter[1], chapter[2]);
+        }
+        const titles = await dialog.locator('.catalog-name').allTextContents();
+        assert.ok(titles.every(title => !/^(?:(?:Project|Proyecto) )?\d+\.\d+ ·/.test(title)));
+      }
 
       assert.equal(await dialog.getByRole('button', { name: all, exact: true }).getAttribute('aria-pressed'), 'true');
       await ordinary.waitFor();
       await dialog.getByRole('button', { name: projects, exact: true }).click();
       await pendingProject.waitFor();
       await exampleProject.waitFor();
+      await checkBookOrder();
       assert.equal(await pendingExercise.count(), 0);
       assert.equal(await ordinary.count(), 0);
 
@@ -405,6 +421,7 @@ test('the book catalog filters projects and exercises alongside the search query
       assert.equal(await search.inputValue(), 'median_5_adaptive');
       await search.clear();
       await pendingExercise.waitFor();
+      await checkBookOrder();
       assert.equal(await pendingProject.count(), 0);
       assert.equal(await ordinary.count(), 0);
       await dialog.getByRole('button', { name: all, exact: true }).click();

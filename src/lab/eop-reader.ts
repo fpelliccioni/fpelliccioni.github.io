@@ -52,6 +52,11 @@ const pdfViews = new Map<number, { element: HTMLElement; abort?: AbortController
 const entryKey = (entry?: BookExample) => entry?.draft
   ? 'draft:' + entry.draft
   : entry?.example ?? '';
+const entryId = (entry: BookExample) => entryKey(entry) ||
+  (entry.itemNumber ? `${entry.kind}:${entry.itemNumber}` : entry.label);
+const itemLabel = (entry: BookExample) => entry.itemNumber
+  ? `${entry.kind === 'project' ? (es ? 'Proyecto' : 'Project') : (es ? 'Ejercicio' : 'Exercise')} ${entry.itemNumber}`
+  : '';
 const pageEntries = () => pageExamples(page, !manualCpp);
 
 function draftDetail(entry: BookExample) {
@@ -135,7 +140,7 @@ function isDebugging() {
 }
 
 function markSelected(entry?: BookExample) {
-  const key = entryKey(entry) || entry?.label;
+  const key = entry ? entryId(entry) : undefined;
   for (const button of reader.querySelectorAll<HTMLButtonElement>('#book-examples [data-entry], #book-page-algorithm-list [data-entry]')) {
     button.setAttribute('aria-pressed', String(button.dataset.entry === key));
   }
@@ -183,10 +188,10 @@ lab.addEventListener('load', () => {
 function exampleButton(entry: BookExample, inDialog = false) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.dataset.entry = entryKey(entry) || entry.label;
+  button.dataset.entry = entryId(entry);
   const label = document.createElement('span');
   label.textContent = es ? entry.es ?? entry.label : entry.label;
-  if (!inDialog) button.title = label.textContent;
+  if (!inDialog) button.title = [label.textContent, itemLabel(entry)].filter(Boolean).join(' · ');
   button.append(label);
   if (entry.draft || !entry.example) {
     const badge = document.createElement('small');
@@ -412,7 +417,7 @@ function indexAlgorithms() {
   algorithmIndex.clear();
   for (let number = 1; number <= lastPage; ++number) {
     for (const entry of pageExamples(number, !manualCpp)) {
-      const key = entryKey(entry) || entry.label;
+      const key = entryId(entry);
       const previous = algorithmIndex.get(key);
       if (!previous || (entry.match === 'reference' && previous.entry.match !== 'reference')) {
         algorithmIndex.set(key, { page: number, entry, name: normalizeName(entry.example ?? entry.label) });
@@ -433,8 +438,13 @@ function searchAlgorithms() {
     kindFilter === 'all' || entry.kind === kindFilter,
   );
   const matches = entries.filter(({ entry, name }) =>
-    name.includes(query) || normalizeName(es ? entry.es ?? entry.label : entry.label).includes(query),
-  ).sort((left, right) => rank(left.name) - rank(right.name) || left.name.localeCompare(right.name));
+    name.includes(query) || normalizeName(es ? entry.es ?? entry.label : entry.label).includes(query) ||
+    normalizeName(itemLabel(entry)).startsWith(query) || entry.itemNumber?.startsWith(query),
+  ).sort((left, right) => kindFilter === 'all'
+    ? rank(left.name) - rank(right.name) || left.name.localeCompare(right.name)
+    : left.page - right.page ||
+      (left.entry.itemNumber ?? '').localeCompare(right.entry.itemNumber ?? '', undefined, { numeric: true }) ||
+      left.name.localeCompare(right.name));
   const labels = es
     ? { all: 'algoritmos', project: 'proyectos', exercise: 'ejercicios' }
     : { all: 'algorithms', project: 'projects', exercise: 'exercises' };
@@ -449,10 +459,16 @@ function searchAlgorithms() {
     button.className = 'catalog-card';
     const detail = document.createElement('span');
     detail.className = 'catalog-category';
-    const pending = match.entry.draft
-      ? ' · ' + draftDetail(match.entry)
-      : match.entry.example ? '' : (es ? ' · Pendiente' : ' · Pending');
-    detail.textContent = `${es ? 'pág.' : 'p.'} ${pageLabel(match.page)}${pending}`;
+    const status = match.entry.draft
+      ? draftDetail(match.entry)
+      : match.entry.example ? '' : (es ? 'Pendiente' : 'Pending');
+    const chapter = match.entry.itemNumber?.split('.')[0];
+    detail.textContent = [
+      `${es ? 'pág.' : 'p.'} ${pageLabel(match.page)}`,
+      chapter && `${es ? 'Cap.' : 'Ch.'} ${chapter}`,
+      itemLabel(match.entry),
+      status,
+    ].filter(Boolean).join(' · ');
     const name = document.createElement('span');
     name.className = 'catalog-name';
     name.textContent = es ? match.entry.es ?? match.entry.label : match.entry.label;
