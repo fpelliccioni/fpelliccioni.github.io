@@ -247,6 +247,10 @@ button.primary {
   font-weight: 650;
   min-width: 90px;
 }
+#stepButton:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #355d2b;
+}
 .implementation-switch {
   display: inline-flex;
   flex: none;
@@ -497,6 +501,8 @@ button.primary {
 #codeHighlight mark {
   background: #b1ed8045;
   color: inherit;
+  border-bottom: 0;
+  text-decoration: none;
   border-radius: 2px;
 }
 .editor-footer {

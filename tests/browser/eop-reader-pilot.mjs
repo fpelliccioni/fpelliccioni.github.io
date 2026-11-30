@@ -465,13 +465,28 @@ test('lab controls keep split view and empty toolbar space expands the lab', asy
     await start.click();
     await step.waitFor();
     await checkSplit();
+    assert.equal(await step.evaluate(button => button === document.activeElement), false);
     await step.click();
+    const mark = lab.locator('#codeHighlight mark');
+    await mark.waitFor();
+    assert.deepEqual(await mark.evaluate(node => {
+      const style = getComputedStyle(node);
+      return [style.borderBottomWidth, style.textDecorationLine, style.backgroundColor];
+    }), ['0px', 'none', 'rgba(177, 237, 128, 0.27)']);
     await checkSplit();
     await lab.locator('#restartButton:enabled').click();
     await step.waitFor();
     await checkSplit();
     await lab.locator('#editButton:enabled').click();
     await start.waitFor();
+    await checkSplit();
+
+    await start.press('Enter');
+    await step.waitFor();
+    assert.deepEqual(await step.evaluate(button => {
+      const style = getComputedStyle(button);
+      return [button === document.activeElement, style.outlineStyle, style.boxShadow];
+    }), [true, 'none', 'rgb(53, 93, 43) 0px 0px 0px 2px inset']);
     await checkSplit();
 
     await lab.locator('.lab-toolbar').click({ position: { x: 2, y: 2 } });

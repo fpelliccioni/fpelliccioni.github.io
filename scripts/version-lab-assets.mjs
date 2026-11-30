@@ -6,11 +6,14 @@ import { createHash } from 'node:crypto';
 // Keep legacy asset URLs available, but give the evolving lab immutable URLs.
 const root = path.resolve('dist');
 const versioned = new Map();
-for (const route of ['algorithms', 'algoritmos', 'algorithms-catalog']) {
+const readerRoutes = ['interactive-eop', 'eop-interactivo'];
+const routes = ['algorithms', 'algoritmos', 'algorithms-catalog', ...readerRoutes];
+for (const route of routes) {
   const file = path.join(root, route, 'index.html');
   const html = fs
     .readFileSync(file, 'utf8')
     .replace(/\b(src|href|data-typecheck-worker|data-cpp-browser-worker)="(\/[^"?#]+\.(?:js|css|svg))"/g, (attribute, name, url) => {
+      if (readerRoutes.includes(route) && url !== '/assets/css/algorithms/lab.css') return attribute;
       if (!versioned.has(url)) {
         const source = path.join(root, url);
         const bytes = fs.readFileSync(source);
@@ -24,4 +27,4 @@ for (const route of ['algorithms', 'algoritmos', 'algorithms-catalog']) {
     });
   fs.writeFileSync(file, html);
 }
-console.log(`Versioned ${versioned.size} lab assets across three entry pages.`);
+console.log(`Versioned ${versioned.size} lab assets across ${routes.length} entry pages.`);
