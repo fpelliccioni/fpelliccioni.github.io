@@ -2,7 +2,7 @@ template<typename T, typename R>
     requires Regular<T> && Regular<R> && SameAs<Domain<R>, T>
 void merge(slist<T>& x, slist<T>& y, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
-    typedef IteratorType<slist<T>> I;
+    using I = IteratorType<slist<T>>;
     if (empty(y)) return;
     if (empty(x)) { swap(x, y); return; }
     x.first = merge_linked_nonempty(
@@ -15,11 +15,11 @@ template<typename T, typename R>
     requires Regular<T> && Regular<R> && SameAs<Domain<R>, T>
 void merge(list<T>& x, list<T>& y, R r) {
     // Precondition: $\func{weak\_ordering}(r)$
-    typedef IteratorType<list<T>> I;
+    using I = IteratorType<list<T>>;
     bidirectional_linker<I> set_link;
     if (empty(y)) return;
     if (empty(x)) { swap(x, y); return; }
-    lab::pair<I, I> p = merge_linked_nonempty(
+    pair<I, I> p = merge_linked_nonempty(
                   begin(x), end(x), begin(y), end(y),
                   r, set_link);
     set_link(x.dummy, p.m0);

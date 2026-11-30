@@ -5,7 +5,7 @@ I merge_n_adaptive(I f0, DistanceType<I> n0,
                    B f_b, DistanceType<B> n_b, R r) {
     // Precondition: $\property{mergeable}(f_0, n_0, f_1, n_1, r)$
     // Precondition: $\property{mutable\_counted\_range}(f_b, n_b)$
-    typedef DistanceType<I> N;
+    using N = DistanceType<I>;
     if (zero(n0) || zero(n1)) return f0 + n0 + n1;
     if (n0 <= N(n_b))
         return merge_n_with_buffer(f0, n0, f1, n1, f_b, r);

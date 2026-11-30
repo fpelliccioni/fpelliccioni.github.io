@@ -2,7 +2,7 @@ template<typename Op>
     requires BinaryOperation<Op> && ArchimedeanGroup<Domain<Op>>
 Domain<Op> remainder(Domain<Op> a, Domain<Op> b, Op rem) {
     // Precondition: $b \neq 0$
-    typedef Domain<Op> T;
+    using T = Domain<Op>;
     T r;
     if (a < T(0))
         if (b < T(0)) {

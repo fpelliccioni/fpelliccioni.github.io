@@ -34,7 +34,7 @@ after< list<T> > insert(after< list<T> > p, U const& u) {
 template<typename T, typename U>
     requires Regular<T> && Regular<U> && Constructible<T, U>
 back< array<T> > insert(back< array<T> > p, U const& y) {
-    typedef DistanceType<IteratorType<array<T>>> N;
+    using N = DistanceType<IteratorType<array<T>>>;
     N n = size(base(p));
     if (n == capacity(base(p)))
         reserve(base(p), max(N(1), n + n));

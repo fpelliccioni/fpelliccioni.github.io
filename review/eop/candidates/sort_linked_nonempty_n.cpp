@@ -1,11 +1,11 @@
 template<typename I, typename S, typename R>
     requires Readable<I> && ForwardLinker<S> && SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
-lab::pair<I, I> sort_linked_nonempty_n(I f, DistanceType<I> n,
+pair<I, I> sort_linked_nonempty_n(I f, DistanceType<I> n,
                                   R r, S set_link) {
     // Precondition: $\property{counted\_range}(f, n) \wedge
     //                n > 0 \wedge \func{weak\_ordering}(r)$
-    typedef DistanceType<I> N;
-    typedef lab::pair<I, I> P;
+    using N = DistanceType<I>;
+    using P = pair<I, I>;
     if (n == N(1)) return P(f, successor(f));
     N h = half_nonnegative(n);
     P p0 = sort_linked_nonempty_n(f, h, r, set_link);

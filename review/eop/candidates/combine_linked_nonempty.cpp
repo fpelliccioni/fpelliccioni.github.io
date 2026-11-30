@@ -6,7 +6,7 @@ combine_linked_nonempty(I f0, I l0, I f1, I l1, R r, S set_link) {
     //                \property{bounded\_range}(f1, l1)$
     // Precondition: $f0 \neq l0 \wedge f1 \neq l1 \wedge
     //                \property{disjoint}(f0, l0, f1, l1)$
-    typedef triple<I, I, I> T;
+    using T = triple<I, I, I>;
     linker_to_tail<S> link_to_tail(set_link);
     I h; I t;
     if (r(f1, f0)) { h = f1; advance_tail(t, f1); goto s1; }

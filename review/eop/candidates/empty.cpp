@@ -17,7 +17,7 @@ bool empty(counted_range<I>& x) { return size(x) == 0; }
 template<typename T>
     requires Regular<T>
 bool empty(stree_coordinate<T> c) {
-    typedef pointer(stree_node<T>) I;
+    using I = pointer(stree_node<T>);
     return c.ptr == I(0);
 }
 

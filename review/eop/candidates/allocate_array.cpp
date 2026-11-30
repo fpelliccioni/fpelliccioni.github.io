@@ -1,7 +1,7 @@
 template<typename T>
     requires Regular<T>
 pointer(array_prefix<T>) allocate_array(DistanceType<T*> n) {
-    typedef pointer(array_prefix<T>) P;
+    using P = pointer(array_prefix<T>);
     if (zero(n)) return P(0);
     int bsize = int(predecessor(n)) * sizeof(T);
     P p = P(malloc(sizeof(array_prefix<T>) + bsize));

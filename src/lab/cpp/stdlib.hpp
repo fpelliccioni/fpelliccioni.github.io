@@ -315,6 +315,8 @@ struct pair {
 };
 }
 
+using lab::pair;
+
 template<Integer T>
 using QuotientType = T;
 

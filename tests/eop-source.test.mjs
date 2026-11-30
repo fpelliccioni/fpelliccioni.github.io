@@ -57,3 +57,20 @@ bool empty(int x) { return x == 0; }
   assert.match(defaultCode, /template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\n    requires \(Arity<P> == 1\)/);
   assert.match(defaultCode, /return count_if\(f, l, p, DistanceType<I>\(0\)\);/);
 });
+
+test('the source import modernizes local aliases and preserves the EoP pair name', () => {
+  const code = normalizeDefinition({
+    header: 'template<typename T>\npair<QuotientType(T), T> quotient(T a)',
+    body: `{
+    typedef QuotientType(T) N;
+    typedef pair<N, T> Result;
+    // typedef QuotientType(T) N;
+    return pair<N, T>(N(0), a);
+}`,
+  });
+  assert.match(code, /pair<QuotientType<T>, T> quotient/);
+  assert.match(code, /using N = QuotientType<T>;/);
+  assert.match(code, /using Result = pair<N, T>;/);
+  assert.match(code, /\/\/ typedef QuotientType\(T\) N;/);
+  assert.match(code, /return pair<N, T>\(N\(0\), a\);/);
+});
