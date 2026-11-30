@@ -456,10 +456,7 @@ function searchAlgorithms() {
     const name = document.createElement('span');
     name.className = 'catalog-name';
     name.textContent = es ? match.entry.es ?? match.entry.label : match.entry.label;
-    const action = document.createElement('span');
-    action.className = 'catalog-open';
-    action.textContent = es ? 'Ir a la página →' : 'Go to page →';
-    button.append(detail, name, action);
+    button.append(detail, name);
     button.addEventListener('click', () => {
       algorithmDialog.close();
       if (mobileLayout.matches) setMobileView('lab');
