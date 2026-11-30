@@ -185,6 +185,7 @@ function exampleButton(entry: BookExample, inDialog = false) {
   button.dataset.entry = entryKey(entry) || entry.label;
   const label = document.createElement('span');
   label.textContent = es ? entry.es ?? entry.label : entry.label;
+  if (!inDialog) button.title = label.textContent;
   button.append(label);
   if (entry.draft || !entry.example) {
     const badge = document.createElement('small');
@@ -207,7 +208,7 @@ function fitExampleButtons() {
   for (const button of buttons) button.hidden = false;
   moreExamples.hidden = true;
   delete exampleList.dataset.overflow;
-  if (!mobileLayout.matches || buttons.length < 2) return;
+  if (buttons.length < 2) return;
 
   const style = getComputedStyle(exampleList);
   const available = exampleList.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
@@ -236,7 +237,6 @@ new ResizeObserver(([entry]) => {
   exampleWidth = entry.contentRect.width;
   fitExampleButtons();
 }).observe(exampleList);
-mobileLayout.addEventListener('change', fitExampleButtons);
 document.fonts.addEventListener('loadingdone', fitExampleButtons);
 
 moreExamples.addEventListener('click', event => {
