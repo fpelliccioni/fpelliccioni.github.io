@@ -330,6 +330,8 @@ test('the navigator finds algorithms by name and selects them on their page', as
       ['especializaciones para enteros', '3.2 · Especializaciones para enteros', '38'],
       ['variantes con acumulacion', '3.3 · Variantes con acumulación', '44'],
       ['proyecto 3.2', 'Proyecto 3.2 · Sucesiones de recurrencia lineal', '45'],
+      ['proyecto 4.2', 'Proyecto 4.2 · Ordenamiento y fusión estables', '58'],
+      ['comparacion de tres vias', '4.8 · Comparación de tres vías', '61'],
     ]) {
       await open.click();
       await search.fill(query);
