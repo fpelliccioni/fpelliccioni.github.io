@@ -6,6 +6,34 @@ import { chromium } from 'playwright-core';
 
 const base = process.argv[2] ?? process.env.LAB_BROWSER_URL ?? 'https://componentsprogramming.com';
 
+test('C++ Stein GCD runs from the interactive book', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const compilerRequests = [];
+    await page.route('**/cpp-toolchain/**', route => {
+      compilerRequests.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(new URL('/interactive-eop/?page=79&snippet=stein_gcd_nonnegative&impl=cpp', base).href);
+    const lab = page.frameLocator('#book-lab');
+    await lab.locator('#startButton:enabled').click();
+    const step = lab.locator('#stepButton');
+    const error = lab.locator('#loadError');
+    await step.or(error).filter({ visible: true }).first().waitFor();
+    for (let i = 0; i < 100 && await step.isEnabled(); ++i) {
+      await step.click();
+      await lab.locator('#stepButton[aria-busy="true"]').waitFor({ state: 'detached' });
+    }
+    assert.equal(await error.isVisible(), false, await error.textContent());
+    assert.equal(await step.isEnabled(), false);
+    await lab.locator('svg [data-copy-value="gcd"]').getByText('6', { exact: true }).waitFor();
+    assert.deepEqual(compilerRequests, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('book division and common measure variants run in the lab', { timeout: 120000 }, async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {

@@ -264,6 +264,17 @@ constexpr T half(T n) {
 }
 
 template <Integer T>
+constexpr T half_nonnegative(T n) {
+    return half(n);
+}
+
+template <Integer T>
+constexpr T binary_scale_up_nonnegative(T n, int exponent) {
+    // Precondition: n and exponent are nonnegative, the shift is valid, and the result fits in T.
+    return static_cast<T>(n << exponent);
+}
+
+template <Integer T>
 constexpr T twice(T n) {
     return n + n;
 }

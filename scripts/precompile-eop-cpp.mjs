@@ -15,6 +15,7 @@ const examples = [
   'circular_nonterminating_orbit', 'circular', 'convergent_point', 'convergent_point_guarded',
   'connection_point_nonterminating_orbit', 'connection_point',
   'orbit_structure_nonterminating_orbit', 'orbit_structure',
+  'stein_gcd_nonnegative',
 ];
 
 export async function precompileEopCpp(draftDirectory, siteRoot) {
