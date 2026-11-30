@@ -432,6 +432,66 @@ test('the book catalog filters projects and exercises alongside the search query
   }
 });
 
+test('exercise arrows select exercises on the same page and skip pages in both directions', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
+    await page.goto(new URL('/eop-interactivo/?page=16&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    const previous = page.getByRole('button', { name: 'Ejercicio anterior' });
+    const next = page.getByRole('button', { name: 'Ejercicio siguiente' });
+    const picker = page.locator('#book-page');
+    const position = page.locator('#book-exercise-position');
+    const selected = page.locator('#book-examples [aria-pressed="true"]');
+    const toolbar = page.locator('.book-toolbar');
+    const stage = page.locator('#book-pdf-stage');
+    let scrollOnPage26;
+
+    assert.equal(await previous.isDisabled(), true);
+    for (const [button, bookPage, number, name] of [
+      [next, '17', '2.1', /Suma de 32 bits/],
+      [next, '26', '2.2', /orbits_intersect/],
+      [next, '26', '2.3', /convergent_point_guarded/],
+      [next, '28', '2.5', /Tamaños de órbita de generadores/],
+      [next, '28', '2.6', /Órbitas con acciones/],
+      [next, '38', '3.2', /Especializaciones para enteros/],
+      [previous, '28', '2.6', /Órbitas con acciones/],
+      [previous, '28', '2.5', /Tamaños de órbita de generadores/],
+    ]) {
+      await button.click();
+      assert.equal(await picker.inputValue(), bookPage);
+      assert.equal(await position.textContent(), number);
+      assert.match(await selected.textContent(), name);
+      if (number === '2.2') scrollOnPage26 = await stage.evaluate(element => (element.scrollTop += 12));
+      if (number === '2.3') assert.equal(await stage.evaluate(element => element.scrollTop), scrollOnPage26);
+    }
+    assert.equal(await page.getByRole('button', { name: 'Ver código' }).isVisible(), true);
+    assert.ok(await toolbar.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    assert.equal(await picker.inputValue(), '29');
+    assert.equal(await position.textContent(), 'Ej.');
+    await previous.click();
+    assert.equal(await picker.inputValue(), '28');
+    assert.equal(await position.textContent(), '2.6');
+
+    await picker.fill('95');
+    await picker.press('Enter');
+    assert.equal(await position.textContent(), '6.1');
+    await next.click();
+    assert.equal(await position.textContent(), '6.2');
+    await next.click();
+    assert.equal(await position.textContent(), '6.3');
+
+    await picker.fill('224');
+    await picker.press('Enter');
+    assert.equal(await next.isDisabled(), true);
+    await previous.click();
+    assert.equal(await picker.inputValue(), '223');
+    assert.equal(await position.textContent(), '12.9');
+  } finally {
+    await browser.close();
+  }
+});
+
 test('lab references link to the corresponding edition and printed page', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {

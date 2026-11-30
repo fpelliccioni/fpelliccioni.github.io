@@ -64,6 +64,13 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
                 title={es ? 'Escribí una página y presioná Enter' : 'Type a page and press Enter'} />
             </form>
             <button type="button" id="book-next" aria-label={es ? 'Página siguiente' : 'Next page'}>→</button>
+            <div class="book-exercise-nav" role="group" aria-label={es ? 'Navegación por ejercicios' : 'Exercise navigation'}>
+              <button type="button" id="book-previous-exercise" disabled
+                aria-label={es ? 'Ejercicio anterior' : 'Previous exercise'} title={es ? 'Ejercicio anterior' : 'Previous exercise'}>‹</button>
+              <span id="book-exercise-position" aria-live="polite">{es ? 'Ej.' : 'Ex.'}</span>
+              <button type="button" id="book-next-exercise" disabled
+                aria-label={es ? 'Ejercicio siguiente' : 'Next exercise'} title={es ? 'Ejercicio siguiente' : 'Next exercise'}>›</button>
+            </div>
             <button type="button" id="book-open-chapters" aria-haspopup="dialog" aria-controls="book-chapters"
               aria-label={es ? 'Capítulos' : 'Chapters'}>
               <span class="reader-desktop-label">{es ? 'Capítulos' : 'Chapters'}</span>
@@ -218,6 +225,9 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader button, #book-page { font: inherit; border: 1px solid #40576a; border-radius: 5px; color: inherit; background: #172531; padding: 4px 9px; }
   #eop-reader .book-toolbar button { min-height: 32px; border-color: transparent; background: transparent; white-space: nowrap; }
   #eop-reader .book-toolbar button:hover:not(:disabled) { background: var(--surface); }
+  .book-exercise-nav { display: flex; align-items: center; flex: none; color: var(--muted); font-size: 11px; }
+  #book-exercise-position { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+  #eop-reader .book-exercise-nav button { min-width: 28px; padding-inline: 4px; font-size: 19px; line-height: 1; }
   .book-page-form { display: flex; align-items: center; gap: 6px; }
   #book-page { width: 7ch; min-height: 32px; border-color: transparent; background: var(--panel); text-align: center; }
   #eop-reader .catalog-results, .book-chapter-list { list-style: none; margin: 0; padding: 0; }
@@ -340,7 +350,11 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     .book-toolbar { gap: 4px; padding: 4px 6px; }
     #book-page { width: 5.5ch; }
     #eop-reader .book-toolbar button { min-width: 34px; }
+    #eop-reader .book-toolbar .book-exercise-nav button { min-width: 28px; }
     #book-official { justify-content: center; min-width: 34px; }
     #book-examples { padding: 4px 6px; }
+  }
+  @media (max-width: 360px) {
+    .book-toolbar { gap: 2px; padding-inline: 4px; }
   }
 </style>
