@@ -6,7 +6,7 @@ pair<QuotientType<T>, T>
 quotient_remainder_nonnegative_iterative(T a, T b)
     pre(a >= 0 && b > 0) {
     using N = QuotientType<T>;
-    if (a < b) return pair<N, T>(N(0), a);
+    if (a < b) return {N(0), a};
     T c = largest_doubling(a, b);
     a = a - c;
     N n(1);
@@ -18,5 +18,5 @@ quotient_remainder_nonnegative_iterative(T a, T b)
             n = successor(n);
         }
     }
-    return pair<N, T>(n, a);
+    return {n, a};
 }
