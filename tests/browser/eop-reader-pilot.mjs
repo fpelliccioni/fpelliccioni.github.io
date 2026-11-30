@@ -389,7 +389,7 @@ test('lab references link to the corresponding edition and printed page', async 
   }
 });
 
-test('split view aligns the PDF and algorithm headers even when examples wrap', async () => {
+test('split view keeps both headers on one row and opens overflowing algorithms', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -400,14 +400,27 @@ test('split view aligns the PDF and algorithm headers even when examples wrap', 
     const initial = await pdfToolbar.boundingBox();
     assert.equal((await examples.boundingBox()).height, initial.height);
     assert.equal((await examples.boundingBox()).y, initial.y);
+    const more = examples.getByRole('button', { name: 'Show all algorithms on this page' });
+    assert.equal(await more.isVisible(), false);
 
     await page.setViewportSize({ width: 960, height: 900 });
     await enterPage(page.locator('#book-page'), '99');
+    await more.waitFor();
     const algorithmToolbar = await examples.boundingBox();
-    const wrapped = await pdfToolbar.boundingBox();
-    assert.ok(algorithmToolbar.height > initial.height);
-    assert.equal(algorithmToolbar.height, wrapped.height);
-    assert.equal(algorithmToolbar.y, wrapped.y);
+    const pdf = await pdfToolbar.boundingBox();
+    assert.equal(algorithmToolbar.height, initial.height);
+    assert.equal(algorithmToolbar.height, pdf.height);
+    assert.equal(algorithmToolbar.y, pdf.y);
+    assert.equal(await examples.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+    assert.equal(await pdfToolbar.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+
+    await more.click();
+    const dialog = page.getByRole('dialog', { name: 'Algorithms on this page' });
+    assert.deepEqual(await dialog.locator('[data-entry]').allTextContents(), await examples.locator('[data-entry]').allTextContents());
+    await dialog.getByRole('button', { name: 'reduce_n_projected', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await examples.getByRole('button', { name: 'reduce_n_projected', exact: true, pressed: true }).waitFor();
+    assert.equal((await examples.boundingBox()).height, initial.height);
   } finally {
     await browser.close();
   }
@@ -579,6 +592,7 @@ test('the mobile page selector shows one line and opens the complete list when n
       document.querySelectorAll('#book-examples [data-entry]:not([hidden])').length > count, narrowCount);
 
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('[data-reader-view="lab"]').click();
     await more.waitFor({ state: 'hidden' });
     assert.equal(await visibleEntries.count(), await allEntries.count());
 
