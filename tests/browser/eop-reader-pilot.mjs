@@ -432,61 +432,66 @@ test('the book catalog filters projects and exercises alongside the search query
   }
 });
 
-test('exercise arrows select exercises on the same page and skip pages in both directions', async () => {
+test('algorithm arrows visit listings, exercises and projects in page order', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
     await page.goto(new URL('/eop-interactivo/?page=16&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
-    const previous = page.getByRole('button', { name: 'Ejercicio anterior' });
-    const next = page.getByRole('button', { name: 'Ejercicio siguiente' });
+    const previous = page.getByRole('button', { name: 'Algoritmo anterior' });
+    const next = page.getByRole('button', { name: 'Algoritmo siguiente' });
     const picker = page.locator('#book-page');
-    const position = page.locator('#book-exercise-position');
+    const position = page.locator('#book-algorithm-position');
     const selected = page.locator('#book-examples [aria-pressed="true"]');
-    const toolbar = page.locator('.book-toolbar');
     const stage = page.locator('#book-pdf-stage');
-    let scrollOnPage26;
 
     assert.equal(await previous.isDisabled(), true);
-    for (const [button, bookPage, number, name] of [
-      [next, '17', '2.1', /Suma de 32 bits/],
-      [next, '26', '2.2', /orbits_intersect/],
-      [next, '26', '2.3', /convergent_point_guarded/],
-      [next, '28', '2.5', /Tamaños de órbita de generadores/],
-      [next, '28', '2.6', /Órbitas con acciones/],
-      [next, '38', '3.2', /Especializaciones para enteros/],
-      [previous, '28', '2.6', /Órbitas con acciones/],
-      [previous, '28', '2.5', /Tamaños de órbita de generadores/],
+    assert.equal(await position.textContent(), '1/3');
+    const scrollOnPage16 = await stage.evaluate(element => (element.scrollTop += 12));
+    for (const [button, bookPage, expectedPosition, name] of [
+      [next, '16', '2/3', /euclidean_norm\(x, y\)/],
+      [next, '16', '3/3', /euclidean_norm\(x, y, z\)/],
+      [next, '17', '1/1', /Suma de 32 bits/],
+      [next, '18', '1/1', /power_unary/],
+      [next, '19', '1/2', /orbit_reachable$/],
+      [next, '19', '2/2', /orbit_reachable_nonempty/],
+      [next, '21', '1/1', /collision_point/],
+      [next, '22', '2/2', /terminating/],
+      [previous, '21', '1/1', /collision_point/],
     ]) {
       await button.click();
       assert.equal(await picker.inputValue(), bookPage);
-      assert.equal(await position.textContent(), number);
+      assert.equal(await position.textContent(), expectedPosition);
       assert.match(await selected.textContent(), name);
-      if (number === '2.2') scrollOnPage26 = await stage.evaluate(element => (element.scrollTop += 12));
-      if (number === '2.3') assert.equal(await stage.evaluate(element => element.scrollTop), scrollOnPage26);
+      if (bookPage === '16') assert.equal(await stage.evaluate(element => element.scrollTop), scrollOnPage16);
     }
-    assert.equal(await page.getByRole('button', { name: 'Ver código' }).isVisible(), true);
-    assert.ok(await toolbar.evaluate(element => element.scrollWidth <= element.clientWidth));
-    await page.getByRole('button', { name: 'Página siguiente' }).click();
-    assert.equal(await picker.inputValue(), '29');
-    assert.equal(await position.textContent(), 'Ej.');
+
+    await picker.fill('28');
+    await picker.press('Enter');
+    assert.match(await selected.textContent(), /Tamaños de órbita de generadores/);
+    await next.click();
+    assert.equal(await picker.inputValue(), '28');
+    assert.match(await selected.textContent(), /Órbitas con acciones/);
+    await next.click();
+    assert.equal(await picker.inputValue(), '28');
+    assert.match(await selected.textContent(), /Detección de ciclos/);
+    await next.click();
+    assert.equal(await picker.inputValue(), '31');
+    assert.match(await selected.textContent(), /power_left_associated/);
     await previous.click();
     assert.equal(await picker.inputValue(), '28');
-    assert.equal(await position.textContent(), '2.6');
+    assert.match(await selected.textContent(), /Detección de ciclos/);
 
-    await picker.fill('95');
-    await picker.press('Enter');
-    assert.equal(await position.textContent(), '6.1');
-    await next.click();
-    assert.equal(await position.textContent(), '6.2');
-    await next.click();
-    assert.equal(await position.textContent(), '6.3');
-
+    assert.equal(await page.getByRole('button', { name: 'Ver código' }).isVisible(), true);
+    assert.ok(await page.locator('.book-toolbar').evaluate(element => element.scrollWidth <= element.clientWidth));
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    assert.equal(await picker.inputValue(), '29');
+    assert.equal(await position.textContent(), 'Alg.');
     await picker.fill('224');
     await picker.press('Enter');
     assert.equal(await next.isDisabled(), true);
     await previous.click();
     assert.equal(await picker.inputValue(), '223');
-    assert.equal(await position.textContent(), '12.9');
+    assert.match(await selected.textContent(), /Biblioteca basada en tipos subyacentes/);
   } finally {
     await browser.close();
   }
