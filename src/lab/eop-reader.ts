@@ -107,7 +107,10 @@ for (const button of viewButtons) {
 layout.querySelector('[data-focus-panel="pdf"]')?.addEventListener('click', () => setView('pdf'));
 layout.querySelector('[data-focus-panel="lab"]')?.addEventListener('click', () => setView('lab'));
 pdfStage.addEventListener('click', () => setView('pdf'));
-labPanel.addEventListener('click', () => setView('lab'));
+labPanel.addEventListener('click', event => {
+  const target = event.target as Element | null;
+  if (target === labPanel || target === exampleList || target?.matches('.analyzer-content')) setView('lab');
+});
 
 function setSelection(entry?: BookExample, keepCurrent = false) {
   const key = entryKey(entry);
@@ -183,7 +186,7 @@ lab.addEventListener('load', () => {
     });
     body.addEventListener('click', event => {
       const target = event.target as Element | null;
-      if (!target?.closest('.editor-panel, .function-tooltip, .test-input-control, .implementation-switch, .include-view-control, .load-error')) setView('lab');
+      if (target === body || target?.matches('.lab-main, .lab-toolbar, .lab-workspace')) setView('lab');
     });
     if (body.dataset.currentExample) syncLabState();
   }
