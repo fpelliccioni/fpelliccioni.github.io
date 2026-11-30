@@ -43,7 +43,7 @@ The C++ lab headers implement the iterator and predicate hooks and supply `rng` 
 The pilot recognizes `pre(expression)`, `post(expression)`, and `post(result: expression)` after an instrumented function's parameter list. The lab also supports one by-value entry capture per postcondition with `post [name = expression] (result: condition)` or a parameter copy with `post [name] (condition)`. This syntax follows the P3098 proposal. Preconditions run first, then captures are evaluated silently before the body advances any iterator. When postconditions exist, the generated code evaluates the return expression once, binds the result, checks the clauses, and returns that value. Each check receives const references to the parameters and, when named, the result. [Contract instrumentation](../src/lab/cpp-browser-instrumentation.js) · [P3098](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3098r1.pdf)
 
 ```cpp
-template<Iterator I, typename P>
+template <Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
 I find_if(I f, I l, P const p)
     pre(readable_bounded_range(f, l))

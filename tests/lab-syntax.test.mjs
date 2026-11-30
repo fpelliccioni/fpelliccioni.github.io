@@ -4,7 +4,7 @@ import { load } from 'cheerio';
 import { highlight } from '../src/lab/syntax.js';
 
 test('C++ highlighting distinguishes requirements, template types, contracts, and calls', () => {
-  const source = `template<typename I, typename P>
+  const source = `template <typename I, typename P>
     requires Readable<I> && UnaryPredicate<P, ValueType<I>>
 bool all(I f, I l, P p)
     pre(readable_bounded_range(f, l)) {

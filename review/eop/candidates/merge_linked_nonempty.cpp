@@ -1,4 +1,4 @@
-template<Readable I, ForwardLinker S, typename R>
+template <Readable I, ForwardLinker S, typename R>
     requires SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
 pair<I, I> merge_linked_nonempty(I f0, I l0, I f1, I l1,
                                  R r, S set_link) {

@@ -1,6 +1,6 @@
 // Copyright (c) 2009 Alexander Stepanov and Paul McJones
 
-template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>
+template <ReadableIterator I, UnaryPredicate<ValueType<I>> P>
 I find_if_not_unguarded(I f, P p) {
     // Let $l$ be the end of the implied range starting with $f$
     // Precondition:

@@ -1,4 +1,4 @@
-template<Mutable I, typename R>
+template <Mutable I, typename R>
     requires ForwardIterator<I> && Relation<R, ValueType<I>>
 I advanced_sort_n(I f, DistanceType<I> n, R r) {
     // Precondition: $\property{mutable\_counted\_range}(f, n) \wedge \property{weak\_ordering}(r)$

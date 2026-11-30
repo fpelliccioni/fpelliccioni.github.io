@@ -1,7 +1,7 @@
 @include connection_point.cpp
 @include distance.cpp
 
-template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>
+template <Regular T, Transformation<T> F, UnaryPredicate<T const&> P>
 OrbitStructure<T> orbit_structure(T const& x, F f, P p) {
     // Precondition: p(x) ⇔ f(x) is defined
     T y = connection_point(x, f, p);

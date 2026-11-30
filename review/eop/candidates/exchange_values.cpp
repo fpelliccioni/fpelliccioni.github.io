@@ -1,4 +1,4 @@
-template<Mutable I0, Mutable I1>
+template <Mutable I0, Mutable I1>
     requires SameAs<ValueType<I0>, ValueType<I1>>
 void exchange_values(I0 x, I1 y) {
     // Precondition: $\func{deref}(x)$ and $\func{deref}(y)$ are defined

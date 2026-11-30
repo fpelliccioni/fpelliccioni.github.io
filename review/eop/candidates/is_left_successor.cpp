@@ -1,4 +1,4 @@
-template<BidirectionalBifurcateCoordinate T>
+template <BidirectionalBifurcateCoordinate T>
 bool is_left_successor(T j) {
     // Precondition: $\func{has\_predecessor}(j)$
     T i = predecessor(j);

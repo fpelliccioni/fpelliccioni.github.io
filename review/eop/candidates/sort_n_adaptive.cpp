@@ -1,4 +1,4 @@
-template<Mutable I, typename B, typename R>
+template <Mutable I, typename B, typename R>
     requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
 I sort_n_adaptive(I f, DistanceType<I> n,
                   B f_b, DistanceType<B> n_b, R r) {

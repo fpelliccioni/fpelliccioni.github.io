@@ -1,4 +1,4 @@
-template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>
+template <ReadableIterator I, UnaryPredicate<ValueType<I>> P>
 CountedSearchResult<I> find_if_n(I f, DistanceType<I> const n, P p)
     pre(readable_counted_range(f, n))
     post [first = f] (r: readable_bounded_range(first, r.iterator)

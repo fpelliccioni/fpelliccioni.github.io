@@ -58,7 +58,7 @@ test('the included algorithm is stepped over by default and recorded in both vie
     await preview.waitFor();
     const previewSource = await debugCode.textContent();
     assert.match(previewSource, /I find_if_not\(/);
-    assert.match(previewSource, /return f;\n\}\n\ntemplate</);
+    assert.match(previewSource, /return f;\n\}\n\ntemplate </);
     assert.doesNotMatch(await debugCode.textContent(), /@include/);
     assert.equal(await step.isVisible(), false);
     assert.equal(await editor.isVisible(), false);

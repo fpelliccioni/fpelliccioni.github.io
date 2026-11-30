@@ -1,4 +1,4 @@
-template<Writeable I>
+template <Writeable I>
     requires ForwardIterator<I>
 void construct_all(I f, I l) {
     // Precondition:
@@ -9,7 +9,7 @@ void construct_all(I f, I l) {
     construct_all(f, l, NeedsConstruction(ValueType<I>)());
 }
 
-template<Writeable I>
+template <Writeable I>
     requires ForwardIterator<I>
 void construct_all(I f, I l, true_type) {
     // Precondition:
@@ -23,7 +23,7 @@ void construct_all(I f, I l, true_type) {
     }
 }
 
-template<Writeable I>
+template <Writeable I>
     requires ForwardIterator<I> && SameAs<NeedsConstruction(ValueType<I>), false_type>
 void construct_all(I /*f*/, I /*l*/, false_type) {
     // Precondition:

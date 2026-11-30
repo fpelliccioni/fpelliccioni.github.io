@@ -1,4 +1,4 @@
-template<EmptyLinkedBifurcateCoordinate C>
+template <EmptyLinkedBifurcateCoordinate C>
 WeightType<C> weight_rotating(C c) {
     // Precondition: $\property{tree}(c)$
     using N = WeightType<C>;

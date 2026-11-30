@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires IndexedIterator<I>
 I rotate_indexed_nontrivial(I f, I m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$

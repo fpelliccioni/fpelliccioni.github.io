@@ -1,4 +1,4 @@
-template<Iterator I, typename P>
+template <Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
 CountedSearchResult<I> find_if_n(I f, DistanceType<I> const n, P const p)
     pre(readable_counted_range(f, n))

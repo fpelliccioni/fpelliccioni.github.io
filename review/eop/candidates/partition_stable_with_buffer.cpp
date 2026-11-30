@@ -1,4 +1,4 @@
-template<Mutable I, typename B, typename P>
+template <Mutable I, typename B, typename P>
     requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && UnaryPredicate<P, ValueType<I>>
 I partition_stable_with_buffer(I f, I l, B f_b, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$

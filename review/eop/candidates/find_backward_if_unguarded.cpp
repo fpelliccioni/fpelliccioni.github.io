@@ -1,4 +1,4 @@
-template<ReadableBidirectionalIterator I, UnaryPredicate<ValueType<I>> P>
+template <ReadableBidirectionalIterator I, UnaryPredicate<ValueType<I>> P>
 I find_backward_if_unguarded(I l, P p)
     post(r: p(source(r))) {
     // Precondition:

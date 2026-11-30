@@ -1,6 +1,6 @@
 @include largest_doubling.cpp
 
-template<HalvableMonoid T>
+template <HalvableMonoid T>
 pair<QuotientType<T>, T>
 quotient_remainder_nonnegative_iterative(T a, T b)
     pre(a >= 0 && b > 0) {

@@ -1,4 +1,4 @@
-template<Iterator I, typename P>
+template <Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
 I find_if_not(I f, I l, P const p)
     pre(readable_bounded_range(f, l))

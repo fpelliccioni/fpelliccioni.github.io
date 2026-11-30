@@ -1,4 +1,4 @@
-template<OrderedAdditiveGroup T>
+template <OrderedAdditiveGroup T>
 T abs(T const& a) {
     if (a < T(0)) return -a;
     else          return  a;

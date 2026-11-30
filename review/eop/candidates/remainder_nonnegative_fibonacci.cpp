@@ -1,4 +1,4 @@
-template<ArchimedeanMonoid T>
+template <ArchimedeanMonoid T>
 T remainder_nonnegative_fibonacci(T a, T b)
     pre(a >= 0 && b > 0) {
     if (a < b) return a;

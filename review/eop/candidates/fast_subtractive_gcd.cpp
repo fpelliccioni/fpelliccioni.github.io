@@ -1,6 +1,6 @@
 @include remainder_nonnegative.cpp
 
-template<EuclideanMonoid T>
+template <EuclideanMonoid T>
 T fast_subtractive_gcd(T a, T b)
     pre(a >= 0 && b >= 0 && (a != 0 || b != 0)) {
     while (true) {

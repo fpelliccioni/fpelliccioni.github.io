@@ -1,4 +1,4 @@
-template<ReadableIterator I0, ReadableIterator I1>
+template <ReadableIterator I0, ReadableIterator I1>
     requires SameAs<ValueType<I0>, ValueType<I1>>
 bool lexicographical_less(I0 f0, I0 l0, I1 f1, I1 l1) {
     return lexicographical_compare(f0, l0, f1, l1,

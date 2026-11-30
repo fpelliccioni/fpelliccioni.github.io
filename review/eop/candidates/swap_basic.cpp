@@ -1,4 +1,4 @@
-template<Regular T>
+template <Regular T>
 void swap_basic(T& x, T& y) {
     T tmp = x;
     x = y;

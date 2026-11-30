@@ -1,4 +1,4 @@
-template<ReadableIterator I0, ReadableIterator I1, Writable O, typename R>
+template <ReadableIterator I0, ReadableIterator I1, Writable O, typename R>
     requires Iterator<O> && Relation<R, ValueType<I0>> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>>
 O merge_copy(I0 f_i0, I0 l_i0, I1 f_i1, I1 l_i1, O f_o, R r) {
     // Precondition: in addition to that for $\func{combine\_copy}$:

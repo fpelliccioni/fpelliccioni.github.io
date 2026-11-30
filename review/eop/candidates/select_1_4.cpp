@@ -1,4 +1,4 @@
-template<Relation R>
+template <Relation R>
 Domain<R> const& select_1_4(Domain<R> const& a,
                             Domain<R> const& b,
                             Domain<R> const& c,
@@ -7,7 +7,7 @@ Domain<R> const& select_1_4(Domain<R> const& a,
     return              select_1_4_ab(a, b, c, d, r);
 }
 
-template<int ia, int ib, int ic, int id, Relation R>
+template <int ia, int ib, int ic, int id, Relation R>
 Domain<R> const& select_1_4(Domain<R> const& a,
                             Domain<R> const& b,
                             Domain<R> const& c,

@@ -1,4 +1,4 @@
-template<Iterator I, BinaryOperation Op, UnaryFunction F>
+template <Iterator I, BinaryOperation Op, UnaryFunction F>
     requires SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
 Domain<Op> reduce_balanced(I f, I l, Op op, F fun,
                            Domain<Op> const& z) {
@@ -14,7 +14,7 @@ Domain<Op> reduce_balanced(I f, I l, Op op, F fun,
     return reduce_nonzeroes(c.f, c.f + c.n, t_op, z);
 }
 
-template<ReadableIterator I, BinaryOperation Op>
+template <ReadableIterator I, BinaryOperation Op>
     requires SameAs<ValueType<I>, Domain<Op>>
 Domain<Op> reduce_balanced(I f, I l, Op op, Domain<Op> const& z) {
     // Precondition: $\property{readable\_bounded\_range}(f, l) \wedge l-f < 2^{33}$

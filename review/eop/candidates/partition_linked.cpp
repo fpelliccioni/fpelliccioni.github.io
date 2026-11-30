@@ -1,4 +1,4 @@
-template<typename I, ForwardLinker S, typename P>
+template <typename I, ForwardLinker S, typename P>
     requires SameAs<I, IteratorType<S>> && UnaryPredicate<P, ValueType<I>>
 pair< pair<I, I>, pair<I, I> >
 partition_linked(I f, I l, P p, S set_link) {

@@ -1,4 +1,4 @@
-template<Mutable I, typename B>
+template <Mutable I, typename B>
     requires ForwardIterator<I> && Mutable<B> && BidirectionalIterator<B> && SameAs<ValueType<I>, ValueType<B>>
 I reverse_n_with_buffer(I f_i, DistanceType<I> n, B f_b) {
     // Precondition: $\property{mutable\_counted\_range}(f_i, n)$

@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires RandomAccessIterator<I>
 I rotate_random_access_nontrivial(I f, I m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$

@@ -1,4 +1,4 @@
-template<Readable I, typename R>
+template <Readable I, typename R>
     requires ForwardIterator<I> && Relation<R, ValueType<I>>
 I upper_bound_n(I f, DistanceType<I> n,
                 ValueType<I> const& a, R r) {

@@ -1,4 +1,4 @@
-template<ReadableIterator I, Iterator J>
+template <ReadableIterator I, Iterator J>
 J count_not(I f, I l, ValueType<I> const& x, J j)
     pre(readable_bounded_range(f, l)) {
     while (f != l) {
@@ -8,7 +8,7 @@ J count_not(I f, I l, ValueType<I> const& x, J j)
     return j;
 }
 
-template<ReadableIterator I>
+template <ReadableIterator I>
 DistanceType<I> count_not(I f, I l, ValueType<I> const& x)
     pre(readable_bounded_range(f, l)) {
   return count_not(f, l, x, DistanceType<I>(0));

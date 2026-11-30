@@ -1,4 +1,4 @@
-template<BidirectionalBifurcateCoordinate C, Procedure Proc>
+template <BidirectionalBifurcateCoordinate C, Procedure Proc>
     requires (Arity<Proc> == 2) && SameAs<visit, InputType<Proc, 0>> && SameAs<C, InputType<Proc, 1>>
 Proc traverse(C c, Proc proc) {
     // Precondition: $\property{tree}(c)$
@@ -13,13 +13,13 @@ Proc traverse(C c, Proc proc) {
     return proc;
 }
 
-template<Regular T, Procedure Proc>
+template <Regular T, Procedure Proc>
     requires (Arity<Proc> == 2) && SameAs<visit, InputType<Proc, 0>> && SameAs<CoordinateType(stree<T>), InputType<Proc, 1>>
 void traverse(stree<T>& x, Proc proc) {
     traverse_nonempty(begin(x), proc);
 }
 
-template<Regular T, Procedure Proc>
+template <Regular T, Procedure Proc>
     requires (Arity<Proc> == 2) && SameAs<visit, InputType<Proc, 0>> && SameAs<CoordinateType(tree<T>), InputType<Proc, 1>>
 void traverse(tree<T>& x, Proc proc) {
     traverse(begin(x), proc);

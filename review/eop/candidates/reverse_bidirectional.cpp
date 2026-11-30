@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires BidirectionalIterator<I>
 void reverse_bidirectional(I f, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$

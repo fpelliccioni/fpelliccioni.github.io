@@ -1,4 +1,4 @@
-template<ReadableIterator I, Writable O, typename P>
+template <ReadableIterator I, Writable O, typename P>
     requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>> && UnaryPredicate<P, I>
 O copy_select(I f_i, I l_i, O f_t, P p) {
     // Precondition: $\property{not\_overlapped\_forward}(f_i, l_i, f_t, f_t+n_t)$

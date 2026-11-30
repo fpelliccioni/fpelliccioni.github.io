@@ -1,4 +1,4 @@
-template<Integer I, BinaryOperation Op>
+template <Integer I, BinaryOperation Op>
 Domain<Op> power(Domain<Op> a, I n, Op op) {
     // Precondition: $\func{associative}(op) \wedge \func{positive}(n)$
     while (even(n)) {
@@ -10,7 +10,7 @@ Domain<Op> power(Domain<Op> a, I n, Op op) {
     return power_accumulate_positive(a, op(a, a), n, op);
 }
 
-template<Integer I, BinaryOperation Op>
+template <Integer I, BinaryOperation Op>
 Domain<Op> power(Domain<Op> a, I n, Op op, Domain<Op> id) {
     // Precondition: $\func{associative}(op) \wedge \neg \func{negative}(n)$
     if (zero(n)) return id;

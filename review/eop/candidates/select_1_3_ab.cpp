@@ -1,4 +1,4 @@
-template<Relation R>
+template <Relation R>
 Domain<R> const& select_1_3_ab(Domain<R> const& a,
                                Domain<R> const& b,
                                Domain<R> const& c, R r) {

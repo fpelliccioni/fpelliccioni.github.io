@@ -61,7 +61,7 @@ test('C++ resolves a missing overload from an explicit book dependency', async (
   const source = 'void run() { distance(0, 3, next); }';
   const read = (filename) => {
     assert.equal(filename, 'distance.cpp');
-    return 'template<typename T, typename F> int distance(T x, T y, F f);';
+    return 'template <typename T, typename F> int distance(T x, T y, F f);';
   };
   const lookup = (name, hint) => hint ?? name + '.cpp';
   const error = new Error("editor.cpp:1:14: error: no matching function for call to 'distance'");

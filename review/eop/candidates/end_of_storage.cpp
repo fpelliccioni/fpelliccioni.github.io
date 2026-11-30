@@ -1,4 +1,4 @@
-template<Regular T>
+template <Regular T>
 IteratorType<array<T>> end_of_storage(array<T> const& x) {
     using P = pointer(array_prefix<T>);
     using I = IteratorType<array<T>>;

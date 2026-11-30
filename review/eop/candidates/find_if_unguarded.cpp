@@ -1,4 +1,4 @@
-template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>
+template <ReadableIterator I, UnaryPredicate<ValueType<I>> P>
 I find_if_unguarded(I f, P p)
     post(r: p(source(r))) {
     // Precondition:

@@ -1,4 +1,4 @@
-template<Mutable I, typename F>
+template <Mutable I, typename F>
     requires IndexedIterator<I> && Transformation<F> && SameAs<I, Domain<F>>
 I rotate_cycles(I f, I m, I l, F from) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge m \in [f, l]$

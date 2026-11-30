@@ -1,4 +1,4 @@
-template<Mutable I, typename P>
+template <Mutable I, typename P>
     requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 pair<I, I> partition_stable_singleton(I f, P p) {
     // Precondition: $\property{readable\_bounded\_range}(f, \func{successor}(f))$

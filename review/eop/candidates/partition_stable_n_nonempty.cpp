@@ -1,4 +1,4 @@
-template<Mutable I, typename P>
+template <Mutable I, typename P>
     requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 pair<I, I> partition_stable_n_nonempty(I f, DistanceType<I> n,
                                        P p) {

@@ -20,7 +20,7 @@ namespace lab {
 [[clang::import_name("contract_end")]] void contract_end();
 [[clang::import_name("contract_failure")]] void contract_failure(bool post, int line, int start, int end);
 
-template<typename Condition>
+template <typename Condition>
 void check_contract(Condition condition, bool post, int line, int start, int end) {
     contract_begin();
     bool const holds = condition();
@@ -28,7 +28,7 @@ void check_contract(Condition condition, bool post, int line, int start, int end
     if (!holds) contract_failure(post, line, start, end);
 }
 
-template<typename Capture>
+template <typename Capture>
 auto capture_contract(Capture capture) {
     contract_begin();
     auto value = capture();
@@ -76,30 +76,30 @@ struct Position {
     }
 };
 
-template<typename S>
+template <typename S>
 concept IntSequence = requires(S const& sequence) {
     static_cast<int const*>(sequence.data());
     static_cast<unsigned long>(sequence.size());
 };
 
-template<typename Snapshot>
+template <typename Snapshot>
 void snapshot_scope(Snapshot snapshot) {
     scope_begin();
     snapshot();
 }
 
-template<typename Snapshot>
+template <typename Snapshot>
 void scoped_checkpoint(int start, int end, Snapshot snapshot) {
     snapshot_scope(snapshot);
     checkpoint(start, end);
 }
 
 #ifdef __wasi__
-template<typename T>
+template <typename T>
 void snapshot_captured_sequences(T const& value);
 #endif
 
-template<typename T>
+template <typename T>
 void snapshot_variable(char const* name, T const& value) {
     if constexpr (__is_same(T, bool)) {
         scope_boolean(name, value);
@@ -116,12 +116,12 @@ void snapshot_variable(char const* name, T const& value) {
     }
 }
 
-template<unsigned long N>
+template <unsigned long N>
 void snapshot_variable(char const* name, int const (&data)[N]) {
     scope_array(name, data, N);
 }
 
-template<typename P>
+template <typename P>
 auto observe(char const* name, P p) {
     return [name, p](int value) {
         bool const result = p(value);
@@ -130,42 +130,42 @@ auto observe(char const* name, P p) {
     };
 }
 
-template<typename T>
+template <typename T>
 T&& declval();
 }
 
-template<unsigned long N>
+template <unsigned long N>
 lab::Position begin(int const (&data)[N]) {
     return {data, data, data + N};
 }
 
-template<unsigned long N>
+template <unsigned long N>
 lab::Position end(int const (&data)[N]) {
     return {data + N, data, data + N};
 }
 
-template<typename I>
+template <typename I>
 using ValueType = decltype(source(lab::declval<I>()));
 
-template<typename I>
+template <typename I>
 using DistanceType = decltype(distance(lab::declval<I>(), lab::declval<I>()));
 
-template<typename N>
+template <typename N>
     requires __is_integral(N) && (!__is_same(N, bool))
 constexpr N successor(N n) {
     return ++n;
 }
 
-template<typename I>
+template <typename I>
 concept Readable = requires(I i) { source(i); };
 
-template<typename T>
+template <typename T>
 concept EqualityComparable = requires(T const& a, T const& b) {
     (a == b) ? 0 : 1;
     (a != b) ? 0 : 1;
 };
 
-template<typename T>
+template <typename T>
 concept Regular = EqualityComparable<T> && requires(T a, T const& b) {
     T();
     T(b);
@@ -173,20 +173,20 @@ concept Regular = EqualityComparable<T> && requires(T a, T const& b) {
     a.~T();
 };
 
-template<typename I>
+template <typename I>
 concept Iterator = EqualityComparable<I> && requires(I i) { i = successor(i); };
 
-template<typename I>
+template <typename I>
 concept BidirectionalIterator = Iterator<I> && requires(I i) { i = predecessor(i); };
 
-template<typename I>
+template <typename I>
 concept ReadableIterator = Readable<I> && Iterator<I>;
 
-template<typename I>
+template <typename I>
 concept ReadableBidirectionalIterator = Readable<I> && BidirectionalIterator<I>;
 
-template<typename P, typename T>
+template <typename P, typename T>
 concept UnaryPredicate = requires(P p, T value) { p(value) ? 0 : 1; };
 
-template<typename Proc, typename T>
+template <typename Proc, typename T>
 concept UnaryProcedure = requires(Proc proc, T value) { proc(value); };

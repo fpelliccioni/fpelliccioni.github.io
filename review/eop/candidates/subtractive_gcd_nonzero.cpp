@@ -1,4 +1,4 @@
-template<ArchimedeanMonoid T>
+template <ArchimedeanMonoid T>
 T subtractive_gcd_nonzero(T a, T b) {
     // Precondition: $a > 0 \wedge b > 0$
     while (true) {

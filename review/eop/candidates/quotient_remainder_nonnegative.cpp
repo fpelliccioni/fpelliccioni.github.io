@@ -1,4 +1,4 @@
-template<ArchimedeanMonoid T>
+template <ArchimedeanMonoid T>
 pair<QuotientType<T>, T>
 quotient_remainder_nonnegative(T a, T b)
     pre(a >= 0 && b > 0) {

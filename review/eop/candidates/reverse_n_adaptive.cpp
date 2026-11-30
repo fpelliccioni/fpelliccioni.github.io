@@ -1,4 +1,4 @@
-template<Mutable I, typename B>
+template <Mutable I, typename B>
     requires ForwardIterator<I> && Mutable<B> && BidirectionalIterator<B> && SameAs<ValueType<I>, ValueType<B>>
 I reverse_n_adaptive(I f_i, DistanceType<I> n_i,
                      B f_b, DistanceType<I> n_b) {

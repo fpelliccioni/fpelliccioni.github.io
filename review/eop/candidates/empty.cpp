@@ -1,32 +1,32 @@
-template<int k, Regular T>
+template <int k, Regular T>
 bool empty(array_k<k, T> const&) // unused parameter name dropped to avoid warning
 {
     return false;
 }
 
-template<Linearizeable W>
+template <Linearizeable W>
 bool empty(W const& x) {
     return begin(x) == end(x);
 }
 
-template<ReadableIterator I>
+template <ReadableIterator I>
 bool empty(counted_range<I>& x) { return size(x) == 0; }
 
-template<Regular T>
+template <Regular T>
 bool empty(stree_coordinate<T> c) {
     using I = pointer(stree_node<T>);
     return c.ptr == I(0);
 }
 
-template<Regular T>
+template <Regular T>
 bool empty(stree<T> const& x) { return empty(x.root); }
 
-template<Regular T>
+template <Regular T>
 bool empty(tree_coordinate<T> c) {
     return c.ptr == 0;
 }
 
-template<Regular T>
+template <Regular T>
 bool empty(tree<T> const& x) {
     return empty(x.root);
 }

@@ -1,4 +1,4 @@
-template<Integer I, BinaryOperation Op>
+template <Integer I, BinaryOperation Op>
 Domain<Op> power_accumulate_positive(Domain<Op> r,
                                      Domain<Op> a, I n,
                                      Op op) {

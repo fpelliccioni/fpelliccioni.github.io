@@ -1,4 +1,4 @@
-template<ReadableIterator I, Writable O>
+template <ReadableIterator I, Writable O>
     requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 O copy(I f_i, I l_i, O f_o) {
     // Precondition:

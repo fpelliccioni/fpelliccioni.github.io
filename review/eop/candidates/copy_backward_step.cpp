@@ -1,4 +1,4 @@
-template<ReadableBidirectionalIterator I, Writable O>
+template <ReadableBidirectionalIterator I, Writable O>
     requires BidirectionalIterator<O> && SameAs<ValueType<I>, ValueType<O>>
 void copy_backward_step(I& l_i, O& l_o) {
     // Precondition: $\func{source}(\property{predecessor}(l_i))$ and

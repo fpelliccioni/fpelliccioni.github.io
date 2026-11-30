@@ -1,4 +1,4 @@
-template<Mutable I0, typename I1>
+template <Mutable I0, typename I1>
     requires ForwardIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>>
 void swap_step(I0& f0, I1& f1) {
     // Precondition: $\func{deref}(f_0)$ and $\func{deref}(f_1)$ are defined

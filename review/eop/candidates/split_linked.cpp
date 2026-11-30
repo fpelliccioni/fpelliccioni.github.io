@@ -1,4 +1,4 @@
-template<typename I, ForwardLinker S, typename Pred>
+template <typename I, ForwardLinker S, typename Pred>
     requires SameAs<I, IteratorType<S>> && UnaryPseudoPredicate<Pred> && SameAs<I, Domain<Pred>>
 pair< pair<I, I>, pair<I, I> >
 split_linked(I f, I l, Pred p, S set_link) {

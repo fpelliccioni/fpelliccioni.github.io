@@ -1,4 +1,4 @@
-template<Readable I, ForwardLinker S, typename R>
+template <Readable I, ForwardLinker S, typename R>
     requires SameAs<I, IteratorType<S>> && Relation<R, ValueType<I>>
 pair<I, I> sort_linked_nonempty_n(I f, DistanceType<I> n,
                                   R r, S set_link) {

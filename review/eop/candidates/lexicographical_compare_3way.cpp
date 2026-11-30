@@ -1,4 +1,4 @@
-template<ReadableIterator I0, ReadableIterator I1, typename F>
+template <ReadableIterator I0, ReadableIterator I1, typename F>
     requires SameAs<ValueType<I0>, ValueType<I1>> && Comparator3Way<F> && SameAs<ValueType<I0>, Domain<F>>
 int lexicographical_compare_3way(I0 f0, I0 l0, I1 f1, I1 l1, F comp)
     pre(readable_bounded_range(f0, l0))

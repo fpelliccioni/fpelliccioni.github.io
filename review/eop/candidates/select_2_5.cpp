@@ -1,4 +1,4 @@
-template<int ia, int ib, int ic, int id, int ie, Relation R>
+template <int ia, int ib, int ic, int id, int ie, Relation R>
 Domain<R> const& select_2_5(Domain<R> const& a,
                             Domain<R> const& b,
                             Domain<R> const& c,

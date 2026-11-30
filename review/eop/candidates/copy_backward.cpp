@@ -1,4 +1,4 @@
-template<ReadableBidirectionalIterator I, Writable O>
+template <ReadableBidirectionalIterator I, Writable O>
     requires BidirectionalIterator<O> && SameAs<ValueType<I>, ValueType<O>>
 O copy_backward(I f_i, I l_i, O l_o) {
     // Precondition: $\property{not\_overlapped\_backward}(f_i, l_i, l_o-(l_i-f_i), l_o)$

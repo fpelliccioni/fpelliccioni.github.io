@@ -1,24 +1,24 @@
-template<Regular T>
+template <Regular T>
 T const& source(slist_iterator<T> i) {
     return source(i.p).value;
 }
 
-template<Regular T>
+template <Regular T>
 T const& source(list_iterator<T> i) {
     return source(i.p).value;
 }
 
-template<Regular T>
+template <Regular T>
 T const& source(stree_coordinate<T> c) {
     return source(c.ptr).value;
 }
 
-template<Regular T>
+template <Regular T>
 T const& source(tree_coordinate<T> c) {
     return source(c.ptr).value;
 }
 
-template<Iterator I>
+template <Iterator I>
 const UnderlyingType<ValueType<I>>& source(underlying_iterator<I> const& x) {
   return underlying_ref(source(x.i));
 }

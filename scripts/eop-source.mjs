@@ -173,7 +173,7 @@ export function constrainTypeParameters(source) {
         return `${concept[1]}${argumentsSuffix} ${name}`;
       });
       if (terms.length === termCount) return header;
-      return `${margin}template<${constrained.join(', ')}>\n` +
+      return `${margin}template <${constrained.join(', ')}>\n` +
         (terms.length ? `${indent}requires ${terms.join(' && ')}\n` : '');
     },
   );
@@ -197,6 +197,7 @@ function upgradeHeader(header) {
       header.slice(end);
   }
   const modern = typeCalls(header)
+    .replace(/\btemplate[ \t]*</g, 'template <')
     .replace(/\bconst ((?:[\w:]+)(?:<[^<>]+>)?)\s*([&*])/g, '$1 const$2')
     .replace(/\n(\w+)\n(\w+\()/g, '\n$1 $2')
     .replace(/,\s+typename/g, ', typename');

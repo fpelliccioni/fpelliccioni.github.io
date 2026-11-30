@@ -1,4 +1,4 @@
-template<EmptyLinkedBifurcateCoordinate C, TreeNodeConstructor Cons>
+template <EmptyLinkedBifurcateCoordinate C, TreeNodeConstructor Cons>
     requires SameAs<NodeType(C), NodeType(Cons)>
 C bifurcate_copy(C c) {
     Cons construct_node;
