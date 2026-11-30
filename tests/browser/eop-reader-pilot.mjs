@@ -325,6 +325,7 @@ test('the navigator finds algorithms by name and selects them on their page', as
     await page.locator('#book-notice').waitFor();
     assert.equal(await page.locator('#book-page').inputValue(), '128');
     for (const [query, label, bookPage] of [
+      ['2.5', '2.5 · Tamaños de órbita de generadores', '28'],
       ['orbitas con acciones', '2.6 · Órbitas con acciones', '28'],
       ['proyecto 2.1', 'Proyecto 2.1 · Detección de ciclos', '28'],
       ['especializaciones para enteros', '3.2 · Especializaciones para enteros', '38'],
