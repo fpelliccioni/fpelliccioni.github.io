@@ -81,6 +81,7 @@ const pilotPages: Partial<Record<number, BookExample[]>> = {
     { label: '2.3 · convergent_point_guarded', example: 'convergent_point_guarded' },
   ],
   27: examples('orbit_structure_nonterminating_orbit', 'orbit_structure'),
+  110: examples('find_subsequence_naive', 'find_subsequence_n_naive', 'find_subsequence_n_naive_1'),
 };
 
 // In the authors' edition, the PDF's page 15 is printed page 1.
@@ -109,17 +110,23 @@ const pendingPages: Partial<Record<number, BookExample[]>> = {
   45: [{ label: 'Project 3.2 · Linear recurrence sequences', es: 'Proyecto 3.2 · Sucesiones de recurrencia lineal' }],
   58: [{ label: 'Project 4.2 · Stable sorting and merging', es: 'Proyecto 4.2 · Ordenamiento y fusión estables' }],
   61: [{ label: '4.8 · Three-way comparison', es: '4.8 · Comparación de tres vías' }],
+  110: [{ label: 'Project 6.2 · Subsequence search family', es: 'Proyecto 6.2 · Búsqueda de subsecuencias' }],
   115: pending('weight_recursive', 'height_recursive'),
   116: pending('traverse_nonempty'),
   117: pending('is_left_successor'),
   118: pending('is_right_successor', 'traverse_step'),
   119: pending('reachable', 'weight'),
   120: [...pending('height'), { label: '7.2 · Weight by visit kind', es: '7.2 · Peso por tipo de visita' }],
-  121: [{ label: '7.3 · Acyclic graph check', es: '7.3 · Comprobación de grafo acíclico' }],
+  121: [
+    { label: '7.3 · Acyclic graph check', es: '7.3 · Comprobación de grafo acíclico' },
+    { label: 'Project 7.1 · Algorithms for bifurcate coordinates', es: 'Proyecto 7.1 · Algoritmos para coordenadas bifurcadas' },
+    { label: 'Project 7.2 · Iterator for bifurcate coordinates', es: 'Proyecto 7.2 · Iterador para coordenadas bifurcadas' },
+  ],
   123: pending('bifurcate_isomorphic_nonempty', 'bifurcate_isomorphic'),
   125: pending('bifurcate_equivalent_nonempty'),
   126: pending('bifurcate_equivalent'),
   128: pending('bifurcate_compare', '7.6 · bifurcate_compare_nonempty'),
+  129: [{ label: 'Project 7.3 · Coordinate structure and comparisons', es: 'Proyecto 7.3 · Estructura de coordenadas y comparaciones' }],
   133: pending('advance_tail'),
   134: pending('find_last'),
   135: pending('split_linked'),
@@ -132,16 +139,30 @@ const pendingPages: Partial<Record<number, BookExample[]>> = {
   143: pending('tree_rotate', 'traverse_rotating'),
   144: pending('weight_rotating'),
   145: pending('traverse_phased_rotating'),
+  146: [{ label: 'Project 8.1 · Binary-tree comparisons with rotations', es: 'Proyecto 8.1 · Comparación de árboles mediante rotaciones' }],
+  162: [{ label: 'Project 9.1 · Abstract optimized copying', es: 'Proyecto 9.1 · Copia optimizada con algoritmos abstractos' }],
   171: [
     { label: '10.4 · Rearrangement with marking', es: '10.4 · Reordenamiento con marcas' },
     { label: '10.5 · Rearrangement with constant storage', es: '10.5 · Reordenamiento con espacio constante' },
   ],
+  186: [
+    { label: 'Project 10.1 · Adaptive rotation selector', es: 'Proyecto 10.1 · Selección adaptativa de rotación' },
+    { label: 'Project 10.2 · Position-based rearrangement library', es: 'Proyecto 10.2 · Biblioteca de reordenamientos por posición' },
+  ],
+  205: [{ label: 'Project 11.1 · Sorting library from abstract components', es: 'Proyecto 11.1 · Biblioteca de ordenamiento por componentes' }],
   208: [{ label: '12.1 · pair ordering', es: '12.1 · Orden de pair' }, { label: '12.2 · triple' }],
   210: [{ label: '12.3 · Array comparisons', es: '12.3 · Comparaciones de arrays' }, { label: '12.4 · Array ordering', es: '12.4 · Orden de arrays' }],
   211: [{ label: '12.5 · Empty array', es: '12.5 · Array vacío' }],
   214: [{ label: '12.6 · Property projection', es: '12.6 · Proyección de una propiedad' }],
   219: [{ label: '12.8 · Capacity and reserve', es: '12.8 · Capacidad y reserva' }],
-  223: [{ label: '12.9 · Iterator adapter', es: '12.9 · Adaptador de iteradores' }],
+  220: [
+    { label: 'Project 12.2 · Dynamic sequence interfaces', es: 'Proyecto 12.2 · Interfaces para secuencias dinámicas' },
+    { label: 'Project 12.3 · Dynamic sequence library', es: 'Proyecto 12.3 · Biblioteca de secuencias dinámicas' },
+  ],
+  223: [
+    { label: '12.9 · Iterator adapter', es: '12.9 · Adaptador de iteradores' },
+    { label: 'Project 12.5 · Library based on underlying types', es: 'Proyecto 12.5 · Biblioteca basada en tipos subyacentes' },
+  ],
 };
 
 const referencedPages: Partial<Record<number, string[]>> = references;
