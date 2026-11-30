@@ -592,7 +592,7 @@ test('the mobile page selector shows one line and opens the complete list when n
   }
 });
 
-test('the mobile reader fits its title and PDF controls into two compact rows', async () => {
+test('the reader header stays compact on desktop and mobile', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
@@ -615,6 +615,20 @@ test('the mobile reader fits its title and PDF controls into two compact rows', 
       await page.locator('#book-title-tip').waitFor();
       await page.keyboard.press('Escape');
       await page.locator('#book-title-tip').waitFor({ state: 'hidden' });
+    }
+
+    for (const width of [831, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(new URL('/eop-interactivo/', base).href, { waitUntil: 'domcontentloaded' });
+      const header = page.locator('.reader-header');
+      await header.getByRole('heading', { name: 'Elements of Programming' }).waitFor();
+      assert.equal(await header.getByRole('link', { name: 'Inicio de Components Programming' }).getAttribute('href'), '/inicio/');
+      assert.equal(await header.getByRole('link', { name: 'English' }).innerText(), 'EN');
+      assert.ok(await header.getByRole('group', { name: 'Vista del lector' }).isVisible());
+      assert.equal(await header.locator('#book-toggle-view').isVisible(), false);
+      assert.ok((await header.boundingBox()).height <= 54);
+      assert.ok((await page.locator('.reader-layout').boundingBox()).y <= 66);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
   } finally {
     await browser.close();
