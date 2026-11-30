@@ -167,3 +167,33 @@ test('the mobile book embeds the compact lab while its initialization script is 
     await browser.close();
   }
 });
+
+test('the embedded lab uses compact spacing and keeps the main controls and panel names', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(new URL('/interactive-eop/?page=21&snippet=collision_point&impl=cpp', base).href);
+      if (width < 700) await page.getByRole('button', { name: 'View code' }).click();
+      const lab = page.frameLocator('#book-lab');
+      const toolbar = lab.locator('.lab-toolbar');
+      await lab.getByRole('button', { name: 'Start', exact: true }).waitFor();
+      assert.equal(await toolbar.evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
+      assert.ok(await toolbar.getByRole('button', { name: 'Copy code' }).isVisible());
+      const editor = await lab.locator('#hg-left').boundingBox();
+      const controls = await toolbar.boundingBox();
+      assert.ok(editor.y - controls.y - controls.height <= 6);
+      const gap = await lab.locator('.lab-workspace').evaluate(node => parseFloat(getComputedStyle(node).gap));
+      assert.ok(gap <= 8);
+      for (const name of ['Operation log', 'Operations', 'Output', 'Variables & iterators']) {
+        const heading = lab.getByRole('heading', { name, exact: true });
+        assert.ok(await heading.isVisible());
+        assert.ok((await heading.locator('..').boundingBox()).height <= 32);
+      }
+      assert.equal(await lab.locator('body').evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+  } finally {
+    await browser.close();
+  }
+});
