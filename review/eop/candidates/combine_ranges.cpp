@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires ForwardIterator<I>
 pair<I, I> combine_ranges(pair<I, I> const& x,
                           pair<I, I> const& y) {

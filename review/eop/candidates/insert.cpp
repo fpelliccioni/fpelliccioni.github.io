@@ -1,4 +1,4 @@
-template<Regular T, typename U>
+template <Regular T, typename U>
     requires Constructible<T, U>
 after< slist<T> > insert(after< slist<T> > p, U const& u) {
     slist_node_count = successor(slist_node_count);
@@ -14,7 +14,7 @@ after< slist<T> > insert(after< slist<T> > p, U const& u) {
     return after< slist<T> >(base(p), i);
 }
 
-template<Regular T, typename U>
+template <Regular T, typename U>
     requires Constructible<T, U>
 list_iterator<T> insert(list_iterator<T> j, U const& u) {
     list_node_count = successor(list_node_count);
@@ -25,13 +25,13 @@ list_iterator<T> insert(list_iterator<T> j, U const& u) {
     return i;
 }
 
-template<Regular T, typename U>
+template <Regular T, typename U>
     requires Constructible<T, U>
 after< list<T> > insert(after< list<T> > p, U const& u) {
     return after< list<T> >(base(p), insert(successor(current(p)), u));
 }
 
-template<Regular T, Regular U>
+template <Regular T, Regular U>
     requires Constructible<T, U>
 back< array<T> > insert(back< array<T> > p, U const& y) {
     using N = DistanceType<IteratorType<array<T>>>;

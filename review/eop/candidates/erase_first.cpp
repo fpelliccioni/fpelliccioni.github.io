@@ -1,4 +1,4 @@
-template<Regular T>
+template <Regular T>
 slist_iterator<T> erase_first(slist_iterator<T> i) {
     slist_iterator<T> j = successor(i);
     destroy(sink(i));
@@ -7,7 +7,7 @@ slist_iterator<T> erase_first(slist_iterator<T> i) {
     return j;
 }
 
-template<Regular T, typename U>
+template <Regular T, typename U>
     requires Destroyable<T, U>
 slist_iterator<T> erase_first(slist_iterator<T> i, U& u) {
     slist_iterator<T> j = successor(i);

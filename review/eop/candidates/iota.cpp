@@ -1,4 +1,4 @@
-template<Writable O>
+template <Writable O>
     requires Iterator<O> && Integer<ValueType<O>>
 O iota(ValueType<O> n, O o) // like APL $\iota$
 {

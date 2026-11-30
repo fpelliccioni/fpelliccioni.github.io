@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires ForwardIterator<I>
 void rotate_forward_step(I& f, I& m, I l) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l) \wedge f \prec m \prec l$

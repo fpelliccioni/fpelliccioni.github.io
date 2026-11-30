@@ -1,4 +1,4 @@
-template<Iterator I, typename P>
+template <Iterator I, typename P>
     requires Readable<I> && UnaryPredicate<P const, ValueType<I>>
 DistanceType<I> count_if_not_n(I f, DistanceType<I> const n, P const p)
     pre(readable_counted_range(f, n))

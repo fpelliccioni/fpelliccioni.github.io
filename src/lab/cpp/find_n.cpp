@@ -1,4 +1,4 @@
-template<Iterator I>
+template <Iterator I>
     requires Readable<I> && EqualityComparable<ValueType<I>>
 CountedSearchResult<I> find_n(I f, DistanceType<I> const n, ValueType<I> const& x)
     pre(readable_counted_range(f, n))

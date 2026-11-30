@@ -1,4 +1,4 @@
-template<Integer T>
+template <Integer T>
 T stein_gcd_nonnegative(T a, T b)
     pre(a >= 0 && b >= 0 && (a != 0 || b != 0)) {
     if (zero(a)) return b;

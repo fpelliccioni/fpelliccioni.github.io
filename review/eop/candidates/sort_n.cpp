@@ -1,4 +1,4 @@
-template<Mutable I, typename R>
+template <Mutable I, typename R>
     requires ForwardIterator<I> && Relation<R, ValueType<I>>
 I sort_n(I f, DistanceType<I> n, R r) {
     // Precondition:

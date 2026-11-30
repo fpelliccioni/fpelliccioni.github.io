@@ -1,4 +1,4 @@
-template<ReadableIterator I0, ReadableIterator I1, typename R>
+template <ReadableIterator I0, ReadableIterator I1, typename R>
     requires SameAs<ValueType<I0>, ValueType<I1>> && Relation<R, ValueType<I0>>
 bool lexicographical_compare(I0 f0, I0 l0, I1 f1, I1 l1, R r)
     pre(readable_bounded_range(f0, l0))

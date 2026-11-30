@@ -1,4 +1,4 @@
-template<ReadableIterator I, Relation<ValueType<I>> R>
+template <ReadableIterator I, Relation<ValueType<I>> R>
 I find_adjacent_mismatch(I f, I l, R r)
     pre(readable_bounded_range(f, l)) {
     if (f == l) return l;

@@ -1,4 +1,4 @@
-template<ReadableIterator I>
+template <ReadableIterator I>
     requires Integer<ValueType<I>>
 bool equal_iota(I f, I l, ValueType<I> n = 0)
     pre(readable_bounded_range(f, l)) {

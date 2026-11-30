@@ -1,4 +1,4 @@
-template<Readable I, typename R>
+template <Readable I, typename R>
     requires ForwardIterator<I> && Relation<R, ValueType<I>>
 I find_adjacent_mismatch_forward(I f, I l, R r)
     pre(readable_bounded_range(f, l)) {

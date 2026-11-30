@@ -1,4 +1,4 @@
-template<ForwardIterator I>
+template <ForwardIterator I>
 void advance_tail(I& t, I& f) {
     // Precondition: $\func{successor}(f)\text{ is defined}$
     t = f;

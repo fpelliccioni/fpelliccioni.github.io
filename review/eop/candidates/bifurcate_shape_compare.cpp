@@ -1,4 +1,4 @@
-template<Readable C0, typename C1>
+template <Readable C0, typename C1>
     requires BidirectionalBifurcateCoordinate<C0> && Readable<C1> && BidirectionalBifurcateCoordinate<C1>
 bool bifurcate_shape_compare(C0 c0, C1 c1) {
     // Precondition: $\property{readable\_tree}(c0) \wedge

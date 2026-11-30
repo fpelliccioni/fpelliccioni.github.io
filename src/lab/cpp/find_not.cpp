@@ -1,4 +1,4 @@
-template<Iterator I>
+template <Iterator I>
     requires Readable<I> && EqualityComparable<ValueType<I>>
 I find_not(I f, I l, ValueType<I> const& x)
     pre(readable_bounded_range(f, l))

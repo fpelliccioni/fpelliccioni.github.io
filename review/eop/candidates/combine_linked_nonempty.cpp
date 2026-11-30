@@ -1,4 +1,4 @@
-template<typename I, ForwardLinker S, typename R>
+template <typename I, ForwardLinker S, typename R>
     requires SameAs<I, IteratorType<S>> && PseudoRelation<R> && SameAs<I, Domain<R>>
 triple<I, I, I>
 combine_linked_nonempty(I f0, I l0, I f1, I l1, R r, S set_link) {

@@ -1,4 +1,4 @@
-template<BifurcateCoordinate C>
+template <BifurcateCoordinate C>
 WeightType<C> height_recursive(C c) {
     // Precondition: $\property{tree}(c)$
     using N = WeightType<C>;

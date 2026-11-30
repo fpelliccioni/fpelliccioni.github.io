@@ -1,6 +1,6 @@
 @include remainder_recursive.cpp
 
-template<ArchimedeanMonoid T>
+template <ArchimedeanMonoid T>
 T remainder_nonnegative(T a, T b)
     pre(a >= 0 && b > 0) {
     if (a < b) return a;

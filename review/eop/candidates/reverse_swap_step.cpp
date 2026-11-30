@@ -1,4 +1,4 @@
-template<Mutable I0, typename I1>
+template <Mutable I0, typename I1>
     requires BidirectionalIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>>
 void reverse_swap_step(I0& l0, I1& f1) {
     // Precondition: $\func{deref}(\func{predecessor}(l_0))$ and

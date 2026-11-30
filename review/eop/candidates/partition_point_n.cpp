@@ -1,4 +1,4 @@
-template<Readable I, typename P>
+template <Readable I, typename P>
     requires ForwardIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_point_n(I f, DistanceType<I> n, P p) {
     // Precondition:

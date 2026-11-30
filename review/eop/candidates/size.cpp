@@ -1,18 +1,18 @@
-template<Regular T>
+template <Regular T>
 DistanceType(pointer(T)) size(temporary_buffer<T> const& b) {
     return b.n;
 }
 
-template<int k, Regular T>
+template <int k, Regular T>
 int size(array_k<k, T> const&) // unused parameter name dropped to avoid warning
 {
     return k;
 }
 
-template<Linearizeable W>
+template <Linearizeable W>
 DistanceType<IteratorType<W>> size(W const& x) {
     return end(x) - begin(x);
 }
 
-template<ReadableIterator I>
+template <ReadableIterator I>
 DistanceType<I> size(counted_range<I> const& x) { return x.n; }

@@ -1,4 +1,4 @@
-template<Regular T>
+template <Regular T>
 void set_predecessor(tree_coordinate<T> c, tree_coordinate<T> p) {
     sink(c.ptr).predecessor_link = p.ptr;
 }

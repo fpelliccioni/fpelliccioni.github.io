@@ -1,4 +1,4 @@
-template<Iterator I, BinaryOperation Op, UnaryFunction F>
+template <Iterator I, BinaryOperation Op, UnaryFunction F>
     requires SameAs<I, Domain<F>> && SameAs<Codomain<F>, Domain<Op>>
 Domain<Op> reduce_nonzeroes(I f, I l,
                             Op op, F fun, Domain<Op> const& z) {
@@ -19,7 +19,7 @@ Domain<Op> reduce_nonzeroes(I f, I l,
     return x;
 }
 
-template<ReadableIterator I, BinaryOperation Op>
+template <ReadableIterator I, BinaryOperation Op>
     requires SameAs<ValueType<I>, Domain<Op>>
 Domain<Op> reduce_nonzeroes(I f, I l,
                             Op op, Domain<Op> const& z)

@@ -2,7 +2,7 @@
 @include power_unary.cpp
 @include convergent_point.cpp
 
-template<Regular T, Transformation<T> F>
+template <Regular T, Transformation<T> F>
 T convergent_point_guarded(T x0, T x1, T const& y, F f) {
     // Precondition: y is reachable from both x0 and x1.
     auto const d0 = distance(x0, y, f);

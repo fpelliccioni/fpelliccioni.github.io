@@ -1,14 +1,14 @@
-template<Regular T>
+template <Regular T>
 list_iterator<T> predecessor(list_iterator<T> const& i) {
     return list_iterator<T>(source(i.p).backward_link);
 }
 
-template<Regular T>
+template <Regular T>
 tree_coordinate<T> predecessor(tree_coordinate<T> c) {
     return source(c.ptr).predecessor_link;
 }
 
-template<Iterator I>
+template <Iterator I>
 underlying_iterator<I> predecessor(underlying_iterator<I> const& x) {
   return predecessor(x.i);
 }

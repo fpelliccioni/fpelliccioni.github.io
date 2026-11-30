@@ -1,4 +1,4 @@
-template<ReadableIterator I0, ReadableIterator I1, Writable O, typename R>
+template <ReadableIterator I0, ReadableIterator I1, Writable O, typename R>
     requires Iterator<O> && BinaryPredicate<R> && SameAs<ValueType<I0>, ValueType<O>> && SameAs<ValueType<I1>, ValueType<O>> && SameAs<I0, InputType<R, 1>> && I1 = InputType<R, 0>
 triple<I0, I1, O> combine_copy_n(I0 f_i0, DistanceType<I0> n_i0,
                                  I1 f_i1, DistanceType<I1> n_i1,

@@ -1,4 +1,4 @@
-template<Mutable I, typename P>
+template <Mutable I, typename P>
     requires BidirectionalIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_sentinel(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$

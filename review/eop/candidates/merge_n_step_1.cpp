@@ -1,4 +1,4 @@
-template<Mutable I, typename R>
+template <Mutable I, typename R>
     requires ForwardIterator<I> && Relation<R, ValueType<I>>
 void merge_n_step_1(I f0, DistanceType<I> n0,
                     I f1, DistanceType<I> n1, R r,

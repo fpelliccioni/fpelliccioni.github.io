@@ -1,4 +1,4 @@
-template<TotallyOrdered T>
+template <TotallyOrdered T>
 T const& max(T const& a, T const& b) {
     return select_1_2(a, b, less<T>());
 }

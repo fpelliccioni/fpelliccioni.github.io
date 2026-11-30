@@ -1,4 +1,4 @@
-template<EuclideanSemiring T>
+template <EuclideanSemiring T>
 T gcd(T a, T b) {
     // Precondition: $\neg(a = 0 \wedge b = 0)$
     while (true) {
@@ -9,7 +9,7 @@ T gcd(T a, T b) {
     }
 }
 
-template<typename T, typename S>
+template <typename T, typename S>
     requires EuclideanSemimodule<T, S>
 T gcd(T a, T b) {
     // Precondition: $\neg(a = 0 \wedge b = 0)$

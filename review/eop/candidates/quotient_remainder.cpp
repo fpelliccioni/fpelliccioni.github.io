@@ -1,4 +1,4 @@
-template<HomogeneousFunction F>
+template <HomogeneousFunction F>
     requires (Arity<F> == 2) && ArchimedeanGroup<Domain<F>> && SameAs<Codomain<F>, pair<QuotientType<Domain<F>>,
                             Domain<F>>>
 pair<QuotientType<Domain<F>>, Domain<F>>

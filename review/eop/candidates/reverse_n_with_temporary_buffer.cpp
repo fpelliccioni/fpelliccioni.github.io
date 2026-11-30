@@ -1,4 +1,4 @@
-template<Mutable I>
+template <Mutable I>
     requires ForwardIterator<I>
 void reverse_n_with_temporary_buffer(I f, DistanceType<I> n) {
     // Precondition: $\property{mutable\_counted\_range}(f, n)$

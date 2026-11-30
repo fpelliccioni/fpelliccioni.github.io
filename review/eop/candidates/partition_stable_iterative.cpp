@@ -1,4 +1,4 @@
-template<ForwardIterator I, UnaryPredicate<ValueType<I>> P>
+template <ForwardIterator I, UnaryPredicate<ValueType<I>> P>
 I partition_stable_iterative(I f, I l, P p) {
     // Precondition: $\property{bounded\_range}(f, l) \wedge l - f < 2^{64}$
     return reduce_balanced(

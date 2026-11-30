@@ -1,4 +1,4 @@
-template<Mutable I, typename P>
+template <Mutable I, typename P>
     requires IndexedIterator<I> && UnaryPredicate<P, ValueType<I>>
 I partition_indexed(I f, I l, P p) {
     // Precondition: $\property{mutable\_bounded\_range}(f, l)$

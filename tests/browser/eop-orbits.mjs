@@ -175,7 +175,7 @@ test('C++ terminating shares collision_point in both dependency views', { timeou
     const bookLab = page.frameLocator('#book-lab');
     await bookLab.locator('#startButton:enabled').waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
-    assert.match(source, /template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
+    assert.match(source, /template <Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
     assert.match(source, /p\(x\) ⇔ f\(x\) is defined/);
     assert.doesNotMatch(source, /@include|T collision_point\(/);
     await run(bookLab, false);
@@ -244,7 +244,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
     const bookLab = page.frameLocator('#book-lab');
     await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
-    assert.match(source, /template<Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
+    assert.match(source, /template <Regular T, Transformation<T> F, UnaryPredicate<T const&> P>/);
     const stops = await run(bookLab, [1, 2, 3], 'first', 0);
     assert.ok(stops.includes('if (!p(x))'));
     assert.ok(stops.includes('slow = f(slow);'));

@@ -1,4 +1,4 @@
-template<Mutable I0, typename I1>
+template <Mutable I0, typename I1>
     requires ForwardIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>>
 I1 swap_ranges(I0 f0, I0 l0, I1 f1) {
     // Precondition: $\property{mutable\_bounded\_range}(f_0, l_0)$

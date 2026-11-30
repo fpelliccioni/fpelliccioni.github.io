@@ -1,4 +1,4 @@
-template<BifurcateCoordinate C, Procedure Proc>
+template <BifurcateCoordinate C, Procedure Proc>
     requires (Arity<Proc> == 2) && SameAs<visit, InputType<Proc, 0>> && SameAs<C, InputType<Proc, 1>>
 Proc traverse_nonempty(C c, Proc proc) {
     // Precondition: $\property{tree}(c) \wedge \neg \func{empty}(c)$

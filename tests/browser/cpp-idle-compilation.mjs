@@ -184,7 +184,7 @@ test('the normal C++ selector publishes all_n with both counted-search dependenc
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const editor = lab.locator('#codeArea');
     const source = await editor.inputValue();
-    assert.match(source, /template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nbool all_n/);
+    assert.match(source, /template <ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nbool all_n/);
     assert.match(source, /pre\(readable_counted_range\(f, n\)\)/);
     assert.doesNotMatch(source, /@include|CountedSearchResult<I> find_if/);
     await lab.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();

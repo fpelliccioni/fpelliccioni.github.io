@@ -1,4 +1,4 @@
-template<Mutable I0, typename I1, typename N>
+template <Mutable I0, typename I1, typename N>
     requires BidirectionalIterator<I0> && Mutable<I1> && ForwardIterator<I1> && SameAs<ValueType<I0>, ValueType<I1>> && Integer<N>
 pair<I0, I1> reverse_swap_ranges_n(I0 l0, I1 f1, N n) {
     // Precondition: $\property{mutable\_counted\_range}(l_0-n, n)$

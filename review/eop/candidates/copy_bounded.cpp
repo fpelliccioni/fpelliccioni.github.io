@@ -1,4 +1,4 @@
-template<ReadableIterator I, Writable O>
+template <ReadableIterator I, Writable O>
     requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 pair<I, O> copy_bounded(I f_i, I l_i, O f_o, O l_o) {
     // Precondition: $\property{not\_overlapped\_forward}(f_i, l_i, f_o, l_o)$

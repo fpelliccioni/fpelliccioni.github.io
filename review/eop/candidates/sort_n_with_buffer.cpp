@@ -1,4 +1,4 @@
-template<Mutable I, typename B, typename R>
+template <Mutable I, typename B, typename R>
     requires ForwardIterator<I> && Mutable<B> && ForwardIterator<B> && SameAs<ValueType<I>, ValueType<B>> && Relation<R, ValueType<I>>
 I sort_n_with_buffer(I f, DistanceType<I> n, B f_b, R r) {
     // Property:

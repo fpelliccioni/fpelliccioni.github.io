@@ -116,8 +116,8 @@ test('both count_if overloads work with constrained template parameters', async 
     const error = page.locator('#loadError');
     await start.waitFor();
     const source = await page.locator('#codeArea').inputValue();
-    assert.match(source, /^template<ReadableIterator I, UnaryPredicate<ValueType<I>> P, Iterator J>\nJ count_if/m);
-    assert.match(source, /^template<ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nDistanceType<I> count_if/m);
+    assert.match(source, /^template <ReadableIterator I, UnaryPredicate<ValueType<I>> P, Iterator J>\nJ count_if/m);
+    assert.match(source, /^template <ReadableIterator I, UnaryPredicate<ValueType<I>> P>\nDistanceType<I> count_if/m);
     await start.click();
     await step.or(error).filter({ visible: true }).first().waitFor({ timeout: 60_000 });
     for (let i = 0; i < 65 && await step.isEnabled(); ++i) {

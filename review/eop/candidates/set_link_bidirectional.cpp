@@ -1,4 +1,4 @@
-template<LinkedForwardIterator I>
+template <LinkedForwardIterator I>
 void set_link_bidirectional(I i, I j) {
     bidirectional_linker<I>()(i, j);
 }

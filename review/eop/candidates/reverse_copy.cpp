@@ -1,4 +1,4 @@
-template<ReadableBidirectionalIterator I, Writable O>
+template <ReadableBidirectionalIterator I, Writable O>
     requires Iterator<O> && SameAs<ValueType<I>, ValueType<O>>
 O reverse_copy(I f_i, I l_i, O f_o) {
     // Precondition: $\property{not\_overlapped}(f_i, l_i, f_o, f_o+(l_i-f_i))$

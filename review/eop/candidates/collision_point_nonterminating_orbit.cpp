@@ -1,4 +1,4 @@
-template<Regular T, Transformation<T> F>
+template <Regular T, Transformation<T> F>
 T collision_point_nonterminating_orbit(T const& x, F f) {
     // Precondition: the orbit from x eventually cycles.
     T slow = x;

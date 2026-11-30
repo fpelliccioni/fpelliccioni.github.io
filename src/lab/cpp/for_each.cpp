@@ -1,4 +1,4 @@
-template<Iterator I, typename Proc>
+template <Iterator I, typename Proc>
     requires Readable<I> && UnaryProcedure<Proc, ValueType<I>>
 Proc for_each(I f, I l, Proc proc)
     pre(readable_bounded_range(f, l))

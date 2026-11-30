@@ -1,4 +1,4 @@
-template<BidirectionalBifurcateCoordinate C>
+template <BidirectionalBifurcateCoordinate C>
 int traverse_step(visit& v, C& c) {
     // Precondition: $\func{has\_predecessor}(c) \vee v \neq post$
     switch (v) {

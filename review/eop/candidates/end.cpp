@@ -1,55 +1,55 @@
-template<int k, Regular T>
+template <int k, Regular T>
 pointer(T) end(array_k<k, T>& x) {
     return begin(x) + k;
 }
 
-template<int k, Regular T>
+template <int k, Regular T>
 const pointer(T) end(array_k<k, T> const& x) {
     return begin(x) + k;
 }
 
-template<ReadableIterator I>
+template <ReadableIterator I>
 I end(bounded_range<I> const& x) { return x.l; }
 
-template<ReadableIterator I>
+template <ReadableIterator I>
 I end(counted_range<I> const& x) { return x.f + x.n; }
 
-template<DynamicSequence S>
+template <DynamicSequence S>
 IteratorType<S> end(before<S>& p) {
     return end(base(p));
 }
 
-template<DynamicSequence S>
+template <DynamicSequence S>
 IteratorType<S> end(after<S>& p) {
     return end(base(p));
 }
 
-template<DynamicSequence S>
+template <DynamicSequence S>
 IteratorType<S> end(front<S>& p) {
     return end(base(p));
 }
 
-template<DynamicSequence S>
+template <DynamicSequence S>
 IteratorType<S> end(back<S>& p) {
     return end(base(p));
 }
 
-template<DynamicSequence S>
+template <DynamicSequence S>
 IteratorType<S> end(at<S>& p) {
     return end(base(p));
 }
 
-template<Regular T>
+template <Regular T>
 IteratorType<slist<T>> end(slist<T> const&) {
     return slist_iterator<T>();
 }
 
-template<Regular T>
+template <Regular T>
 IteratorType<list<T>> end(list<T> const& x) {
     return x.dummy;
 }
 
-template<Regular T>
+template <Regular T>
 IteratorType<array<T>> end(array<T> const& x) {
     using P = pointer(array_prefix<T>);
     using I = IteratorType<array<T>>;

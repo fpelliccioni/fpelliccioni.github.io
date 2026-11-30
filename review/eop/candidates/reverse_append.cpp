@@ -1,4 +1,4 @@
-template<typename I, ForwardLinker S>
+template <typename I, ForwardLinker S>
     requires SameAs<I, IteratorType<S>>
 I reverse_append(I f, I l, I h, S set_link) {
     // Precondition: $\property{bounded\_range}(f, l) \wedge h \notin [f, l)$

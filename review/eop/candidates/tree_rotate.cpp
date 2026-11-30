@@ -1,4 +1,4 @@
-template<EmptyLinkedBifurcateCoordinate C>
+template <EmptyLinkedBifurcateCoordinate C>
 void tree_rotate(C& curr, C& prev) {
     // Precondition: $\neg \func{empty}(curr)$
     C tmp = left_successor(curr);

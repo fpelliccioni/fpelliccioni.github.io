@@ -1,4 +1,4 @@
-template<Integer I, BinaryOperation Op>
+template <Integer I, BinaryOperation Op>
 Domain<Op> power_accumulate_1(Domain<Op> r, Domain<Op> a, I n,
                               Op op) {
     // Precondition: $\func{associative}(op) \wedge n \geq 0$
