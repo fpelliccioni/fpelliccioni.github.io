@@ -559,7 +559,7 @@ var repo = LabLibrary.repo;
     quickSession = null;
     await session.close();
   }
-  async function runCommand(command) {
+  async function runCommand(command, focusStep = false) {
     if (commandPending) return;
     commandPending = true;
     updateImplementationSwitch();
@@ -671,7 +671,7 @@ var repo = LabLibrary.repo;
           );
         } else {
           setMode('executing');
-          byId('stepButton').focus({ preventScroll: true });
+          if (focusStep) byId('stepButton').focus({ preventScroll: true });
         }
       } else if (command === 'step' && mode === 'executing') {
         if (cppPilot) byId('stepButton').setAttribute('aria-busy', 'true');
@@ -763,8 +763,8 @@ var repo = LabLibrary.repo;
   }
 
   ['start', 'step', 'restart', 'edit'].forEach(function (action) {
-    byId(action + 'Button').addEventListener('click', function () {
-      runCommand(action);
+    byId(action + 'Button').addEventListener('click', function (event) {
+      runCommand(action, event.detail === 0);
     });
   });
   editor.addEventListener('input', function (event) {
@@ -1029,7 +1029,7 @@ var repo = LabLibrary.repo;
       (event.target.matches('textarea,input,select') || event.target.isContentEditable);
     if ((event.ctrlKey || event.metaKey) && (event.key === 'Enter' || event.key === 'F9')) {
       event.preventDefault();
-      if (mode === 'ready' || (mode === 'error' && ready)) runCommand('start');
+      if (mode === 'ready' || (mode === 'error' && ready)) runCommand('start', true);
       return;
     }
     if (
