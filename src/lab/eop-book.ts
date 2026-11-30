@@ -92,6 +92,7 @@ const pending = (...names: string[]): BookExample[] => names.map(label => ({ lab
 // Book listings, exercises and projects without a matching example in the lab.
 const pendingPages: Partial<Record<number, BookExample[]>> = {
   28: [
+    { label: '2.5 · Generator orbit sizes', es: '2.5 · Tamaños de órbita de generadores' },
     { label: '2.6 · Orbit algorithms with actions', es: '2.6 · Órbitas con acciones' },
     { label: 'Project 2.1 · Cycle detection', es: 'Proyecto 2.1 · Detección de ciclos' },
   ],
