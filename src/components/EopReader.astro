@@ -178,7 +178,8 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader .reader-header nav a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding-inline: 8px; color: var(--ink); }
   #eop-reader .reader-header nav a:hover { color: var(--accent); text-decoration: none; }
   #eop-reader .reader-language { font: 13px/1 var(--mono); border-left: 1px solid var(--border); }
-  #eop-reader #book-open-algorithms { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+  #eop-reader #book-open-algorithms { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; border-color: transparent; background: var(--panel); }
+  #eop-reader #book-open-algorithms:hover { background: var(--surface); }
   .reader-views { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
   #eop-reader .reader-views button { padding: 3px 9px; border-color: transparent; border-radius: 4px; background: transparent; }
   #book-toggle-view { display: none; }
@@ -214,22 +215,21 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   #eop-reader .book-toolbar button:hover:not(:disabled) { background: var(--surface); }
   .book-page-form { display: flex; align-items: center; gap: 6px; }
   #book-page { width: 7ch; min-height: 32px; border-color: transparent; background: var(--panel); text-align: center; }
-  #eop-reader dialog { box-sizing: border-box; }
-  #eop-reader .catalog-heading { align-items: center; margin-bottom: 12px; }
-  #eop-reader .catalog-close { font-size: 22px; line-height: 1; }
   #eop-reader .catalog-results, .book-chapter-list { list-style: none; margin: 0; padding: 0; }
-  #eop-reader #book-nav-results .catalog-card { width: 100%; height: 100%; padding: 12px; border-color: var(--border); background: var(--bg); text-align: start; overflow-wrap: anywhere; }
-  #book-nav-results .catalog-name { margin: 6px 0 10px; font: 13px/1.5 var(--mono); }
+  #eop-reader dialog button { border-color: transparent; background: var(--surface); }
+  #eop-reader dialog button:hover { background: #1d2b37; }
+  #eop-reader dialog .catalog-close { padding: 0; background: transparent; }
+  #eop-reader #book-nav-results .catalog-card { width: 100%; height: 100%; padding: 8px 9px; text-align: start; overflow-wrap: anywhere; }
+  #book-nav-results .catalog-name { margin: 3px 0 5px; font: 13px/1.4 var(--mono); }
   #book-chapters, #book-text-search, #book-page-algorithms { width: min(550px, calc(100% - 32px)); }
-  .book-text-controls { display: flex; gap: 8px; }
+  .book-text-controls { display: flex; gap: 4px; }
   .book-text-controls input { min-width: 0; }
   #book-text-results button > span { display: grid; gap: 2px; }
   #book-text-results .text-result-section { color: var(--muted); font-size: 12px; }
-  .book-chapter-list { display: grid; gap: 5px; }
+  .book-chapter-list { display: grid; gap: 3px; }
   .book-chapter-list button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: start; }
   #eop-reader .book-chapter-list button[aria-current],
-  #eop-reader #book-nav-results .catalog-card:hover,
-  #eop-reader #book-page-algorithm-list button[aria-pressed="true"] { border-color: var(--accent); }
+  #eop-reader #book-page-algorithm-list button[aria-pressed="true"] { color: var(--accent); background: #1d2a23; }
   .book-chapter-list small { flex: none; color: var(--muted); }
   #eop-reader button:not(:disabled) { cursor: pointer; }
   #eop-reader button:disabled { opacity: .4; }
@@ -318,7 +318,7 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
     .reader-brand-link img { width: 24px; height: 24px; }
     #eop-reader .reader-header nav a { min-height: 34px; padding-inline: 5px; }
     #eop-reader .reader-header .reader-title-button { min-height: 34px; font-weight: 650; background: transparent; border-color: transparent; padding-inline: 2px; }
-    #book-title-tip:popover-open { display: block; inset: 42px auto auto 7px; margin: 0; padding: 8px 10px; color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+    #book-title-tip:popover-open { display: block; inset: 42px auto auto 7px; margin: 0; padding: 6px 8px; color: var(--ink); background: var(--surface); border: 0; border-radius: 4px; }
   }
   @media (max-width: 560px) {
     #eop-reader .reader-desktop-label { display: none; }

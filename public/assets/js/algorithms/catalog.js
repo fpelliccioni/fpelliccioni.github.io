@@ -12,7 +12,6 @@
   var labels = es
     ? {
         title: 'Catálogo de algoritmos',
-        intro: 'Buscá un algoritmo y abrí su ejemplo en el laboratorio.',
         search: 'Buscar por nombre o categoría',
         all: 'Todos',
         close: 'Cerrar catálogo',
@@ -28,7 +27,6 @@
       }
     : {
         title: 'Algorithm catalog',
-        intro: 'Find an algorithm and open its example in the lab.',
         search: 'Search by name or category',
         all: 'All',
         close: 'Close catalog',
@@ -75,13 +73,9 @@
   host.id = 'algorithmCatalog';
   host.setAttribute('aria-labelledby', 'catalogTitle');
   var heading = element('div', 'catalog-heading');
-  var titleBlock = element('div');
-  titleBlock.appendChild(element('p', 'catalog-eyebrow', 'COMPONENTS PROGRAMMING / CATALOG'));
   var title = element('h2', '', labels.title);
   title.id = 'catalogTitle';
-  titleBlock.appendChild(title);
-  titleBlock.appendChild(element('p', 'catalog-intro', labels.intro));
-  heading.appendChild(titleBlock);
+  heading.appendChild(title);
   if (!standalone) {
     var close = element('button', 'catalog-close', '×');
     close.type = 'button';

@@ -17,6 +17,8 @@ test('the lab opens directly on the controls and keeps help accessible', async (
         const toolbar = page.locator('.lab-toolbar');
         const controls = await toolbar.boundingBox();
         assert.ok(controls.y - (header.y + header.height) <= 20);
+        assert.equal(await toolbar.evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
+        assert.equal(await page.locator('.lab-workspace').evaluate(node => getComputedStyle(node).gap), '6px');
         assert.equal(await page.locator('.lab-intro, .panel-hint, #editorLanguage').count(), 0);
 
         const help = toolbar.locator('.lab-help');
@@ -28,6 +30,45 @@ test('the lab opens directly on the controls and keeps help accessible', async (
         assert.equal(await help.getAttribute('open'), null);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the reader and lab share compact dialogs with accessible close buttons', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 960, height: 780 } });
+    async function checkDialog(opener, dialog) {
+      await opener.click();
+      await dialog.waitFor();
+      const style = await dialog.evaluate(node => {
+        const css = getComputedStyle(node);
+        return { border: css.borderTopWidth, padding: parseFloat(css.paddingTop) };
+      });
+      assert.equal(style.border, '0px');
+      assert.ok(style.padding <= 16);
+      await dialog.locator('.catalog-close').click();
+      await dialog.waitFor({ state: 'hidden' });
+    }
+
+    await page.goto(new URL('/interactive-eop/?page=26', base).href);
+    for (const [control, dialog] of [
+      ['#book-open-chapters', '#book-chapters'],
+      ['#book-open-text-search', '#book-text-search'],
+      ['#book-open-algorithms', '#book-algorithms'],
+      ['#book-more-examples', '#book-page-algorithms'],
+    ]) {
+      await checkDialog(page.locator(control), page.locator(dialog));
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(new URL('/algorithms/', base).href);
+    await checkDialog(page.locator('#exampleSelect:enabled'), page.locator('#algorithmCatalog'));
+    for (const section of ['about', 'course', 'stdlib', 'support']) {
+      await page.goto(new URL(`/algorithms-${section}/`, base).href, { waitUntil: 'domcontentloaded' });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), section);
     }
   } finally {
     await browser.close();

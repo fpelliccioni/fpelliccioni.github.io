@@ -1,3 +1,5 @@
+@import url('./lab.css');
+
 @font-face {
     font-family: 'FiraCode';
     src:  url('../../fonts/FiraCode-Regular.woff2') format('woff2'),
@@ -5,17 +7,13 @@
 }
 
 body {
-  /* 337 x 5 */
-  background: #0f0f23;
-  /* background: #23241f;  */
-
-  color: #cccccc;
-  font-family: "FiraCode", "Source Code Pro", monospace;
-  font-size: 14pt;
-  min-width: 60em;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 var(--sans);
+  min-width: 0;
 }
 img { border:0; }
-a { outline:0; }
 main, figure, figcaption { display:block; }
 pre, code { font-family: "FiraCode","Source Code Pro", monospace; }
 header, main {
@@ -24,10 +22,10 @@ header, main {
 
 a {
   text-decoration: none;
-  color: #009900;
+  color: var(--accent);
 }
 a:hover {
-  color: #99ff99;
+  color: var(--ink);
 }
 h1, h2 {
   font-size: 1em;
@@ -517,15 +515,55 @@ form#settings input[type="checkbox"] ~ span {
 .main-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
   /* min-height: 100vh; */
   /* background: yellow; */
 }
 
 .header-container {
-  /* background: red; */
-  height: 40px;
-  /* margin-bottom: 1em; */
+  border-bottom: 1px solid var(--border);
+}
+
+.header-container header {
+  min-height: 50px;
+  margin-bottom: 0;
+  padding: 4px clamp(8px, 1.4vw, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  white-space: normal;
+}
+
+.header-container header :is(h1 a, nav a) {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.header-container header :is(h1 a, nav a):hover { color: var(--accent); }
+.header-container header h1 a { font: 550 15px/1.25 var(--mono); }
+.header-container header nav ul { display: flex; flex-wrap: wrap; gap: 4px 9px; }
+.header-container header nav li { padding: 0; font: 11px/1.5 var(--sans); }
+.header-container header nav a:focus-visible { outline: 2px solid var(--accent); }
+
+.hijo-grande {
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  padding: 10px clamp(8px, 1.4vw, 20px);
+}
+
+.hijo-grande :is(article, pre, .wrap, .sponsors, img) {
+  max-width: 100%;
+}
+
+.hijo-grande article { overflow-wrap: anywhere; }
+
+.hijo-grande pre {
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--panel);
+  overflow: auto;
 }
 
 .hg {
