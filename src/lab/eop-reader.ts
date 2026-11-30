@@ -19,6 +19,7 @@ const pageAlgorithmList = byId<HTMLUListElement>('book-page-algorithm-list');
 const textDialog = byId<HTMLDialogElement>('book-text-search');
 const chapterButtons = chapterDialog.querySelectorAll<HTMLButtonElement>('[data-chapter-page]');
 const algorithmSearch = byId<HTMLInputElement>('book-algorithm');
+const kindButtons = algorithmDialog.querySelectorAll<HTMLButtonElement>('[data-book-kind]');
 const results = byId<HTMLUListElement>('book-nav-results');
 const resultCount = byId<HTMLParagraphElement>('book-nav-count');
 const previous = byId<HTMLButtonElement>('book-previous');
@@ -420,17 +421,26 @@ function indexAlgorithms() {
 }
 indexAlgorithms();
 
+type BookKindFilter = NonNullable<BookExample['kind']> | 'all';
+let kindFilter: BookKindFilter = 'all';
 
 function searchAlgorithms() {
   results.replaceChildren();
   const query = normalizeName(algorithmSearch.value);
   const rank = (name: string) => name === query ? 0 : name.startsWith(query) ? 1 : 2;
-  const matches = [...algorithmIndex.values()].filter(({ entry, name }) =>
+  const entries = [...algorithmIndex.values()].filter(({ entry }) =>
+    kindFilter === 'all' || entry.kind === kindFilter,
+  );
+  const matches = entries.filter(({ entry, name }) =>
     name.includes(query) || normalizeName(es ? entry.es ?? entry.label : entry.label).includes(query),
   ).sort((left, right) => rank(left.name) - rank(right.name) || left.name.localeCompare(right.name));
+  const labels = es
+    ? { all: 'algoritmos', project: 'proyectos', exercise: 'ejercicios' }
+    : { all: 'algorithms', project: 'projects', exercise: 'exercises' };
+  const label = labels[kindFilter];
   resultCount.textContent = matches.length
-    ? `${matches.length} / ${algorithmIndex.size} ${es ? 'algoritmos' : 'algorithms'}`
-    : (es ? 'No se encontraron algoritmos.' : 'No algorithms found.');
+    ? `${matches.length} / ${entries.length} ${label}`
+    : es ? `No se encontraron ${label}.` : `No ${label} found.`;
   for (const match of matches) {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -459,6 +469,14 @@ function searchAlgorithms() {
     results.append(item);
   }
   algorithmDialog.scrollTop = 0;
+}
+
+for (const button of kindButtons) {
+  button.addEventListener('click', () => {
+    kindFilter = button.dataset.bookKind as BookKindFilter;
+    for (const option of kindButtons) option.ariaPressed = String(option === button);
+    searchAlgorithms();
+  });
 }
 
 byId('book-open-algorithms').addEventListener('click', () => {
