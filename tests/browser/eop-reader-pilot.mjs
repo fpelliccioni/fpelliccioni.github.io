@@ -273,7 +273,7 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
     }
     assert.equal(await page.locator('#book-lab').isVisible(), false);
     await enterPage(picker, '208');
-    await page.getByRole('button', { name: /12\.1.*Pending/ }).waitFor();
+    await page.getByRole('button', { name: 'pair ordering Pending', pressed: true, exact: true }).waitFor();
     assert.equal(await page.locator('#book-notice').innerText(), 'This algorithm is not available in the lab yet.');
 
     await jumpToChapter(page, '189');
@@ -427,6 +427,41 @@ test('the book catalog filters projects and exercises alongside the search query
       await dialog.getByRole('button', { name: all, exact: true }).click();
       await ordinary.waitFor();
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('page navigation selects the first entry and pointer selections use only the fill', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(new URL('/eop-interactivo/?page=44&impl=ts', base).href, { waitUntil: 'domcontentloaded' });
+    const entries = page.locator('#book-examples [data-entry]');
+    const selected = page.locator('#book-examples [aria-pressed="true"]');
+    const picker = page.locator('#book-page');
+    assert.match(await selected.innerText(), /Variantes con acumulación/);
+    assert.equal(await entries.first().getAttribute('aria-pressed'), 'true');
+
+    const fibonacci = page.locator('#book-examples [data-entry="draft:fibonacci"]');
+    await fibonacci.click();
+    assert.equal(await fibonacci.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await fibonacci.evaluate(button => {
+      const style = getComputedStyle(button);
+      return [style.backgroundColor, style.outlineStyle];
+    }), ['rgb(29, 42, 35)', 'none']);
+
+    await page.getByRole('button', { name: 'Página anterior' }).click();
+    assert.equal(await picker.inputValue(), '43');
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    assert.equal(await picker.inputValue(), '44');
+    assert.match(await selected.innerText(), /Variantes con acumulación/);
+    assert.equal(await entries.first().getAttribute('aria-pressed'), 'true');
+
+    await fibonacci.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await fibonacci.getAttribute('aria-pressed'), 'true');
+    assert.equal(await fibonacci.evaluate(button => getComputedStyle(button).outlineWidth), '1px');
   } finally {
     await browser.close();
   }

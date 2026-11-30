@@ -206,8 +206,10 @@ function exampleButton(entry: BookExample, inDialog = false) {
     event.stopPropagation();
     if (inDialog) pageAlgorithmDialog.close();
     setSelection(entry);
-    if (inDialog) {
+    if (inDialog && event.detail === 0) {
       exampleList.querySelector<HTMLButtonElement>('[aria-pressed="true"]:not([hidden])')?.focus({ preventScroll: true });
+    } else if (!inDialog && event.detail > 0 && button.matches(':focus-visible')) {
+      button.blur();
     }
   });
   return button;
@@ -279,7 +281,7 @@ function renderExamples(selection?: BookExample) {
   } else if (isDebugging()) {
     setSelection(entries.find(entry => entryKey(entry) === activeExample), true);
   } else {
-    setSelection(entries.find(entry => entry.example) ?? entries.find(entry => entry.draft) ?? entries[0]);
+    setSelection(entries[0]);
   }
 }
 
