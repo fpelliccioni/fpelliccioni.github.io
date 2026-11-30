@@ -898,6 +898,16 @@ var repo = LabLibrary.repo;
   };
   functionHelp.seq = functionHelp.sequence;
   var cppFunctionHelp = {
+    half_nonnegative: [
+      'Devuelve la mitad entera de un valor no negativo.',
+      'Returns the integer half of a nonnegative value.',
+      'half_nonnegative(n) = ⌊n / 2⌋',
+    ],
+    binary_scale_up_nonnegative: [
+      'Desplaza n a la izquierda d bits. El resultado debe caber en el tipo de n.',
+      'Shifts n left by d bits. The result must fit in the type of n.',
+      'binary_scale_up_nonnegative(n, d) = n · 2ᵈ',
+    ],
     twice: [
       'Suma un valor consigo mismo y devuelve el resultado en el tipo de entrada.',
       'Adds a value to itself and returns the result in the input type.',
