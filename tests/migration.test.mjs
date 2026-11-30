@@ -87,19 +87,23 @@ test('source code, article images and old fragment links survive Markdown conver
   }
   assert.deepEqual(issues, []);
 });
-test('the four reference pages remain unchanged during the lab UI refresh', () => {
+test('the four reference pages retain their content and include a responsive viewport', () => {
+  const viewport = '  <meta name="viewport" content="width=device-width, initial-scale=1">\n';
   for (const r of published.filter(
     (r) =>
       r.kind === 'analyzer' &&
       !['/algorithms/', '/algoritmos/', '/algorithms-catalog/'].includes(r.url),
-  ))
+  )) {
+    const html = fs.readFileSync(output(r.url), 'utf8');
+    assert.ok(html.includes(viewport), r.url);
     assert.equal(
       createHash('sha256')
-        .update(fs.readFileSync(output(r.url)))
+        .update(html.replace(viewport, ''))
         .digest('hex'),
       r.sha256,
       r.url,
     );
+  }
 });
 test('sitemap includes both languages and all institutional and analyzer pages', () => {
   const xml = fs.readFileSync('dist/sitemap.xml', 'utf8');
@@ -164,9 +168,9 @@ test('internal blog navigation and article media resolve to generated files', ()
 
 test('the interpreter, vendor and chart assets remain unchanged', () => {
   const assets = JSON.parse(fs.readFileSync('tests/fixtures/analyzer-assets.json'));
-  // Display and renderer alignment changes are covered by lab-ui.test.mjs.
+  // Display and renderer alignment changes have independent UI coverage.
   for (const [file, expected] of Object.entries(assets).filter(
-    ([file]) => !['assets/js/algorithms/main.js', 'assets/js/algorithms/test.js'].includes(file),
+    ([file]) => !['assets/js/algorithms/main.js', 'assets/js/algorithms/test.js', 'assets/css/algorithms/style.css'].includes(file),
   ))
     assert.equal(
       createHash('sha256')

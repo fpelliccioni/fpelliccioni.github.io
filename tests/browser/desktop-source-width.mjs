@@ -54,7 +54,7 @@ test('the operation log and variable panels swap positions across lab layouts', 
         assert.equal(log.x, visual.x);
         assert.ok(log.y >= visual.y + visual.height);
         if (width <= 700) {
-          assert.equal(visual.height, 375);
+          assert.ok(visual.height >= 210 && visual.height <= 310);
           assert.ok(metrics.y >= log.y + log.height);
           assert.ok(variables.y >= output.y + output.height);
         } else if (width <= 1050) {

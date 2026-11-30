@@ -80,16 +80,16 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 25px;
-  padding: 12px 32px;
+  gap: 12px;
+  padding: 4px clamp(8px, 1.4vw, 20px);
   border-bottom: 1px solid var(--border);
-  min-height: 68px;
+  min-height: 50px;
 }
 .lab-brand {
   display: flex;
   align-items: center;
-  gap: 13px;
-  font: 500 18px/1.3 var(--mono);
+  gap: 7px;
+  font: 550 15px/1.25 var(--mono);
   letter-spacing: -0.6px;
 }
 .lab-brand-mark {
@@ -97,23 +97,19 @@ p {
   align-items: center;
   justify-content: center;
   color: var(--accent);
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 7px;
-  font-size: 29px;
+  width: 28px;
+  height: 28px;
 }
 .lab-brand small {
   display: block;
   color: var(--muted);
   font: 10px/1.6 var(--sans);
   letter-spacing: 0.3px;
-  margin-top: 3px;
+  margin-top: 0;
 }
 .lab-header nav {
   display: flex;
-  gap: 25px;
+  gap: 12px;
   align-items: center;
   font-size: 11px;
 }
@@ -122,10 +118,10 @@ p {
 }
 .blog-link {
   border-left: 1px solid var(--border);
-  padding-left: 25px;
+  padding-left: 12px;
 }
 .lab-main {
-  padding: 16px 32px 24px;
+  padding: 5px clamp(8px, 1.4vw, 20px) 12px;
   max-width: 1800px;
   margin: auto;
 }
@@ -170,20 +166,19 @@ p {
 .lab-help > div {
   position: absolute;
   right: 0;
-  top: 46px;
-  width: 350px;
-  padding: 20px;
+  top: calc(100% + 5px);
+  width: min(350px, calc(100vw - 24px));
+  padding: 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 12px 25px #0005;
 }
 .lab-help ol {
   padding-left: 18px;
-  margin: 0 0 15px;
+  margin: 0 0 8px;
 }
 .lab-help li {
-  padding-bottom: 10px;
+  padding-bottom: 4px;
 }
 .lab-help p {
   color: var(--muted);
@@ -198,19 +193,17 @@ p {
 .lab-toolbar {
   display: flex;
   align-items: center;
-  gap: 25px;
-  padding: 15px 18px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  margin-bottom: 20px;
+  gap: 4px 8px;
+  padding: 3px 0;
+  background: var(--bg);
+  margin-bottom: 4px;
   flex-wrap: wrap;
 }
 .example-control {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 260px;
+  gap: 7px;
+  min-width: 0;
 }
 .example-control label {
   font-size: 10px;
@@ -227,8 +220,9 @@ select {
 }
 .execution-controls {
   display: flex;
-  gap: 8px;
+  gap: 3px;
   align-items: center;
+  flex-wrap: wrap;
 }
 button {
   border: 1px solid var(--border);
@@ -241,6 +235,11 @@ button {
 button:hover:not(:disabled) {
   border-color: var(--muted);
 }
+.execution-controls button {
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
 button.primary {
   background: var(--accent);
   color: var(--bg);
@@ -251,16 +250,31 @@ button.primary {
 .implementation-switch {
   display: inline-flex;
   flex: none;
-  gap: 4px;
+  gap: 2px;
 }
 .implementation-switch button {
   min-height: 28px;
   padding: 4px 8px;
 }
-.implementation-switch button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
+.execution-controls button:not(.primary),
+.implementation-switch button,
+.lab-help summary {
+  background: transparent;
+  border-color: transparent;
 }
+
+.execution-controls button:not(.primary):hover:not(:disabled),
+.implementation-switch button:hover,
+.lab-help summary:hover {
+  background: var(--surface);
+  border-color: transparent;
+}
+
+.implementation-switch button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #1d2a23;
+}
+
 .test-input-control,
 .include-view-control {
   display: flex;
@@ -302,12 +316,11 @@ button.primary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 12px;
-  padding: 13px 17px;
-  border: 1px solid #8c4d4d;
+  gap: 8px;
+  padding: 8px 10px;
   background: #321f25;
   border-radius: 5px;
-  margin-bottom: 20px;
+  margin-bottom: 6px;
   font-size: 12px;
 }
 .load-error pre {
@@ -326,14 +339,13 @@ button.primary {
 .lab-workspace {
   display: grid;
   grid-template-columns: minmax(330px, 0.85fr) minmax(300px, 1fr) minmax(220px, 0.62fr);
-  grid-template-rows: clamp(300px, calc(100dvh - 420px), 400px) minmax(210px, auto) 220px;
-  gap: 16px;
+  grid-template-rows: clamp(220px, 36dvh, 340px) minmax(145px, auto) minmax(150px, auto);
+  gap: 6px;
   align-items: stretch;
 }
 .panel {
   background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   min-width: 0;
   overflow: hidden;
   position: relative;
@@ -342,11 +354,9 @@ button.primary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 47px;
-  padding: 11px 15px;
-  border-bottom: 1px solid var(--border);
-  background: #111c26;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 9px;
 }
 .panel-heading h2 {
   font-size: 11px;
@@ -354,9 +364,7 @@ button.primary {
   white-space: nowrap;
 }
 .panel-index {
-  font: 9px var(--mono);
-  color: var(--cyan);
-  margin-right: 10px;
+  display: none;
 }
 #copyCode {
   padding-inline: 8px;
@@ -374,7 +382,7 @@ button.primary {
   min-height: 0;
 }
 .editor-content {
-  --editor-gutter: 40px;
+  --editor-gutter: 32px;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -387,11 +395,10 @@ button.primary {
   font: 11px/22px var(--mono);
   color: #62778b;
   text-align: right;
-  padding: 19px 10px 19px 0;
+  padding: 8px 7px 8px 0;
   white-space: pre;
   overflow: hidden;
   user-select: none;
-  border-right: 1px solid #1b2a37;
 }
 #codeArea {
   flex: 1;
@@ -402,7 +409,7 @@ button.primary {
   border: 0;
   background: transparent;
   color: var(--ink);
-  padding: 19px 15px;
+  padding: 8px 10px;
   font: 11px/22px var(--mono);
   tab-size: 4;
   white-space: pre;
@@ -427,7 +434,7 @@ button.primary {
   position: absolute;
   inset: 0 0 0 var(--editor-gutter);
   margin: 0;
-  padding: 19px 15px;
+  padding: 8px 10px;
   overflow: hidden;
   color: var(--ink);
   font: 11px/22px var(--mono);
@@ -456,7 +463,7 @@ button.primary {
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding: 19px 15px;
+  padding: 8px 10px;
   overflow: auto;
   font: 11px/22px var(--mono);
   tab-size: 4;
@@ -496,8 +503,7 @@ button.primary {
 .editor-footer {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding: 8px 13px;
+  padding: 4px 9px;
   font: 9px var(--mono);
   color: var(--muted);
   background: var(--panel);
@@ -576,14 +582,17 @@ button.primary {
   flex-shrink: 0;
 }
 .panel-content {
-  padding: 14px 16px;
+  padding: 5px 9px 9px;
   max-height: 270px;
   overflow: auto;
+}
+.panel-content:empty {
+  padding: 0;
 }
 .panel-placeholder {
   font-size: 11px;
   color: var(--muted);
-  padding: 18px;
+  padding: 5px 9px 9px;
   max-width: 340px;
   line-height: 1.8;
 }
@@ -598,8 +607,6 @@ button.primary {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid #1b2a37;
-  padding-bottom: 7px;
   color: var(--cyan);
 }
 .metrics b {
@@ -636,8 +643,9 @@ button.primary {
 #hg-right-b-b-data {
   font: 10px/1.8 var(--mono);
   width: 100%;
-  height: 165px;
-  padding: 13px 16px;
+  flex: 1;
+  min-height: 0;
+  padding: 5px 9px 9px;
   border: 0;
   resize: none;
   background: none;
@@ -646,14 +654,14 @@ button.primary {
 }
 .log-panel .panel-placeholder {
   position: absolute;
-  top: 47px;
+  top: 30px;
   pointer-events: none;
 }
 .lab-footer {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  padding: 15px 32px 25px;
+  padding: 8px clamp(8px, 1.4vw, 20px) 14px;
   color: var(--muted);
   font: 9px var(--mono);
 }
@@ -682,25 +690,9 @@ button.primary {
   }
 }
 @media (max-width: 1050px) {
-  .lab-header {
-    padding-inline: 22px;
-  }
-  .lab-header nav {
-    gap: 16px;
-  }
-  .lab-main {
-    padding: 14px 22px 25px;
-  }
-  .lab-toolbar {
-    gap: 15px;
-  }
-  .session-status {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
   .lab-workspace {
     grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1fr);
-    grid-template-rows: 420px 230px 210px 220px;
+    grid-template-rows: clamp(205px, 35dvh, 320px) 175px minmax(125px, auto) minmax(135px, auto);
   }
   .editor-panel {
     grid-column: 1;
@@ -733,17 +725,12 @@ button.primary {
 }
 @media (max-width: 700px) {
   .lab-header {
-    padding: 11px 18px;
+    padding: 5px 8px;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 4px 8px;
   }
   .lab-brand {
     font-size: 16px;
-  }
-  .lab-brand-mark {
-    width: 35px;
-    height: 35px;
-    font-size: 24px;
   }
   .lab-header nav {
     width: 100%;
@@ -755,9 +742,6 @@ button.primary {
   .blog-link {
     padding-left: 0;
     border-left: 0;
-  }
-  .lab-main {
-    padding: 12px 16px 16px;
   }
   .lab-help {
     margin-inline-start: auto;
@@ -774,10 +758,6 @@ button.primary {
     right: 0;
     top: 38px;
     font-size: 11px;
-  }
-  .lab-toolbar {
-    padding: 13px;
-    gap: 13px;
   }
   .example-control {
     flex-basis: 100%;
@@ -807,33 +787,24 @@ button.primary {
   .lab-workspace {
     display: flex;
     flex-direction: column;
-    gap: 14px;
   }
   .editor-panel {
-    height: 390px;
-    min-height: 390px;
+    height: clamp(280px, 55dvh, 390px);
   }
   .visual-panel {
-    height: 375px;
-    min-height: 375px;
+    height: clamp(210px, 42dvh, 310px);
   }
   .state-panel,
   .metrics-panel {
-    min-height: 130px;
+    min-height: 98px;
     max-height: 310px;
   }
   .console-panel,
   .log-panel {
-    height: 200px;
-  }
-  .panel-heading {
-    padding-inline: 13px;
+    height: 155px;
   }
   .panel-heading h2 {
     font-size: 10px;
-  }
-  .panel-index {
-    font-size: 8px;
   }
   #codeArea,
   #editorSyntax,
@@ -971,9 +942,9 @@ body[data-mode='reference'] #hg-right-a > a {
 .algorithm-catalog {
   color: var(--ink);
   background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 28px;
+  border: 0;
+  border-radius: 8px;
+  padding: 16px;
 }
 dialog.algorithm-catalog {
   width: min(920px, calc(100% - 32px));
@@ -981,30 +952,26 @@ dialog.algorithm-catalog {
   overflow: auto;
 }
 dialog.algorithm-catalog::backdrop {
-  background: #02070cbb;
-  backdrop-filter: blur(5px);
+  background: #02070caa;
 }
 .catalog-heading {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-}
-.catalog-eyebrow {
-  color: var(--accent);
-  font: 10px var(--mono);
-  letter-spacing: 0.12em;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 .catalog-heading h2 {
-  font-size: 26px;
-  margin: 8px 0;
-}
-.catalog-intro {
-  color: var(--muted);
-  margin: 0 0 24px;
+  font: 600 17px/1.3 var(--mono);
+  margin: 0;
 }
 .catalog-close {
-  font-size: 24px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 20px;
   line-height: 1;
 }
 .catalog-search-label {
@@ -1015,9 +982,9 @@ dialog.algorithm-catalog::backdrop {
 .catalog-search {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 13px;
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 10px;
   background: var(--bg);
   color: var(--ink);
   font: 14px var(--mono);
@@ -1025,30 +992,31 @@ dialog.algorithm-catalog::backdrop {
 .catalog-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 4px;
+  margin-top: 8px;
 }
+.catalog-filter { padding: 4px 8px; border-color: transparent; }
 .catalog-filter[aria-pressed='true'] {
   color: var(--accent);
-  border-color: var(--accent);
-  background: #b1ed8010;
+  background: #1d2a23;
 }
 .catalog-count {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
+  margin: 6px 0;
 }
 .catalog-results {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 6px;
 }
 .catalog-card {
   position: relative;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 18px;
-  background: var(--bg);
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 10px;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1060,31 +1028,34 @@ dialog.algorithm-catalog::backdrop {
 .catalog-card h3 {
   font: 13px/1.6 var(--mono);
   overflow-wrap: anywhere;
-  margin: 10px 0 18px;
+  margin: 3px 0 6px;
 }
 .catalog-open {
   margin-top: auto;
   color: var(--accent);
   font-size: 12px;
 }
+button.catalog-open {
+  background: transparent;
+  border-color: transparent;
+  padding: 3px 0;
+}
 .catalog-current {
   color: var(--accent);
   font: 10px var(--mono);
-  margin-bottom: 12px;
+  margin-bottom: 4px;
 }
-.catalog-card.is-current {
-  border-color: var(--accent);
-}
+.catalog-card.is-current { background: #1d2a23; }
 .catalog-empty {
   grid-column: 1/-1;
   text-align: center;
-  padding: 32px;
+  padding: 12px;
   color: var(--muted);
 }
 main.catalog-page {
   max-width: 1180px;
-  margin: 32px auto;
-  padding: 0 24px;
+  margin: 12px auto;
+  padding: 0 clamp(8px, 1.4vw, 20px);
 }
 @media (max-width: 800px) {
   .catalog-results {
@@ -1093,15 +1064,12 @@ main.catalog-page {
 }
 @media (max-width: 500px) {
   dialog.algorithm-catalog {
-    padding: 18px;
+    padding: 10px;
     width: calc(100% - 20px);
     max-height: calc(100dvh - 20px);
   }
   .catalog-results {
     grid-template-columns: 1fr;
-  }
-  .catalog-heading h2 {
-    font-size: 22px;
   }
   #exampleSelect {
     width: 100%;
@@ -1109,17 +1077,16 @@ main.catalog-page {
   }
 }
 .catalog-confirm {
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  padding: 16px;
-  margin: 12px 0;
+  border-radius: 4px;
+  padding: 9px 10px;
+  margin: 6px 0;
   background: var(--surface);
 }
 .catalog-confirm p {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
 }
 .catalog-confirm button {
-  margin: 0 8px 8px 0;
+  margin: 0 6px 0 0;
 }
 
 .lab-brand-mark {
@@ -1140,9 +1107,8 @@ main.catalog-page {
   z-index: 30;
   max-width: min(430px, calc(100vw - 16px));
   padding: 9px 36px 9px 12px;
-  border: 1px solid #40546b;
-  border-radius: 6px;
-  background: #182430;
+  border-radius: 4px;
+  background: var(--surface);
   color: var(--ink);
   box-shadow: 0 6px 20px #0006;
   font: 12px/1.5 var(--mono);
@@ -1170,13 +1136,14 @@ main.catalog-page {
   min-height: 26px;
   padding: 0;
   font-size: 18px;
+  background: transparent;
+  border-color: transparent;
 }
 
 .catalog-subcategory-row {
   align-items: center;
-  margin-top: 8px;
-  padding: 5px 0 5px 12px;
-  border-inline-start: 2px solid var(--border);
+  margin-top: 4px;
+  padding: 2px 0 2px 8px;
 }
 .catalog-subcategory-label {
   color: var(--muted);
@@ -1186,8 +1153,7 @@ main.catalog-page {
 
 .editor-references {
   flex: none;
-  padding: 10px 16px 12px;
-  border-top: 1px solid var(--border);
+  padding: 5px 9px 8px;
   font-size: 12px;
 }
 .editor-references h3 {
@@ -1217,46 +1183,8 @@ main.catalog-page {
   padding: 0 7px 8px;
 }
 
-.book-embedded-lab .lab-toolbar {
-  gap: 4px 8px;
-  padding: 3px 0;
-  margin-bottom: 4px;
-  background: var(--bg);
-  border: 0;
-  border-radius: 0;
-}
-
-.book-embedded-lab .execution-controls {
-  gap: 3px;
-  flex-wrap: wrap;
-}
-
 .book-embedded-lab .execution-controls button {
-  min-height: 28px;
   min-width: 0;
-  padding: 4px 8px;
-}
-
-.book-embedded-lab .execution-controls button:not(.primary),
-.book-embedded-lab .implementation-switch button,
-.book-embedded-lab .lab-help summary {
-  background: transparent;
-  border-color: transparent;
-}
-
-.book-embedded-lab .execution-controls button:not(.primary):hover:not(:disabled),
-.book-embedded-lab .implementation-switch button:hover,
-.book-embedded-lab .lab-help summary:hover {
-  background: var(--surface);
-}
-
-.book-embedded-lab .implementation-switch {
-  gap: 2px;
-}
-
-.book-embedded-lab .implementation-switch button[aria-pressed='true'] {
-  color: var(--accent);
-  background: #1d2a23;
 }
 
 .book-embedded-lab .session-status {
@@ -1284,87 +1212,12 @@ main.catalog-page {
 }
 
 .book-embedded-lab .lab-workspace {
-  gap: 6px;
   grid-template-rows: clamp(200px, 35dvh, 320px) minmax(130px, auto) minmax(135px, auto);
-}
-
-.book-embedded-lab .panel {
-  border: 0;
-  border-radius: 4px;
-}
-
-.book-embedded-lab .panel-heading {
-  min-height: 30px;
-  padding: 5px 9px;
-  background: transparent;
-  border: 0;
-}
-
-.book-embedded-lab .panel-index {
-  display: none;
-}
-
-.book-embedded-lab .panel-content,
-.book-embedded-lab .panel-placeholder {
-  padding: 5px 9px 9px;
-}
-
-.book-embedded-lab .panel-content:empty {
-  padding: 0;
-}
-
-.book-embedded-lab .log-panel .panel-placeholder {
-  top: 30px;
-}
-
-.book-embedded-lab #hg-right-b-b-data {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-  padding: 5px 9px 9px;
-}
-
-.book-embedded-lab .editor-content {
-  --editor-gutter: 32px;
-}
-
-.book-embedded-lab .line-numbers {
-  padding: 8px 7px 8px 0;
-  border-right: 0;
-}
-
-.book-embedded-lab :is(#codeArea, #editorSyntax, #codeHighlightPre) {
-  padding: 8px 10px;
-}
-
-.book-embedded-lab .editor-footer {
-  border-top: 0;
-  padding: 4px 9px;
 }
 
 @media (min-width: 701px) and (max-width: 1050px) {
   .book-embedded-lab .lab-workspace {
     grid-template-columns: minmax(0, 1.25fr) minmax(230px, 0.85fr);
     grid-template-rows: clamp(200px, 34dvh, 300px) 170px minmax(120px, auto) minmax(135px, auto);
-  }
-}
-
-@media (max-width: 700px) {
-  .book-embedded-lab .editor-panel {
-    height: clamp(280px, 55dvh, 390px);
-    min-height: 0;
-  }
-
-  .book-embedded-lab .visual-panel {
-    height: clamp(210px, 42dvh, 310px);
-    min-height: 0;
-  }
-
-  .book-embedded-lab :is(.log-panel, .console-panel) {
-    height: 155px;
-  }
-
-  .book-embedded-lab :is(.state-panel, .metrics-panel) {
-    min-height: 98px;
   }
 }
