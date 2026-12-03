@@ -1,8 +1,15 @@
 const root = document.documentElement;
 const colorButton = document.querySelector<HTMLButtonElement>('.theme-toggle');
 const choices = document.querySelectorAll<HTMLButtonElement>('[data-design-choice]');
-const isTechnical = () => root.dataset.design === 'technical';
-const colorKey = () => (isTechnical() ? 'cp-technical-theme' : 'cp-theme');
+const designs = ['minimal', 'technical', 'editorial'];
+const design = () => root.dataset.design || 'minimal';
+const colorKey = () => (design() === 'editorial' ? 'cp-theme' : `cp-${design()}-theme`);
+const defaultColor = () => (design() === 'editorial' ? 'light' : 'dark');
+const paper: Record<string, [string, string]> = {
+  minimal: ['#1c1b19', '#f6f3ec'],
+  technical: ['#0c1118', '#f2f5f8'],
+  editorial: ['#1c221e', '#f7f5ef'],
+};
 
 function updateControls() {
   choices.forEach((button) => {
@@ -15,10 +22,7 @@ function updateControls() {
   colorButton?.setAttribute('aria-pressed', String(dark));
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute(
-      'content',
-      isTechnical() ? (dark ? '#0c1118' : '#f2f5f8') : dark ? '#1c221e' : '#f7f5ef',
-    );
+    ?.setAttribute('content', (paper[design()] ?? paper.minimal)[dark ? 0 : 1]);
 }
 
 function restoreColor() {
@@ -26,20 +30,19 @@ function restoreColor() {
   try {
     saved = localStorage.getItem(colorKey());
   } catch {}
-  root.dataset.theme =
-    saved === 'dark' || saved === 'light' ? saved : isTechnical() ? 'dark' : 'light';
+  root.dataset.theme = saved === 'dark' || saved === 'light' ? saved : defaultColor();
 }
 
 choices.forEach((button) => {
   button.addEventListener('click', () => {
-    const design = button.dataset.designChoice;
-    if (design !== 'technical' && design !== 'editorial') return;
-    root.dataset.design = design;
+    const choice = button.dataset.designChoice;
+    if (!choice || !designs.includes(choice)) return;
+    root.dataset.design = choice;
     try {
-      sessionStorage.setItem('cp-design-preview', design);
+      sessionStorage.setItem('cp-design-preview', choice);
     } catch {}
     const url = new URL(location.href);
-    url.searchParams.set('design', design);
+    url.searchParams.set('design', choice);
     history.replaceState(null, '', url);
     restoreColor();
     updateControls();

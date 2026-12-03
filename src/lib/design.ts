@@ -1,1 +1,1 @@
-export const DEFAULT_DESIGN = 'technical';
+export const DEFAULT_DESIGN = 'minimal';

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/technical.css';
+import '../styles/minimal.css';
 import { DEFAULT_DESIGN } from '../lib/design';
 import { NAME, absolute, labels, type Lang } from '../lib/site';
 interface Props {
@@ -57,21 +58,27 @@ const feed = lang === 'es' ? '/feed-es.xml' : '/feed.xml';
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/atom+xml" title={`${NAME} (${lang})`} href={feed} />
-    <meta name="theme-color" content="#0c1118" />
+    <meta name="theme-color" content="#1c1b19" />
     <script is:inline>
       try {
         const requested = new URLSearchParams(location.search).get('design');
-        if (requested === 'technical' || requested === 'editorial')
-          sessionStorage.setItem('cp-design-preview', requested);
+        const designs = ['minimal', 'technical', 'editorial'];
+        if (designs.includes(requested)) sessionStorage.setItem('cp-design-preview', requested);
         const design = sessionStorage.getItem('cp-design-preview');
-        if (design === 'technical' || design === 'editorial') {
+        if (designs.includes(design)) {
           document.documentElement.dataset.designPreview = 'true';
           document.documentElement.dataset.design = design;
         }
-        const technical = document.documentElement.dataset.design === 'technical';
-        const color = localStorage.getItem(technical ? 'cp-technical-theme' : 'cp-theme');
+        const current = document.documentElement.dataset.design;
+        const color = localStorage.getItem(
+          current === 'editorial' ? 'cp-theme' : `cp-${current}-theme`,
+        );
         document.documentElement.dataset.theme =
-          color === 'light' || color === 'dark' ? color : technical ? 'dark' : 'light';
+          color === 'light' || color === 'dark'
+            ? color
+            : current === 'editorial'
+              ? 'light'
+              : 'dark';
       } catch {}
     </script>
     <slot name="head" />
@@ -105,7 +112,7 @@ const feed = lang === 'es' ? '/feed-es.xml' : '/feed.xml';
           </svg>
         </span>
         <span>
-          Components
+          Components{' '}
           <br />
           Programming
         </span>
@@ -185,7 +192,10 @@ const feed = lang === 'es' ? '/feed-es.xml' : '/feed.xml';
     >
       <span>{lang === 'es' ? 'Vista previa' : 'Design preview'}</span>
       <div role="group" aria-label={lang === 'es' ? 'Diseño' : 'Design'}>
-        <button type="button" data-design-choice="editorial" aria-pressed="true">
+        <button type="button" data-design-choice="minimal" aria-pressed="false">
+          {lang === 'es' ? 'Mínimo' : 'Minimal'}
+        </button>
+        <button type="button" data-design-choice="editorial" aria-pressed="false">
           Editorial
         </button>
         <button type="button" data-design-choice="technical" aria-pressed="false">

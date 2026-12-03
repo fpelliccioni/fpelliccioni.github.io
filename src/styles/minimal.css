@@ -1,0 +1,179 @@
+/* Minimal design: pencil on dark paper. Flat background, no grid, no dividers,
+   a text-only wordmark and one accent. Layout comes from global.css. */
+:root[data-design='minimal'],
+:root[data-design='minimal'][data-theme='dark'] {
+  --paper: #1c1b19;
+  --ink: #ece8df;
+  --muted: #a39e93;
+  --rule: #34322d;
+  --line: transparent;
+  --accent: #e3b655;
+  --accent-pale: #3a3323;
+  --surface: #252421;
+  --mono: 'JetBrains Mono Variable', 'SFMono-Regular', Consolas, monospace;
+  color-scheme: dark;
+}
+:root[data-design='minimal'][data-theme='light'] {
+  --paper: #f6f3ec;
+  --ink: #24221e;
+  --muted: #6d685e;
+  --rule: #dcd7ca;
+  --accent: #8a6410;
+  --accent-pale: #ece2c6;
+  --surface: #ece8de;
+  color-scheme: light;
+}
+
+/* Header: the name in type, nothing else. */
+:root[data-design='minimal'] .brand-mark,
+:root[data-design='minimal'] .technical-only,
+:root[data-design='minimal'] .technical-cursor,
+:root[data-design='minimal'] .hero-symbol,
+:root[data-design='minimal'] .diagram-rule {
+  display: none;
+}
+:root[data-design='minimal'] .site-header {
+  min-height: 96px;
+}
+:root[data-design='minimal'] .wordmark {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+:root[data-design='minimal'] .wordmark br {
+  display: none;
+}
+:root[data-design='minimal'] .utility-nav {
+  border-left: 0;
+}
+:root[data-design='minimal'] #main-nav {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+:root[data-design='minimal'] #main-nav a:hover,
+:root[data-design='minimal'] .language-switch:hover {
+  color: var(--ink);
+}
+:root[data-design='minimal'] .lab-nav > span {
+  display: none;
+}
+:root[data-design='minimal'] .utility-nav {
+  padding-left: 0;
+  color: var(--muted);
+}
+:root[data-design='minimal'] .language-switch {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Small labels: quiet sentence-weight text instead of tracked capitals. */
+:root[data-design='minimal'] .eyebrow,
+:root[data-design='minimal'] .category-label,
+:root[data-design='minimal'] .story-meta,
+:root[data-design='minimal'] .hero-note,
+:root[data-design='minimal'] .small-note,
+:root[data-design='minimal'] .photo-caption,
+:root[data-design='minimal'] .row-number,
+:root[data-design='minimal'] .diagram-label {
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+:root[data-design='minimal'] .eyebrow,
+:root[data-design='minimal'] .hero-note {
+  font-size: 12px;
+}
+:root[data-design='minimal'] .category-label {
+  color: var(--accent);
+}
+:root[data-design='minimal'] .eyebrow .status-dot {
+  display: none;
+}
+
+/* Hero: one voice, one colour. */
+:root[data-design='minimal'] .hero h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -1.5px;
+}
+:root[data-design='minimal'] .hero h1 > span {
+  font-style: normal;
+  color: inherit;
+}
+:root[data-design='minimal'] .text-link {
+  border-bottom: 0;
+  color: var(--accent);
+}
+
+/* Sections are separated by space, not rules. */
+:root[data-design='minimal'] .section-label,
+:root[data-design='minimal'] .lab-callout,
+:root[data-design='minimal'] .related {
+  border-top: 0;
+  border-bottom: 0;
+}
+:root[data-design='minimal'] .featured-story,
+:root[data-design='minimal'] .lab-callout {
+  background: var(--surface);
+  border-radius: 6px;
+}
+:root[data-design='minimal'] .featured-story {
+  padding: 40px;
+}
+:root[data-design='minimal'] .lab-callout {
+  padding-inline: 40px;
+}
+:root[data-design='minimal'] .lab-diagram > div:not(.diagram-rule) {
+  border: 0;
+  background: var(--paper);
+  border-radius: 4px;
+}
+:root[data-design='minimal'] .article-row:hover h3,
+:root[data-design='minimal'] .lab-callout a:hover,
+:root[data-design='minimal'] .read-link:hover {
+  color: var(--accent);
+}
+
+/* The few lines that carry meaning keep a faint rule. */
+:root[data-design='minimal'] .search,
+:root[data-design='minimal'] .prose hr {
+  border-color: var(--rule);
+}
+:root[data-design='minimal'] .prose th,
+:root[data-design='minimal'] .prose td {
+  border-color: var(--rule);
+}
+:root[data-design='minimal'] .prose pre {
+  border: 0;
+  background: var(--surface);
+  border-radius: 6px;
+}
+:root[data-design='minimal'] .comments-button {
+  border-color: var(--rule);
+  border-radius: 4px;
+}
+:root[data-design='minimal'] .reading-aside nav {
+  border-left: 0;
+  padding-left: 0;
+}
+:root[data-design='minimal'] .footer-bottom {
+  color: var(--muted);
+}
+:root[data-design='minimal'] .design-preview {
+  border-color: var(--rule);
+}
+@media (max-width: 700px) {
+  :root[data-design='minimal'] .featured-story {
+    padding: 22px;
+  }
+  :root[data-design='minimal'] .lab-callout {
+    padding-inline: 22px;
+  }
+  :root[data-design='minimal'] .wordmark {
+    font-size: 18px;
+  }
+}
