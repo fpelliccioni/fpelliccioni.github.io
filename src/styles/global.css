@@ -1161,8 +1161,12 @@ button {
     background: var(--paper);
     border-bottom: 1px solid var(--line);
     padding: 20px 25px;
-    gap: 20px;
+    gap: 14px 20px;
     justify-content: center;
+    flex-wrap: wrap;
+  }
+  .header-actions #main-nav a {
+    white-space: nowrap;
   }
   .has-js #main-nav {
     display: none;

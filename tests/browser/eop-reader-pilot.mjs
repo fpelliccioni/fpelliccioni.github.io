@@ -253,7 +253,10 @@ test('the blog home and lab link to the reader in their own language', async () 
     for (const [path, reader, label] of [
       ['/', '/eop/', 'Interactive Elements of Programming'],
       ['/inicio/', '/eop/es/', 'Elements of Programming interactivo'],
+      ['/', '/eop/', 'Interactive EoP'],
+      ['/inicio/', '/eop/es/', 'EoP interactivo'],
       ['/algorithms/', '/eop/', 'Interactive EoP'],
+      ['/algorithms-catalog/', '/eop/', 'Interactive EoP'],
       ['/algoritmos/', '/eop/es/', 'EoP interactivo'],
     ]) {
       await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
