@@ -4,6 +4,7 @@ import { firstExamplePage, firstPage, lastPage, officialPdf, pageLabel, sections
 interface Props { lang: 'es' | 'en' }
 const { lang } = Astro.props;
 const es = lang === 'es';
+const title = es ? 'EoP interactivo' : 'Interactive EoP';
 const labPath = es ? '/algoritmos/' : '/algorithms/';
 const alternatePath = es ? '/eop/' : '/eop/es/';
 const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + firstPage);
@@ -13,22 +14,22 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{es ? 'Elements of Programming interactivo' : 'Interactive Elements of Programming'}</title>
+    <title>{title}</title>
     <meta name="description" content={es ? 'Leé Elements of Programming y ejecutá los algoritmos disponibles paso a paso.' : 'Read Elements of Programming and step through the available algorithms.'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/css/algorithms/lab.css" />
   </head>
   <body>
-    <main id="eop-reader" data-lab-path={labPath}>
+    <main id="eop-reader" data-lab-path={labPath} data-reader-host="components-programming">
       <header class="reader-header">
         <div class="reader-brand">
-          <a class="reader-brand-link" href={es ? '/inicio/' : '/'} aria-label={es ? 'Inicio de Components Programming' : 'Components Programming home'}>
+          <a id="book-brand-link" class="reader-brand-link" href={es ? '/inicio/' : '/'} aria-label={es ? 'Inicio de Components Programming' : 'Components Programming home'}>
             <img src="/favicon.svg" width="28" height="28" alt="" />
           </a>
-          <h1 aria-label="Elements of Programming">
+          <h1>
             <button class="reader-title-button" type="button" aria-haspopup="dialog"
-              popovertarget="book-title-tip" title="Elements of Programming">
-              <span class="reader-desktop-label">Elements of Programming</span>
+              popovertarget="book-title-tip" aria-label={title} title="Elements of Programming">
+              <span class="reader-desktop-label">{title}</span>
               <span class="reader-mobile-label">EoP</span>
             </button>
           </h1>
@@ -43,8 +44,8 @@ const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + fir
             ? 'Elements of Programming (EoP), de Alexander Stepanov y Paul McJones, muestra cómo construir programas con algoritmos reutilizables y qué propiedades necesitan de los tipos y las operaciones para funcionar.'
             : 'Elements of Programming (EoP), by Alexander Stepanov and Paul McJones, shows how to build programs from reusable algorithms and what properties those algorithms require of types and operations.'}</p>
           <p>{es
-            ? 'En Components Programming podés leer el libro junto al laboratorio y, cuando hay un ejemplo disponible, editarlo y ejecutarlo paso a paso.'
-            : 'On Components Programming, you can read the book alongside the lab and edit and step through examples where available.'}</p>
+            ? 'Fernando Pelliccioni creó EoP interactivo y lo puso a disposición del sitio oficial de Elements of Programming. Podés leer el libro junto al laboratorio, editar los ejemplos y ejecutarlos paso a paso.'
+            : 'Fernando Pelliccioni created Interactive EoP and made it available for use on the official Elements of Programming website. You can read the book alongside the lab, edit examples, and step through the code.'}</p>
           <a href="https://elementsofprogramming.com/" target="_blank" rel="noopener">
             {es ? 'Sitio oficial del libro' : 'Official book website'} <span aria-hidden="true">↗</span>
           </a>
