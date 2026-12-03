@@ -125,7 +125,7 @@ test('the remaining C++ orbit examples run with their book dependencies', { time
       await run(page, name, results);
     }
 
-    await page.goto(new URL('/eop-interactivo/?page=27&snippet=orbit_structure&impl=cpp', base).href);
+    await page.goto(new URL('/eop/es/?page=27&snippet=orbit_structure&impl=cpp', base).href);
     const book = page.frameLocator('#book-lab');
     await book.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' }).check();
     await book.locator('#codeHighlightPre[aria-label="Código con dependencias"]').waitFor();
@@ -171,7 +171,7 @@ test('C++ terminating shares collision_point in both dependency views', { timeou
       await lab.locator('svg [data-copy-value="cycleTerminates"]').getByText('false', { exact: true }).waitFor();
     }
 
-    await page.goto(new URL('/eop-interactivo/?page=22&snippet=terminating&impl=cpp', base).href);
+    await page.goto(new URL('/eop/es/?page=22&snippet=terminating&impl=cpp', base).href);
     const bookLab = page.frameLocator('#book-lab');
     await bookLab.locator('#startButton:enabled').waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();
@@ -240,7 +240,7 @@ test('C++ collision_point debugs a terminal orbit and a cycle', { timeout: 12000
       return stops;
     }
 
-    await page.goto(new URL('/eop-interactivo/?page=21&snippet=collision_point&impl=cpp', base).href);
+    await page.goto(new URL('/eop/es/?page=21&snippet=collision_point&impl=cpp', base).href);
     const bookLab = page.frameLocator('#book-lab');
     await bookLab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const source = await bookLab.locator('#codeArea').inputValue();

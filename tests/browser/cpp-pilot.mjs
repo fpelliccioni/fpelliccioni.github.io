@@ -61,7 +61,7 @@ test('the standalone lab switches the same example between TypeScript and C++', 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await languages.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const citation = page.locator('.editor-references a').filter({ hasText: 'Elements of Programming' });
-    assert.equal(await citation.getAttribute('href'), '/interactive-eop/?page=94&snippet=find_if&impl=cpp&cpp=manual');
+    assert.equal(await citation.getAttribute('href'), '/eop/?page=94&snippet=find_if&impl=cpp&cpp=manual');
     const cpp = await editor.inputValue();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     assert.equal(await editor.evaluate(node => node === document.activeElement), true);
@@ -86,7 +86,7 @@ test('the EoP reader keeps its page and carries the C++ preference across exampl
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=94&snippet=find_if&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const lab = page.frameLocator('#book-lab');
     const languages = lab.getByRole('group', { name: 'Lenguaje de implementación' });
     await languages.getByRole('button', { name: 'C++', exact: true }).click();
@@ -303,7 +303,7 @@ test('a C++ quantifier opens in the book and validates the range without recheck
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     await lab.locator('#startButton:enabled').waitFor();
@@ -490,7 +490,7 @@ test('C++ counted searches report both results and respect the requested prefix'
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=99&snippet=all_n&impl=cpp&cpp=manual', base).href);
+    await page.goto(new URL('/eop/es/?page=99&snippet=all_n&impl=cpp&cpp=manual', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();
     const bookSource = await lab.locator('#codeArea').evaluate(editor => editor.value.slice(editor.selectionStart));

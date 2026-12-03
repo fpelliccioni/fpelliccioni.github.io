@@ -5,7 +5,7 @@ interface Props { lang: 'es' | 'en' }
 const { lang } = Astro.props;
 const es = lang === 'es';
 const labPath = es ? '/algoritmos/' : '/algorithms/';
-const alternatePath = es ? '/interactive-eop/' : '/eop-interactivo/';
+const alternatePath = es ? '/eop/' : '/eop/es/';
 const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => i + firstPage);
 ---
 <!doctype html>

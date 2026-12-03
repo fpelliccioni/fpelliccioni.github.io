@@ -27,7 +27,7 @@ test('imported EoP overloads step through both implementations in the reader', a
   try {
     const page = await browser.newPage();
     await page.goto(
-      new URL('/interactive-eop/?page=16&snippet=euclidean_norm&impl=cpp&cpp=manual', base).href,
+      new URL('/eop/?page=16&snippet=euclidean_norm&impl=cpp&cpp=manual', base).href,
     );
     const lab = page.frameLocator('#book-lab');
     const languages = lab.getByRole('group', { name: 'Implementation language' });
@@ -71,7 +71,7 @@ test('the standalone lab links both books and records backward iterator movement
     });
     assert.equal(
       await eop.getAttribute('href'),
-      '/interactive-eop/?page=73&snippet=largest_doubling&impl=cpp&cpp=manual',
+      '/eop/?page=73&snippet=largest_doubling&impl=cpp&cpp=manual',
     );
     assert.equal(await fm2gp.getAttribute('href'), 'https://www.fm2gp.com/code/ch04.h');
     await run(page);

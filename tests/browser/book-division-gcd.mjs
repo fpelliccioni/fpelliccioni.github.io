@@ -15,7 +15,7 @@ test('C++ Stein GCD runs from the interactive book', async () => {
       compilerRequests.push(route.request().url());
       return route.abort();
     });
-    await page.goto(new URL('/interactive-eop/?page=79&snippet=stein_gcd_nonnegative&impl=cpp', base).href);
+    await page.goto(new URL('/eop/?page=79&snippet=stein_gcd_nonnegative&impl=cpp', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.locator('#startButton:enabled').click();
     const step = lab.locator('#stepButton');

@@ -8,7 +8,7 @@ test('the book maps C++ drafts to printed pages and opens an editable empty run'
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto(new URL('/eop-interactivo/?page=134', base).href);
+    await page.goto(new URL('/eop/es/?page=134', base).href);
     const examples = page.locator('#book-examples');
     await examples.getByRole('button', { name: /find_last.*Borrador C/ }).waitFor();
     await page.getByRole('button', { name: 'Buscar algoritmo', exact: true }).click();
@@ -139,7 +139,7 @@ test('interactive EoP shows candidates by default and keeps partial generated ru
     const page = await browser.newPage();
     const fetched = new Set();
     page.on('request', (request) => fetched.add(new URL(request.url()).pathname));
-    await page.goto(new URL('/eop-interactivo/?page=105&snippet=lower_bound_n', base).href);
+    await page.goto(new URL('/eop/es/?page=105&snippet=lower_bound_n', base).href);
     const lab = page.frameLocator('#book-lab');
     const editor = lab.locator('#codeArea');
     await lab.locator('#startButton:enabled').waitFor();
@@ -154,14 +154,14 @@ test('interactive EoP shows candidates by default and keeps partial generated ru
     assert.match(await editor.inputValue(), /function lower_bound_n/);
 
     await page.goto(
-      new URL('/eop-interactivo/?page=100&snippet=find_adjacent_mismatch', base).href,
+      new URL('/eop/es/?page=100&snippet=find_adjacent_mismatch', base).href,
     );
     await lab.locator('#startButton:enabled').waitFor();
     const partial = await editor.inputValue();
     assert.match(partial, /TODO: adapt from TypeScript/);
     assert.match(partial, /static_assert\(false, .*still needs adaptation/);
 
-    await page.goto(new URL('/eop-interactivo/?page=16&snippet=euclidean_norm_3', base).href);
+    await page.goto(new URL('/eop/es/?page=16&snippet=euclidean_norm_3', base).href);
     await lab.locator('#startButton:enabled').waitFor();
     assert.match(await editor.inputValue(), /euclidean_norm\(2, 3, 6\)/);
     assert(fetched.has('/assets/books/eop-drafts/euclidean_norm_3__run.cpp'));

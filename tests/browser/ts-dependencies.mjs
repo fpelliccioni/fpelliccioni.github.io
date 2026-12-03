@@ -8,7 +8,7 @@ test('TypeScript steps into catalogue dependencies without changing execution', 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=ts', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=ts', base).href);
     const lab = page.frameLocator('#book-lab');
     const code = lab.locator('#codeHighlight');
     const start = lab.locator('#startButton:enabled');
