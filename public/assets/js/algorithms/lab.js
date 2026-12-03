@@ -133,7 +133,7 @@ var repo = LabLibrary.repo;
       var url = '';
       if (reference.startsWith('Elements of Programming,')) {
         var page = /\bpp?\. (\d+)/.exec(reference);
-        url = es ? '/eop-interactivo/' : '/interactive-eop/';
+        url = es ? '/eop/es/' : '/eop/';
         var query = new URLSearchParams();
         if (page) query.set('page', page[1]);
         if (directDraft) {

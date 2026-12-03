@@ -104,7 +104,7 @@ test('the EoP example button returns from an example opened through a tooltip', 
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     page.setDefaultTimeout(10000);
-    await page.goto(new URL('/interactive-eop/?page=200&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/?page=200&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const lab = page.frameLocator('#book-lab');
     const editor = lab.locator('#codeArea');
     const current = lab.locator('#currentAlgorithm');

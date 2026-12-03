@@ -8,7 +8,7 @@ test('mobile EoP keeps C++ syntax colors while stepping', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=cpp', base).href);
     await page.getByRole('button', { name: 'Ver código' }).tap();
     const lab = page.frameLocator('#book-lab');
     const editor = lab.locator('#editorSyntax');

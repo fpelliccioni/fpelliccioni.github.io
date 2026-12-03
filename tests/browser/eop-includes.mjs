@@ -8,7 +8,7 @@ test('the included algorithm is stepped over by default and recorded in both vie
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all', base).href);
     const lab = page.frameLocator('#book-lab');
     const editor = lab.locator('#codeArea');
     const checkbox = lab.getByRole('checkbox', { name: 'Mostrar y depurar dependencias' });

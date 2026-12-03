@@ -18,6 +18,30 @@ async function jumpToChapter(page, start) {
   await page.locator('#book-chapters').waitFor({ state: 'hidden' });
 }
 
+test('legacy EoP links preserve the page, example, language, and fragment', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    const suffix = '?page=95&snippet=find_if&impl=ts#book-page';
+    for (const [legacy, current, lang] of [
+      ['/interactive-eop/', '/eop/', 'en'],
+      ['/eop-interactivo/', '/eop/es/', 'es'],
+    ]) {
+      await page.goto(new URL(legacy + suffix, base).href, { waitUntil: 'commit' });
+      await page.waitForURL(url => url.pathname === current);
+      await page.waitForFunction(() => document.querySelector('#book-page')?.value === '95');
+      const url = new URL(page.url());
+      assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      assert.equal(url.searchParams.get('page'), '95');
+      assert.equal(url.searchParams.get('snippet'), 'find_if');
+      assert.equal(url.searchParams.get('impl'), 'ts');
+      assert.equal(url.hash, '#book-page');
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('the chapter 2 reader links printed pages to runnable examples', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -33,7 +57,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
         });
       });
     }
-    await page.goto(new URL('/eop-interactivo/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const views = page.getByRole('group', { name: 'Vista del lector' });
     assert.deepEqual(await views.getByRole('button').allTextContents(), ['PDF', 'Partida', 'Lab']);
     assert.equal(await views.getByRole('button', { pressed: true }).innerText(), 'Partida');
@@ -204,7 +228,7 @@ test('the chapter 2 reader links printed pages to runnable examples', async () =
     await lab.locator('#startButton:enabled').waitFor();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(new URL('/interactive-eop/?page=26&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/?page=26&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.getByRole('group', { name: 'Algorithms on this page' }).count(), 0);
     await page.getByRole('button', { name: 'View code' }).click();
     await page.getByRole('button', { name: 'Show all algorithms on this page' }).click();
@@ -227,10 +251,10 @@ test('the blog home and lab link to the reader in their own language', async () 
   try {
     const page = await browser.newPage();
     for (const [path, reader, label] of [
-      ['/', '/interactive-eop/', 'Interactive Elements of Programming'],
-      ['/inicio/', '/eop-interactivo/', 'Elements of Programming interactivo'],
-      ['/algorithms/', '/interactive-eop/', 'Interactive EoP'],
-      ['/algoritmos/', '/eop-interactivo/', 'EoP interactivo'],
+      ['/', '/eop/', 'Interactive Elements of Programming'],
+      ['/inicio/', '/eop/es/', 'Elements of Programming interactivo'],
+      ['/algorithms/', '/eop/', 'Interactive EoP'],
+      ['/algoritmos/', '/eop/es/', 'EoP interactivo'],
     ]) {
       await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
       const link = page.locator(`a[href="${reader}"]`).filter({ hasText: label });
@@ -245,7 +269,7 @@ test('the reader navigates all twelve chapters and the complete PDF', async () =
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-    await page.goto(new URL('/interactive-eop/?page=95&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/?page=95&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const chapters = page.getByRole('dialog', { name: 'Chapters and sections' });
     const picker = page.locator('#book-page');
     const pdf = page.locator('.book-pdf-page[aria-current=page] iframe');
@@ -301,7 +325,7 @@ test('the navigator finds algorithms by name and selects them on their page', as
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(new URL('/eop-interactivo/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     page.setDefaultTimeout(5000);
     const open = page.getByRole('button', { name: 'Buscar algoritmo', exact: true });
     const dialog = page.getByRole('dialog', { name: 'Catálogo de algoritmos' });
@@ -376,8 +400,8 @@ test('the book catalog filters projects and exercises alongside the search query
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     for (const [path, open, searchLabel, all, projects, exercises, chapterLabel] of [
-      ['/eop-interactivo/', 'Buscar algoritmo', 'Buscar por nombre', 'Todos', 'Proyectos', 'Ejercicios', 'Cap.'],
-      ['/interactive-eop/', 'Find algorithm', 'Search by name', 'All', 'Projects', 'Exercises', 'Ch.'],
+      ['/eop/es/', 'Buscar algoritmo', 'Buscar por nombre', 'Todos', 'Proyectos', 'Ejercicios', 'Cap.'],
+      ['/eop/', 'Find algorithm', 'Search by name', 'All', 'Projects', 'Exercises', 'Ch.'],
     ]) {
       await page.goto(new URL(path + '?cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: open, exact: true }).click();
@@ -435,7 +459,7 @@ test('lab controls keep split view and empty toolbar space expands the lab', asy
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1000 } });
-    await page.goto(new URL('/interactive-eop/?page=95&snippet=all&impl=cpp', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/?page=95&snippet=all&impl=cpp', base).href, { waitUntil: 'domcontentloaded' });
     const layout = page.locator('.reader-layout');
     const lab = page.frameLocator('#book-lab');
     const start = lab.locator('#startButton:enabled');
@@ -500,7 +524,7 @@ test('page navigation selects the first entry and pointer selections use only th
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=44&impl=ts', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=44&impl=ts', base).href, { waitUntil: 'domcontentloaded' });
     const entries = page.locator('#book-examples [data-entry]');
     const selected = page.locator('#book-examples [aria-pressed="true"]');
     const picker = page.locator('#book-page');
@@ -535,7 +559,7 @@ test('algorithm arrows visit listings, exercises and projects in page order', as
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
-    await page.goto(new URL('/eop-interactivo/?page=16&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=16&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const previous = page.getByRole('button', { name: 'Algoritmo anterior' });
     const next = page.getByRole('button', { name: 'Algoritmo siguiente' });
     const picker = page.locator('#book-page');
@@ -601,8 +625,8 @@ test('lab references link to the corresponding edition and printed page', async 
   try {
     const page = await browser.newPage();
     for (const [path, expected] of [
-      ['/algorithms/?snippet=for_each', '/interactive-eop/?page=94'],
-      ['/algoritmos/?snippet=lower_bound_n', '/eop-interactivo/?page=105'],
+      ['/algorithms/?snippet=for_each', '/eop/?page=94'],
+      ['/algoritmos/?snippet=lower_bound_n', '/eop/es/?page=105'],
       ['/algorithms/?snippet=polynomial_value', 'https://www.fm2gp.com/code/ch08.h'],
     ]) {
       await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
@@ -622,7 +646,7 @@ test('split view keeps both headers on one row and opens overflowing algorithms'
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/interactive-eop/?page=200&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/?page=200&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const examples = page.locator('#book-examples');
     await examples.getByRole('button', { name: 'merge_n_with_buffer' }).waitFor();
     const pdfToolbar = page.locator('.book-toolbar');
@@ -659,7 +683,7 @@ test('PDF text search finds phrases across the book and jumps to the printed pag
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(new URL('/eop-interactivo/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     const open = page.getByRole('button', { name: 'Buscar en el PDF', exact: true });
     await open.click();
     const dialog = page.getByRole('dialog', { name: 'Buscar en el PDF' });
@@ -695,7 +719,7 @@ test('the mobile reader renders the current PDF page and advances it with the ar
       hasTouch: true,
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     });
-    await page.goto(new URL('/eop-interactivo/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#book-pdf-stage iframe').count(), 0);
     const sheet = page.locator('.book-pdf-page[aria-current=page]');
     const canvas = sheet.locator('canvas[data-rendered="true"]');
@@ -731,7 +755,7 @@ test('mobile switching shows one full-width panel and preserves the PDF and the 
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&impl=ts&cpp=manual', base).href);
+    await page.goto(new URL('/eop/es/?page=94&snippet=find_if&impl=ts&cpp=manual', base).href);
     const book = page.locator('#book-panel');
     const analyzer = page.locator('#lab-panel');
     const pdfStage = page.locator('#book-pdf-stage');
@@ -788,7 +812,7 @@ test('the mobile page selector shows one line and opens the complete list when n
   const browser = process.env.EOP_MOBILE_WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=ts&cpp=manual', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=ts&cpp=manual', base).href);
     await page.getByRole('button', { name: 'Ver código' }).tap();
     const row = page.locator('#book-examples');
     const more = row.getByRole('button', { name: 'Ver todos los algoritmos de la página' });
@@ -843,8 +867,8 @@ test('the reader header stays compact on desktop and mobile', async () => {
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
     for (const [path, language, short] of [
-      ['/interactive-eop/', 'Español', 'ES'],
-      ['/eop-interactivo/', 'English', 'EN'],
+      ['/eop/', 'Español', 'ES'],
+      ['/eop/es/', 'English', 'EN'],
     ]) {
       await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
       const header = page.locator('.reader-header');
@@ -869,7 +893,7 @@ test('the reader header stays compact on desktop and mobile', async () => {
 
     for (const width of [831, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(new URL('/eop-interactivo/', base).href, { waitUntil: 'domcontentloaded' });
+      await page.goto(new URL('/eop/es/', base).href, { waitUntil: 'domcontentloaded' });
       const header = page.locator('.reader-header');
       await header.getByRole('heading', { name: 'Elements of Programming' }).waitFor();
       assert.equal(await header.getByRole('link', { name: 'Inicio de Components Programming' }).getAttribute('href'), '/inicio/');

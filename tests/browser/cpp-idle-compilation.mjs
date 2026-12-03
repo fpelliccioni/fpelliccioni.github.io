@@ -87,7 +87,7 @@ test('the book compiles after scrolling settles, even with only the PDF visible'
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await observeCppWork(page);
-    await page.goto(new URL('/eop-interactivo/?page=94&snippet=find_if&impl=cpp&compile=browser', base).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(new URL('/eop/es/?page=94&snippet=find_if&impl=cpp&compile=browser', base).href, { waitUntil: 'domcontentloaded' });
     const lab = page.frameLocator('#book-lab');
     const nextPage = page.getByRole('button', { name: 'Página siguiente' });
     const picker = page.locator('#book-page');
@@ -139,7 +139,7 @@ test('the book starts the original all example on a fresh mobile session without
       compilerRequests.push(route.request().url());
       return route.abort();
     });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=cpp', base).href);
     await page.getByRole('button', { name: 'Ver código' }).tap();
     const lab = page.frameLocator('#book-lab');
     const start = lab.locator('#startButton:enabled');
@@ -178,7 +178,7 @@ test('the normal C++ selector publishes all_n with both counted-search dependenc
       compilerRequests.push(route.request().url());
       return route.abort();
     });
-    await page.goto(new URL('/eop-interactivo/?page=99&snippet=all_n&impl=ts', base).href);
+    await page.goto(new URL('/eop/es/?page=99&snippet=all_n&impl=ts', base).href);
     const lab = page.frameLocator('#book-lab');
     await lab.getByRole('button', { name: 'C++', exact: true }).click();
     await lab.getByRole('button', { name: 'C++', pressed: true }).waitFor();

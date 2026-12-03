@@ -53,7 +53,7 @@ test('the reader and lab share compact dialogs with accessible close buttons', a
       await dialog.waitFor({ state: 'hidden' });
     }
 
-    await page.goto(new URL('/interactive-eop/?page=26', base).href);
+    await page.goto(new URL('/eop/?page=26', base).href);
     for (const [control, dialog] of [
       ['#book-open-chapters', '#book-chapters'],
       ['#book-open-text-search', '#book-text-search'],
@@ -79,7 +79,7 @@ test('the mobile EoP editor indicates focus in the footer instead of outlining t
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all&impl=cpp&cpp=manual', base).href);
     await page.getByRole('button', { name: 'Ver código' }).tap();
     const lab = page.frameLocator('#book-lab');
     const editor = lab.locator('#codeArea');
@@ -115,9 +115,9 @@ test('touching a language button does not focus a text field in the mobile lab',
         if (target.matches('input, textarea')) window.focusedFields.push(target.id);
       });
     });
-    for (const path of ['/algoritmos/?snippet=all', '/eop-interactivo/?page=95&snippet=all']) {
+    for (const path of ['/algoritmos/?snippet=all', '/eop/es/?page=95&snippet=all']) {
       await page.goto(new URL(path, base).href);
-      const embedded = path.startsWith('/eop-interactivo/');
+      const embedded = path.startsWith('/eop/es/');
       if (embedded) await page.getByRole('button', { name: 'Ver código' }).tap();
       const lab = embedded ? page.frameLocator('#book-lab') : page;
       const editor = lab.locator('#codeArea');
@@ -152,7 +152,7 @@ test('the mobile algorithm catalog leaves the search field unfocused until tappe
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     for (const [path, openSelector, searchLabel] of [
       ['/algoritmos/?snippet=all', '#exampleSelect', 'Buscar por nombre o categoría'],
-      ['/eop-interactivo/', '#book-open-algorithms', 'Buscar por nombre'],
+      ['/eop/es/', '#book-open-algorithms', 'Buscar por nombre'],
     ]) {
       await page.goto(new URL(path, base).href);
       await page.locator(openSelector).tap();
@@ -178,8 +178,8 @@ test('the mobile book embeds the compact lab while its initialization script is 
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     for (const [path, showCode, showAlgorithms] of [
-      ['/eop-interactivo/', 'Ver código', 'Ver todos los algoritmos de la página'],
-      ['/interactive-eop/', 'View code', 'Show all algorithms on this page'],
+      ['/eop/es/', 'Ver código', 'Ver todos los algoritmos de la página'],
+      ['/eop/', 'View code', 'Show all algorithms on this page'],
     ]) {
       let resume;
       const loading = new Promise(resolve => { resume = resolve; });
@@ -215,7 +215,7 @@ test('the embedded lab uses compact spacing and keeps the main controls and pane
     const page = await browser.newPage();
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(new URL('/interactive-eop/?page=21&snippet=collision_point&impl=cpp', base).href);
+      await page.goto(new URL('/eop/?page=21&snippet=collision_point&impl=cpp', base).href);
       if (width < 700) await page.getByRole('button', { name: 'View code' }).click();
       const lab = page.frameLocator('#book-lab');
       const toolbar = lab.locator('.lab-toolbar');

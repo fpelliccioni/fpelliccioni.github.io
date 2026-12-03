@@ -88,7 +88,7 @@ test('the operation log fits in the desktop book split view', async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-    await page.goto(new URL('/eop-interactivo/?page=95&snippet=all', base).href);
+    await page.goto(new URL('/eop/es/?page=95&snippet=all', base).href);
     const frame = page.locator('#book-lab');
     const lab = frame.contentFrame();
     await lab.locator('#startButton:enabled').waitFor();

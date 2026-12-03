@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 // Keep legacy asset URLs available, but give the evolving lab immutable URLs.
 const root = path.resolve('dist');
 const versioned = new Map();
-const readerRoutes = ['interactive-eop', 'eop-interactivo'];
+const readerRoutes = ['eop', 'eop/es'];
 const routes = ['algorithms', 'algoritmos', 'algorithms-catalog', ...readerRoutes];
 for (const route of routes) {
   const file = path.join(root, route, 'index.html');

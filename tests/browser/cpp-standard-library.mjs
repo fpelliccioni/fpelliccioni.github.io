@@ -110,7 +110,7 @@ test('C++ quotient and remainder run with braced returns and a using alias', asy
       [79, 'quotient_remainder_nonnegative'],
       [80, 'quotient_remainder_nonnegative_iterative'],
     ]) {
-      await page.goto(new URL(`/interactive-eop/?page=${bookPage}&snippet=${snippet}&impl=cpp`, base).href);
+      await page.goto(new URL(`/eop/?page=${bookPage}&snippet=${snippet}&impl=cpp`, base).href);
       const lab = page.frameLocator('#book-lab');
       const start = lab.locator('#startButton:enabled');
       const step = lab.locator('#stepButton');
