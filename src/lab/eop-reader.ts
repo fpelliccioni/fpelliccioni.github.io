@@ -11,6 +11,25 @@ const mobileLayout = matchMedia('(max-width: 830px), (max-width: 1024px) and (ho
 const bookPanel = layout.querySelector<HTMLElement>('.book')!;
 const labPanel = layout.querySelector<HTMLElement>('.analyzer')!;
 const es = document.documentElement.lang === 'es';
+
+if (window.parent !== window) {
+  function identifyOfficialHost(event: MessageEvent) {
+    if (event.source !== window.parent || event.data !== 'interactive-eop:official-host') return;
+    if (event.origin !== 'https://elementsofprogramming.com' &&
+        event.origin !== 'https://www.elementsofprogramming.com') return;
+
+    reader.dataset.readerHost = 'elements-of-programming';
+    const brandLink = byId<HTMLAnchorElement>('book-brand-link');
+    brandLink.href = new URL('/', event.origin).href;
+    brandLink.target = '_top';
+    brandLink.setAttribute('aria-label', es ? 'Sitio oficial del libro' : 'Official book website');
+    window.removeEventListener('message', identifyOfficialHost);
+  }
+
+  window.addEventListener('message', identifyOfficialHost);
+  // This request carries no reader data. Only a verified parent can select the official context.
+  window.parent.postMessage('interactive-eop:identify-host', '*');
+}
 const pageInput = byId<HTMLInputElement>('book-page');
 const chapterDialog = byId<HTMLDialogElement>('book-chapters');
 const algorithmDialog = byId<HTMLDialogElement>('book-algorithms');

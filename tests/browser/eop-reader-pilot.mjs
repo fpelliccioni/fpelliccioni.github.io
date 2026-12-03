@@ -876,8 +876,9 @@ test('the reader header stays compact on desktop and mobile', async () => {
       await page.goto(new URL(path, base).href, { waitUntil: 'domcontentloaded' });
       const header = page.locator('.reader-header');
       const toolbar = page.locator('.book-toolbar');
-      const title = header.getByRole('button', { name: 'EoP', exact: true });
+      const title = header.getByRole('button', { name: short === 'ES' ? 'Interactive EoP' : 'EoP interactivo', exact: true });
       assert.equal(await title.getAttribute('title'), 'Elements of Programming');
+      assert.equal((await title.innerText()).trim(), 'EoP');
       assert.equal((await header.getByRole('link', { name: language }).innerText()).trim(), short);
       assert.equal(await header.locator('#book-toggle-view').innerText(), short === 'ES' ? 'View code' : 'Ver código');
       assert.ok((await header.boundingBox()).height <= 42);
@@ -888,6 +889,7 @@ test('the reader header stays compact on desktop and mobile', async () => {
       const about = page.getByRole('dialog', { name: /About Interactive EoP|Acerca de EoP interactivo/ });
       await about.waitFor();
       assert.match(await about.innerText(), /Alexander Stepanov.*Paul McJones/);
+      assert.match(await about.innerText(), /Fernando Pelliccioni/);
       assert.equal(await about.getByRole('link').getAttribute('href'), 'https://elementsofprogramming.com/');
       assert.ok((await about.boundingBox()).width <= 304);
       await page.keyboard.press('Escape');
@@ -898,7 +900,7 @@ test('the reader header stays compact on desktop and mobile', async () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(new URL('/eop/es/', base).href, { waitUntil: 'domcontentloaded' });
       const header = page.locator('.reader-header');
-      await header.getByRole('heading', { name: 'Elements of Programming' }).waitFor();
+      await header.getByRole('heading', { name: 'EoP interactivo' }).waitFor();
       assert.equal(await header.getByRole('link', { name: 'Inicio de Components Programming' }).getAttribute('href'), '/inicio/');
       assert.equal(await header.getByRole('link', { name: 'English' }).innerText(), 'EN');
       assert.ok(await header.getByRole('group', { name: 'Vista del lector' }).isVisible());
@@ -906,11 +908,54 @@ test('the reader header stays compact on desktop and mobile', async () => {
       assert.ok((await header.boundingBox()).height <= 54);
       assert.ok((await page.locator('.reader-layout').boundingBox()).y <= 66);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await header.getByRole('button', { name: 'Elements of Programming', exact: true }).click();
+      await header.getByRole('button', { name: 'EoP interactivo', exact: true }).click();
       const about = page.getByRole('dialog', { name: 'Acerca de EoP interactivo' });
       await about.getByRole('link', { name: 'Sitio oficial del libro' }).waitFor();
       await about.getByRole('button', { name: 'Cerrar', exact: true }).click();
       await about.waitFor({ state: 'hidden' });
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the official embed uses the book homepage and detects the host after switching languages', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const markup = await readFile(new URL('../../docs/eop-embed/index.html', import.meta.url), 'utf8');
+    const readerOrigin = 'https://componentsprogramming.com';
+    if (new URL(base).origin !== readerOrigin) {
+      await page.route(readerOrigin + '/**', async route => {
+        const { pathname, search } = new URL(route.request().url());
+        const response = await page.request.get(new URL(pathname + search, base).href);
+        await route.fulfill({ response });
+      });
+    }
+    await page.addInitScript(() => {
+      window.addEventListener('message', event => {
+        if (event.source === window.parent && event.data === 'interactive-eop:official-host') {
+          document.documentElement.dataset.embedHostReply = event.origin;
+        }
+      });
+    });
+    for (const host of ['https://elementsofprogramming.com', 'https://www.elementsofprogramming.com', 'https://example.com']) {
+      const url = host + '/eop-embed-test/';
+      await page.route(url, route => route.fulfill({ contentType: 'text/html', body: markup }));
+      await page.goto(url);
+      assert.equal(await page.locator('footer').count(), 0);
+      const frame = page.frameLocator('iframe');
+      await frame.locator('html[data-embed-host-reply]').waitFor();
+      const official = host !== 'https://example.com';
+      await frame.locator('#eop-reader[data-reader-host="' + (official ? 'elements-of-programming' : 'components-programming') + '"]').waitFor();
+      const logo = frame.locator('#book-brand-link');
+      assert.equal(await logo.getAttribute('href'), official ? host + '/' : '/');
+
+      if (official) {
+        await frame.getByRole('link', { name: 'Español' }).click();
+        await frame.locator('html[lang="es"] #eop-reader[data-reader-host="elements-of-programming"]').waitFor();
+        assert.equal(await logo.getAttribute('href'), host + '/');
+      }
     }
   } finally {
     await browser.close();
