@@ -16,38 +16,41 @@
     "c++",
     "generic programming"
   ],
-  "description": "Interactive EoP puts Elements of Programming next to a lab where every algorithm on the page runs step by step, with its sequences, iterators and operation counts."
+  "description": "Interactive EoP puts the Elements of Programming PDF next to a lab where you can step through algorithms and watch their sequences, iterators, and operation counts.",
+  "cover": {
+    "src": "/images/interactive-eop.webp",
+    "alt": "A sequence and two iterators drawn in pencil reappear as green cells on a dark screen."
+  }
 }
 ---
 
-I have always loved algorithms, and I think *Elements of Programming*, by Alexander Stepanov and Paul McJones, is a spectacular book. It is also a demanding one: to really understand each algorithm you have to run it by hand, with pencil and paper.
+I’ve always loved algorithms, and *Elements of Programming*, by Alexander Stepanov and Paul McJones, is one of my favorite books. When I read it on the train or bus, I used to draw the sequences on paper, updating the values and moving the iterators as I worked through the code. That helped me see what happened between one line and the next, especially with the more complex algorithms.
 
-Today I'm publishing a tool that makes the book easier to follow: **[Interactive EoP](/eop/)**. It is the book, page by page, with a lab next to it where every algorithm runs step by step.
+**Interactive EoP** brings that way of reading to the browser. You can follow the book page by page and run the available examples in a lab alongside it.
+
+<figure>
+<img src="/images/interactive-eop.webp" alt="A sequence and two iterators drawn in pencil reappear as green cells on a dark screen." width="1672" height="941">
+</figure>
 
 ## How it works
 
-The screen is split in two. On the left is the PDF of the book. On the right are the algorithms from the page you are reading, ready to run. Turn the page and the lab follows you.
+On a large screen, the book’s PDF is on the left and the algorithms from the current page appear on the right. Turn the page and the lab follows you. On a phone, you can switch between the book and the code.
 
-When you start an algorithm, the code advances one statement at a time, and at each step you see:
-
-- **The sequence and the iterators**, drawn on screen and moving whenever the code moves them.
-- **The operation log**: every comparison, every read, every call to the predicate.
-- **The counters**: predicate applications, comparisons, swaps, assignments. These are the same numbers the book states in its lemmas, so you can read a lemma and check it right there.
+When you step through an algorithm, you can see how the sequence changes and where each iterator points. The log shows operations such as reads, comparisons, and predicate calls. The counters let you compare runs with different inputs and explore the properties described in the book.
 
 ## What else is in it
 
-- **C++ compiled in the browser.** The code is compiled and run on your machine, with nothing to install. It is the book's C++ adapted to today's language, with concepts and contracts. Every algorithm is also available in TypeScript.
-- **Editable code.** You can change the input data, or solve the book's exercises and projects right in the lab.
-- **The full catalog.** All 385 entries from the book, covering algorithms, exercises, and projects, with search. Pick one and the book opens at its page.
-- **In English and Spanish.**
+- **C++ compiled in the browser.** The C++ examples are compiled and run on your machine, with nothing to install. The adaptations use concepts and contracts where appropriate. There are also TypeScript examples.
+- **Editable code.** Change the input or use the lab to try your own solutions to the book’s exercises and projects.
+- **A searchable catalog.** It contains 385 entries across algorithms, exercises, and projects. Pick one to open the book at its page. The catalog also marks pending entries.
+- **An interface in English and Spanish.**
 
 ## Try it
 
-- In English: **[componentsprogramming.com/eop](/eop/)**
-- In Spanish: **[componentsprogramming.com/eop/es](/eop/es/)**
+**[Site](/eop/)**
 
-A good place to start: open page 191, start `partition_bidirectional`, and watch the two iterators close in on each other.
+A good place to start is `partition_bidirectional` on page 191. Choose TypeScript and step through the example to see the two iterators move toward each other as the algorithm separates odd and even numbers. Then try grouping the odd numbers at the start of the input and compare how many swaps it makes.
 
-If you like it, share it: send it to someone who is reading the book, or to someone who never dared to start it. And if you have comments or run into something odd, write to me through the blog's [contact](/contact/) page.
+If you like it, share it with someone who’s reading the book. If you have comments or run into something odd, get in touch through the blog’s [contact page](/contact/).
 
 *Elements of Programming* is by Alexander Stepanov and Paul McJones, who have offered the PDF for free at [elementsofprogramming.com](https://elementsofprogramming.com/) since 2019.
