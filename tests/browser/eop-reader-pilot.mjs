@@ -722,10 +722,16 @@ test('the mobile reader renders the current PDF page and advances it with the ar
       hasTouch: true,
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     });
+    const origin = new URL(base);
+    const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname);
+    const expectedPdf = localPreview ? new URL('/__eop-dev.pdf', base).href : officialPdf;
+    const download = page.waitForResponse(response => response.url() === expectedPdf && response.ok());
     await page.goto(new URL('/eop/es/?page=21&impl=ts&cpp=manual', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#book-pdf-stage iframe').count(), 0);
     const sheet = page.locator('.book-pdf-page[aria-current=page]');
     const canvas = sheet.locator('canvas[data-rendered="true"]');
+    const fetchedPdf = await download;
+    assert.match((await fetchedPdf.allHeaders())['content-type'], /^application\/pdf/);
     await canvas.waitFor();
     assert.equal(await sheet.getAttribute('data-page'), '21');
     assert.ok((await canvas.boundingBox()).width > (await sheet.boundingBox()).width * 1.14);
