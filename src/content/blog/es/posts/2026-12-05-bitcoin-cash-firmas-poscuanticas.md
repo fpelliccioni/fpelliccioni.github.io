@@ -9,13 +9,21 @@
   "comments": true,
   "tags": ["bitcoin cash", "script", "criptografía poscuántica", "knuth"],
   "translationKey": "bitcoin-cash-post-quantum-signatures",
-  "description": "En el bloque 980.254, los nodos de Bitcoin Cash verificaron una firma poscuántica sin cambiar una sola regla. Qué hace el contrato de pat, por qué solo depende de SHA-256 y qué estamos haciendo en Knuth."
+  "description": "En el bloque 980.254, los nodos de Bitcoin Cash verificaron una firma poscuántica sin cambiar una sola regla. Qué hace el contrato de pat, por qué solo depende de SHA-256 y qué estamos haciendo en Knuth.",
+  "cover": {
+    "src": "/images/bitcoin-cash-post-quantum.webp",
+    "alt": "Un árbol de fibras ópticas verdes converge en una raíz luminosa frente a un gráfico de mercado desenfocado."
+  }
 }
 ---
 
 El 4 de diciembre, en el [bloque 980.254](https://explorer.pat.mn/block/0000000000000000014c0be370f2c0421cca10d7b35c382d5be126700746fb57), los nodos de Bitcoin Cash aceptaron [un gasto](https://explorer.pat.mn/tx/a6991db9220eeb1c5aabd037c607d2e7973efe67a995298bd1d0b3783f023ce5) autorizado por una firma poscuántica. No hubo que cambiar ninguna regla: el gasto se validó con las que ya estaban activas. La firma la verificó un contrato escrito en Bitcoin Script.
 
 Esa misma semana, Bitcoin-BTC pasó de unos USD 59.500 a tocar los USD 40.700. Quiero contar las dos cosas juntas, porque la primera explica por qué la segunda no me quita el sueño.
+
+<figure>
+<img src="/images/bitcoin-cash-post-quantum.webp" alt="Un árbol de fibras ópticas verdes converge en una raíz luminosa frente a un gráfico de mercado desenfocado." width="1672" height="941">
+</figure>
 
 ## La semana del susto
 
