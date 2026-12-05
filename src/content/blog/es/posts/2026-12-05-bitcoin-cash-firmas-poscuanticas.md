@@ -11,8 +11,8 @@
   "translationKey": "bitcoin-cash-post-quantum-signatures",
   "description": "En el bloque 980.254, los nodos de Bitcoin Cash verificaron una firma poscuántica sin cambiar una sola regla. Qué hace el contrato de pat, por qué solo depende de SHA-256 y qué estamos haciendo en Knuth.",
   "cover": {
-    "src": "/images/bitcoin-cash-post-quantum.webp",
-    "alt": "Un árbol de fibras ópticas verdes converge en una raíz luminosa frente a un gráfico de mercado desenfocado."
+    "src": "/images/bitcoin-cash-post-quantum-breakwater.webp",
+    "alt": "Vista aérea de un rompeolas con mar agitado de un lado y agua verde en calma del otro."
   }
 }
 ---
@@ -22,7 +22,7 @@ El 4 de diciembre, en el [bloque 980.254](https://explorer.pat.mn/block/00000000
 Esa misma semana, Bitcoin-BTC pasó de unos USD 59.500 a tocar los USD 40.700. Quiero contar las dos cosas juntas, porque la primera explica por qué la segunda no me quita el sueño.
 
 <figure>
-<img src="/images/bitcoin-cash-post-quantum.webp" alt="Un árbol de fibras ópticas verdes converge en una raíz luminosa frente a un gráfico de mercado desenfocado." width="1672" height="941">
+<img src="/images/bitcoin-cash-post-quantum-breakwater.webp" alt="Vista aérea de un rompeolas con mar agitado de un lado y agua verde en calma del otro." width="1672" height="941">
 </figure>
 
 ## La semana del susto

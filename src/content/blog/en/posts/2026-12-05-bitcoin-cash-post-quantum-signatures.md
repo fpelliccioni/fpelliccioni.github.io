@@ -11,18 +11,18 @@
   "translationKey": "bitcoin-cash-post-quantum-signatures",
   "description": "In block 980,254, Bitcoin Cash nodes verified a post-quantum signature without changing a single rule. What pat’s contract does, why it depends on SHA-256 alone, and what we’re doing in Knuth.",
   "cover": {
-    "src": "/images/bitcoin-cash-post-quantum.webp",
-    "alt": "A tree of green fiber-optic strands converges at a glowing root in front of a blurred market chart."
+    "src": "/images/bitcoin-cash-post-quantum-breakwater.webp",
+    "alt": "Aerial view of a breakwater with rough seas on one side and calm green water on the other."
   }
 }
 ---
 
 On December 4, in [block 980,254](https://explorer.pat.mn/block/0000000000000000014c0be370f2c0421cca10d7b35c382d5be126700746fb57), Bitcoin Cash nodes accepted [a spend](https://explorer.pat.mn/tx/a6991db9220eeb1c5aabd037c607d2e7973efe67a995298bd1d0b3783f023ce5) authorized by a post-quantum signature. No rule had to change: the spend was validated under the ones already in effect. The signature was verified by a contract written in Bitcoin Script.
 
-That same week, Bitcoin-BTC went from about $59,500 to as low as $40,700. I want to tell both stories together, because the first one explains why the second doesn’t keep me up at night.
+That same week, Bitcoin-BTC went from about USD 59,500 to as low as USD 40,700. I want to tell both stories together, because the first one explains why the second doesn’t keep me up at night.
 
 <figure>
-<img src="/images/bitcoin-cash-post-quantum.webp" alt="A tree of green fiber-optic strands converges at a glowing root in front of a blurred market chart." width="1672" height="941">
+<img src="/images/bitcoin-cash-post-quantum-breakwater.webp" alt="Aerial view of a breakwater with rough seas on one side and calm green water on the other." width="1672" height="941">
 </figure>
 
 ## The week of the scare
